@@ -54,7 +54,7 @@ After schema changes: add a new migration file, run `db:migrate`, then `db:codeg
 
 File-based under `apps/motori/src/routes/`. Both apps' `routeTree.gen.ts` files are generated. Do not edit them by hand; commit changes produced by the route generator. `__root.tsx` owns the HTML shell, fonts, and 404 component. Motori’s shared navigation is in `components/nav/`. The header, tab bar, and sticky action bar heights are defined in `styles/app.css`. Dynamic segments use `$param` (e.g. `listings/$listingId.tsx`); the trailing-underscore variant `$listingId_.edit.tsx` is a sibling route, not nested.
 
-On the account page, check admin access with the same predicate as `requireAdmin`. Public session, email sign-in, and email registration responses omit the role for regular members. Use `data-page-primary` on a page’s lime action so the header and tab bar show Myy as an outline.
+On the account page, check admin access with the same predicate as `requireAdmin`. Auth responses omit the role for regular members. Use `data-page-primary` on a page’s lime action so the header and tab bar show Myy as an outline.
 
 The home route `/` searches all listing categories. On `/`, `/varusteet`, and `/varaosat`, `city` filters the listing query. On the sale and rental maps, `city` selects the Leaflet panel. Map pins count all matching listings, and the selected city’s panel paginates its own results. Load more keeps the visible range in the URL cursor. Read that range and its counts from the same database snapshot so Back and reload preserve the feed. Earlier keyset links remain valid. Motori loads standard tiles directly from `tile.openstreetmap.org` and displays linked OpenStreetMap attribution on the map. Its image CSP allows that host.
 
@@ -168,7 +168,7 @@ Use the `gh` CLI for all GitHub interactions — never open the web UI for thing
 
 - Minimal comments. Only write a comment when the WHY is non-obvious (hidden constraint, subtle invariant, workaround). The existing `schema.ts` and `__root.tsx` show the style.
 - No premature abstraction; three similar lines beats a helper.
-- Use reflector lime as a fill with ink text. Use at most one lime action per screen. Motori’s card and booking animations respect `prefers-reduced-motion`. The prototype uses the public sample images through a symlink, including the old hero sizes. Keep text and borders on light surfaces in ink or muted colours.
+- Use reflector lime as a fill with ink text. Use at most one lime action per screen. Motori’s card and booking animations respect `prefers-reduced-motion`. Keep text and borders on light surfaces in ink or muted colours.
 - Colour tokens in `packages/ui/src/theme.css` (`ring`, `destructive`, `success`, `warning`) are tuned to pass WCAG AA on the tinted surfaces they are used on (`bg-*/10`–`/20`), not just on white. Compute the contrast ratio before lightening any of them.
 - Production deploy runbook: `DEPLOY.md`. Design specs and implementation plans produced via the superpowers skills go under `docs/superpowers/` (specs in `docs/superpowers/specs/`, plans in `docs/superpowers/plans/`).
 - Commits: no `Co-Authored-By` lines.
