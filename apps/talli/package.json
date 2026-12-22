@@ -22,7 +22,7 @@
 		"@tanstack/react-router": "1.170.41",
 		"@tanstack/react-start": "1.168.60",
 		"@techstark/opencv-js": "5.0.0-release.1",
-		"better-auth": "1.7.7",
+		"better-auth": "1.7.16",
 		"date-fns": "4.4.0",
 		"jscanify": "1.4.3",
 		"kysely": "0.29.6",
