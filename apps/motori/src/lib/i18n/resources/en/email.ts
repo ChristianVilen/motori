@@ -5,6 +5,12 @@ export default {
 		body: "Click the link below to verify your email address:",
 		expiry: "This link expires in 24 hours.",
 	},
+	signInCode: {
+		subject: "Your sign-in code — Motori",
+		greeting: "Hi,",
+		body: "Here is your one-time code for Motori:",
+		expiry: "The code expires in 10 minutes. If you did not ask for it, you can ignore this email.",
+	},
 	listingExpiry: {
 		subject: "Your listing expires soon — Motori",
 		greeting: "Hi {{name}},",

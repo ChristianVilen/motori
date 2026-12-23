@@ -15,6 +15,32 @@ async function langFor(userId: string): Promise<"fi" | "en"> {
 	return profile?.language ?? "fi";
 }
 
+async function sendSignInCode(email: string, code: string) {
+	const profile = await db
+		.selectFrom("user")
+		.innerJoin("profile", "profile.user_id", "user.id")
+		.select("profile.language")
+		.where("user.email", "=", email)
+		.executeTakeFirst();
+	const lang = profile?.language ?? "fi";
+	const t = getEmailT(lang);
+	await sendEmail({
+		to: email,
+		subject: t("signInCode.subject"),
+		sensitive: true,
+		html: wrapEmail(
+			`
+			<p>${t("signInCode.greeting")}</p>
+			<p>${t("signInCode.body")}</p>
+			<p style="font-size:28px;font-weight:700;letter-spacing:4px">${code}</p>
+			<p>${t("signInCode.expiry")}</p>
+		`,
+			lang,
+		),
+		text: `${t("signInCode.body")}\n${code}\n\n${t("signInCode.expiry")}`,
+	});
+}
+
 export const auth = createAuth({
 	db,
 	sendResetPassword: async ({ user, url }) => {
@@ -52,6 +78,10 @@ export const auth = createAuth({
 			),
 			text: `${t("verification.body")}\n${url}\n\n${t("verification.expiry")}`,
 		}).catch(() => {});
+	},
+	sendSignInCode: async ({ email, code }) => {
+		// Not awaited, so the response time does not tell whether the address has an account.
+		void sendSignInCode(email, code).catch(() => {});
 	},
 });
 

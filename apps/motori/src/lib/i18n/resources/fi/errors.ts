@@ -3,6 +3,7 @@ export default {
 	"auth.unauthorized": "Kirjaudu sisään jatkaaksesi.",
 	"auth.email_not_verified": "Vahvista sähköpostiosoitteesi.",
 	"profile.display_name_required": "Näyttönimi on pakollinen.",
+	"profile.terms_required": "Hyväksy käyttöehdot jatkaaksesi.",
 	"listing.not_found": "Ilmoitusta ei löytynyt.",
 	"listing.forbidden": "Sinulla ei ole oikeuksia tähän ilmoitukseen.",
 	"listing.invalid_image": "Virheellinen kuva-URL.",

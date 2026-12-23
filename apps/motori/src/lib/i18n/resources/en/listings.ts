@@ -122,6 +122,15 @@ export default {
 	detail: {
 		revealPhone: "Show phone number",
 		phoneUnavailable: "Could not show the phone number.",
+		phoneOffer: {
+			heading: "Add a phone number?",
+			body: "Buyers see the number when they select Show phone number. You can remove it in settings.",
+			label: "Phone number",
+			save: "Add number",
+			dismiss: "No thanks",
+			invalid: "Check the phone number",
+			saved: "Phone number added",
+		},
 		facts: {
 			engine: "Engine capacity",
 			power: "Power",
@@ -153,9 +162,13 @@ export default {
 	},
 	create: {
 		pageTitle: "New listing",
-		pageSubtitle: "Fill in the details and publish your listing",
+		pageSubtitle: "Photos and the basics are enough. You can add more later.",
 		submitLabel: "Publish listing",
+		confirmLabel: "Confirm and publish",
 		published: "Listing published",
+		draftSaved: "The draft is kept in this browser for 14 days.",
+		draftClear: "Clear",
+		draftClearConfirm: "Clear the form? The photos and details will be deleted.",
 	},
 	edit: {
 		pageTitle: "Edit listing",
@@ -167,14 +180,23 @@ export default {
 	},
 	form: {
 		sections: {
-			motorcycle: "Motorcycle",
-			location: "Location",
-			description: "Description",
 			images: "Images",
 			category: "Listing type",
-			saleDetails: "Sale details",
-			gearDetails: "Gear",
-			partDetails: "Part",
+			details: "Details",
+			moreDetails: "More details",
+			account: "Your details",
+		},
+		account: {
+			intro: "No password needed: you confirm the listing with a code we send to your email.",
+			unverified: "Confirm your address {{email}} with a code we send you.",
+			name: "Display name",
+			nameHint: "Shown to buyers in the listing",
+			email: "Email",
+			emailHint: "Not shown in the listing",
+			confirmed: "Your email is confirmed.",
+			nameRequired: "Enter the name buyers will see",
+			emailInvalid: "Check the email address",
+			termsRequired: "Accept the terms to continue",
 		},
 		categories: {
 			sale: "For sale",
@@ -191,6 +213,11 @@ export default {
 		fields: {
 			title: "Title",
 			titleHint: "A descriptive title gets more inquiries",
+			titleGeneratedHint: "We make the title from the make, model and year. You can change it.",
+			notChosen: "Not selected",
+			filterHintSale:
+				"If you leave out the type or condition, buyers who filter by them won't see the listing.",
+			filterHint: "If you leave out the condition, buyers who filter by it won't see the listing.",
 			year: "Year",
 			engineCc: "Engine displacement (cc)",
 			type: "Type",
@@ -198,12 +225,9 @@ export default {
 			requiredLicense: "Required license",
 			city: "City",
 			cityPlaceholder: "Search municipality...",
-			region: "Region",
-			regionPlaceholder: "Select region",
 			postalCode: "Postal code",
 			description: "Description",
 			descriptionCharCount: "{{n}}/5000 characters",
-			descriptionMinHint: "at least 20 characters",
 			salePrice: "Sale price (€)",
 			kmDriven: "Kilometers",
 			negotiable: "Price negotiable",
@@ -238,6 +262,7 @@ export default {
 			moveRightAriaLabel: "Move right",
 			errorInvalidType: "Only JPEG, PNG and WebP files are allowed",
 			errorFileTooLarge: "Maximum image size is 10 MB",
+			errorUnreadable: "The image could not be read. Please try again.",
 			uploading: "Uploading image {{current}}/{{total}}...",
 		},
 		submit: {

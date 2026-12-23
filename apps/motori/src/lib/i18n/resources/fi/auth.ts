@@ -9,6 +9,22 @@ export default {
 		submitLoading: "Kirjaudutaan...",
 		errorInvalidCredentials: "Väärä sähköposti tai salasana.",
 		forgotPassword: "Unohditko salasanan?",
+		withCode: "Kirjaudu koodilla",
+		withPassword: "Kirjaudu salasanalla",
+		sendCode: "Lähetä koodi",
+	},
+	code: {
+		label: "Koodi",
+		sentTo:
+			"Lähetimme 6-numeroisen koodin osoitteeseen {{email}}. Se on voimassa 10 minuuttia. Jos viestiä ei näy, tarkista roskaposti.",
+		resend: "Lähetä uusi koodi",
+		resent: "Uusi koodi lähetetty",
+		errors: {
+			invalid: "Koodi on väärä tai vanhentunut. Tarkista koodi tai pyydä uusi.",
+			locked: "Liian monta väärää yritystä. Pyydä uusi koodi.",
+			tooMany: "Liian monta yritystä. Odota minuutti ja yritä uudelleen.",
+			failed: "Jokin meni pieleen. Yritä uudelleen.",
+		},
 	},
 	register: {
 		tagline: "Luo tili",

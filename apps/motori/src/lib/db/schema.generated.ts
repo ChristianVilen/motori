@@ -87,7 +87,7 @@ export interface Listing {
 
 export interface ListingGear {
 	brand: string | null;
-	condition: string;
+	condition: string | null;
 	gear_type: string;
 	listing_id: string;
 	price: number;
@@ -105,7 +105,7 @@ export interface ListingImage {
 export interface ListingPart {
 	compatible_make_id: string | null;
 	compatible_model_id: string | null;
-	condition: string;
+	condition: string | null;
 	listing_id: string;
 	oem_number: string | null;
 	part_category: string;
@@ -114,7 +114,7 @@ export interface ListingPart {
 
 export interface ListingSale {
 	color: string | null;
-	condition: string;
+	condition: string | null;
 	km_driven: number | null;
 	listing_id: string;
 	negotiable: Generated<boolean>;

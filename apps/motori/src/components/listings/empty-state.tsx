@@ -3,7 +3,6 @@ import { Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "~/lib/i18n";
 import { getNeighborRegionCount } from "~/lib/listings-stats";
-import { useEmailVerified } from "~/lib/use-email-verified";
 import type { BrowseSearchParams } from "~/lib/validators";
 
 interface EmptyStateProps {
@@ -82,23 +81,12 @@ export function EmptyState({ search, browseTo }: EmptyStateProps) {
 
 export function LowResultNudge() {
 	const { t } = useTranslation("listings");
-	const { t: tAuth } = useTranslation("auth");
-	const verified = useEmailVerified();
 	return (
 		<div className="mt-6 border-t border-border px-4 py-4 text-center text-sm text-muted">
 			{t("empty.lowResults")}{" "}
-			{verified ? (
-				<Link to="/ilmoitukset/uusi" className="font-medium text-foreground hover:underline">
-					{t("empty.lowResultsLink")}
-				</Link>
-			) : (
-				<span
-					title={tAuth("unverifiedTooltip")}
-					className="cursor-not-allowed font-medium text-muted/50"
-				>
-					{t("empty.lowResultsLink")}
-				</span>
-			)}
+			<Link to="/ilmoitukset/uusi" className="font-medium text-foreground hover:underline">
+				{t("empty.lowResultsLink")}
+			</Link>
 			.
 		</div>
 	);

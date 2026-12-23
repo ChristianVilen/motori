@@ -50,6 +50,8 @@ export const createMake = createServerFn({ method: "POST" })
 		const result = await db
 			.insertInto("motorcycle_make")
 			.values({ id: crypto.randomUUID(), name: trimmedName, slug: slugify(trimmedName) })
+			// Another seller may have added the same make since this form was opened.
+			.onConflict((oc) => oc.column("slug").doUpdateSet({ slug: (eb) => eb.ref("excluded.slug") }))
 			.returningAll()
 			.executeTakeFirstOrThrow();
 		makesCache = null;

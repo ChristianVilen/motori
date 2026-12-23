@@ -1,9 +1,8 @@
 import { expect, test } from "../fixtures";
-import { waitForHydration } from "../helpers";
+import { ListingFormPage } from "../pages/listing-form.page";
 
 test.beforeEach(async ({ authenticatedPage: page }) => {
-	await page.goto("/ilmoitukset/uusi");
-	await waitForHydration(page);
+	await new ListingFormPage(page).gotoCreate();
 	await page.getByTestId("category-tile-sale").click();
 });
 

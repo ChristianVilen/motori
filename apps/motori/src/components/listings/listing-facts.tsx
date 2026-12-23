@@ -2,11 +2,18 @@ import type { TFunction } from "i18next";
 import { formatNumber, useTranslation } from "~/lib/i18n";
 import type { ListingForDisplay } from "~/lib/listings-detail";
 import { formatPower } from "~/lib/power";
+import type { CONDITIONS } from "~/lib/validators";
+
+type ListingCondition = (typeof CONDITIONS)[number];
 
 type FactSource = Pick<ListingForDisplay, "sale" | "gear" | "part"> & {
 	listing: Pick<ListingForDisplay["listing"], "year" | "engine_cc">;
 };
 type Fact = [label: string, value: string | number | null | undefined];
+
+function conditionFact(item: { condition: ListingCondition | null }, t: TFunction): Fact {
+	return [t("filters.condition"), item.condition && t(`form.conditions.${item.condition}`)];
+}
 
 function factRows({ listing, sale, gear, part }: FactSource, t: TFunction, locale: string): Fact[] {
 	if (sale) {
@@ -21,7 +28,7 @@ function factRows({ listing, sale, gear, part }: FactSource, t: TFunction, local
 				listing.engine_cc == null ? null : `${formatNumber(listing.engine_cc, locale)} cm³`,
 			],
 			[t("detail.facts.power"), sale.power_kw == null ? null : formatPower(sale.power_kw)],
-			[t("filters.condition"), t(`form.conditions.${sale.condition}`)],
+			conditionFact(sale, t),
 			[t("form.fields.color"), sale.color],
 			[t("detail.facts.owners"), sale.owner_count],
 			[
@@ -35,7 +42,7 @@ function factRows({ listing, sale, gear, part }: FactSource, t: TFunction, local
 			[t("form.fields.type"), t(`filters.gearTypes.${gear.gear_type}`)],
 			[t("form.fields.gearBrand"), gear.brand],
 			[t("filters.size"), gear.size === "muu" ? t("filters.otherSize") : gear.size],
-			[t("filters.condition"), t(`form.conditions.${gear.condition}`)],
+			conditionFact(gear, t),
 		];
 	}
 	if (part) {
@@ -49,7 +56,7 @@ function factRows({ listing, sale, gear, part }: FactSource, t: TFunction, local
 				[part.compatible_make_name, part.compatible_model_name].filter(Boolean).join(" "),
 			],
 			[t("form.fields.oemNumber"), part.oem_number],
-			[t("filters.condition"), t(`form.conditions.${part.condition}`)],
+			conditionFact(part, t),
 		];
 	}
 	return [];

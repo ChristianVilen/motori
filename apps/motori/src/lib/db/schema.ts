@@ -104,7 +104,7 @@ export type NewListingImage = Insertable<ListingImageTable>;
 export interface ListingSaleTable {
 	listing_id: string;
 	price: number; // EUR cents
-	condition: "new" | "excellent" | "good" | "fair" | "poor";
+	condition: "new" | "excellent" | "good" | "fair" | "poor" | null;
 	km_driven: number | null; // required by the validator since #166; null only on pre-#166 rows
 	color: string | null;
 	owner_count: number | null;
@@ -125,7 +125,7 @@ export interface ListingGearTable {
 	gear_type: GearType;
 	size: GearSize | null;
 	brand: string | null;
-	condition: "new" | "excellent" | "good" | "fair" | "poor";
+	condition: "new" | "excellent" | "good" | "fair" | "poor" | null;
 	price: number; // EUR cents
 }
 
@@ -139,7 +139,7 @@ export interface ListingPartTable {
 	compatible_make_id: string | null;
 	compatible_model_id: string | null;
 	oem_number: string | null;
-	condition: "new" | "excellent" | "good" | "fair" | "poor";
+	condition: "new" | "excellent" | "good" | "fair" | "poor" | null;
 	price: number; // EUR cents
 }
 

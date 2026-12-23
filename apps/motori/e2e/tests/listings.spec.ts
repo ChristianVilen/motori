@@ -1,6 +1,7 @@
 import { expect, test } from "../fixtures";
 import { SEEDED_LISTING_ID, SEEDED_LISTING_SLUG, SEEDED_LISTING_TITLE } from "../global-setup";
 import { ListingDetailPage } from "../pages/listing-detail.page";
+import { ListingFormPage } from "../pages/listing-form.page";
 import { ListingsPage } from "../pages/listings.page";
 
 test.describe("Listings browse", () => {
@@ -174,9 +175,11 @@ test.describe("Listing detail", () => {
 });
 
 test.describe("Listing detail (unauthenticated)", () => {
-	test("new listing page redirects unauthenticated users to login", async ({ page }) => {
-		await page.goto("/ilmoitukset/uusi");
-		await expect(page).toHaveURL(/\/kirjaudu/);
+	test("new listing form opens without an account", async ({ page }) => {
+		const form = new ListingFormPage(page);
+		await form.gotoCreate();
+		await expect(page).toHaveURL(/\/ilmoitukset\/uusi/);
+		await expect(form.emailInput).toBeVisible();
 	});
 });
 

@@ -6,6 +6,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { ListingForm } from "~/components/listings/listing-form";
+import { existingImage } from "~/components/listings/use-image-upload";
 import { categoryDetailPath } from "~/lib/category-routes";
 import { centsToEuros } from "~/lib/currency";
 import type { ListingCategory } from "~/lib/db/schema";
@@ -106,7 +107,7 @@ function EditListingPage() {
 			motorcycle_type: listing.motorcycle_type ?? undefined,
 			required_license: listing.required_license,
 			price: sale?.price ? centsToEuros(sale.price) : 0,
-			condition: (sale?.condition ?? "good") as "new" | "excellent" | "good" | "fair" | "poor",
+			condition: sale?.condition ?? null,
 			km_driven: sale?.km_driven ?? null,
 			color: sale?.color ?? null,
 			owner_count: sale?.owner_count ?? null,
@@ -127,7 +128,7 @@ function EditListingPage() {
 				| "other",
 			size: gear?.size ?? null,
 			brand: gear?.brand ?? null,
-			condition: (gear?.condition ?? "good") as "new" | "excellent" | "good" | "fair" | "poor",
+			condition: gear?.condition ?? null,
 			price: gear?.price ? centsToEuros(gear.price) : 0,
 		} as Partial<ListingFormData>;
 	} else {
@@ -138,7 +139,7 @@ function EditListingPage() {
 			compatible_make_id: part?.compatible_make_id ?? null,
 			compatible_model_id: part?.compatible_model_id ?? null,
 			oem_number: part?.oem_number ?? null,
-			condition: (part?.condition ?? "good") as "new" | "excellent" | "good" | "fair" | "poor",
+			condition: part?.condition ?? null,
 			price: part?.price ? centsToEuros(part.price) : 0,
 		} as Partial<ListingFormData>;
 	}
@@ -174,7 +175,7 @@ function EditListingPage() {
 					lockedCategory={listing.category as ListingCategory}
 					initialCategory={listing.category as ListingCategory}
 					initialValues={initialValues}
-					initialImages={images.map((img) => ({ url: img.url, thumbnail_url: img.thumbnail_url }))}
+					initialImages={images.map(existingImage)}
 					onSubmit={handleSubmit}
 					submitLabel={t("edit.submitLabel")}
 				/>

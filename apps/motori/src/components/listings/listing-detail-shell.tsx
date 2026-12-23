@@ -11,6 +11,7 @@ import type { ListingForDisplay } from "~/lib/listings-detail";
 import { computeCategorySlug } from "~/lib/slug";
 import { ListingFacts } from "./listing-facts";
 import { ListingSidebar } from "./listing-sidebar";
+import { PhoneOffer } from "./phone-offer";
 import { SellerCard } from "./seller-card";
 
 export interface ListingDetailShellProps {
@@ -84,6 +85,7 @@ export function ListingDetailShell({ data, session, backTo }: ListingDetailShell
 					)}
 				</div>
 			</div>
+			{isOwner ? <PhoneOffer /> : null}
 			{listing.status === "sold" && (
 				<p
 					data-testid="listing-sold-banner"
@@ -112,12 +114,14 @@ export function ListingDetailShell({ data, session, backTo }: ListingDetailShell
 						/>
 					</div>
 					<ListingFacts data={data} />
-					<section className="order-5 mt-7">
-						<h2 className="mb-2 text-lg font-bold">{t("detail.description")}</h2>
-						<p className="max-w-[62ch] whitespace-pre-line break-words leading-relaxed">
-							{listing.description}
-						</p>
-					</section>
+					{!!listing.description && (
+						<section className="order-5 mt-7">
+							<h2 className="mb-2 text-lg font-bold">{t("detail.description")}</h2>
+							<p className="max-w-[62ch] whitespace-pre-line break-words leading-relaxed">
+								{listing.description}
+							</p>
+						</section>
+					)}
 				</div>
 				<aside className="contents min-[900px]:sticky min-[900px]:top-[calc(var(--header-height)+1rem)] min-[900px]:grid min-[900px]:gap-5 min-[900px]:rounded-lg min-[900px]:border min-[900px]:border-border min-[900px]:bg-card min-[900px]:p-[22px]">
 					{price != null && <ListingPrice data={data} price={price} />}

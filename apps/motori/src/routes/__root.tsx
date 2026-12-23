@@ -198,7 +198,6 @@ function RootDocument({
 	const isFullHeightRoute = pathname === "/viestit" || pathname.startsWith("/viestit/");
 	const [resent, setResent] = useState(false);
 	const [checkedSpam, setCheckedSpam] = useState(false);
-	const verified = session?.user.emailVerified ?? false;
 
 	const showVerifyBanner = session?.user && !session.user.emailVerified;
 
@@ -241,7 +240,6 @@ function RootDocument({
 						{!isAdmin && (
 							<SiteHeader
 								loggedIn={!!session}
-								verified={verified}
 								unread={unreadMessages}
 								onLogin={() => setLoginOpen(true)}
 								onSignOut={handleSignOut}
@@ -307,7 +305,6 @@ function RootDocument({
 							<>
 								<BottomNav
 									session={session ?? null}
-									verified={verified}
 									unread={unreadMessages}
 									onSignInClick={() => setLoginOpen(true)}
 								/>

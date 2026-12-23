@@ -49,7 +49,14 @@ test.describe("mobile bottom nav", () => {
 		await expect(opener).toBeFocused();
 	});
 
-	for (const tab of ["add", "favorites", "messages"] as const) {
+	test("add tab opens the listing form when signed out", async ({ page }) => {
+		const home = new HomePage(page);
+		await home.goto();
+		await home.bottomTab("add").click();
+		await expect(page).toHaveURL(/\/ilmoitukset\/uusi$/);
+	});
+
+	for (const tab of ["favorites", "messages"] as const) {
 		test(`${tab} tab opens login modal when signed out`, async ({ page }) => {
 			const home = new HomePage(page);
 			await home.goto();

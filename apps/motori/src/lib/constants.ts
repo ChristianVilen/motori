@@ -127,6 +127,7 @@ export const GEAR_SIZES = ["XS", "S", "M", "L", "XL", "XXL", "muu"] as const;
 export type GearSize = (typeof GEAR_SIZES)[number];
 
 export const LISTING_EXPIRY_DAYS = 90;
+export const TITLE_MAX_LENGTH = 100;
 
 export const CONDITIONS = ["new", "excellent", "good", "fair", "poor"] as const;
 export type Condition = (typeof CONDITIONS)[number];

@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "../fixtures";
 import { waitForHydration } from "../helpers";
+import { ListingFormPage } from "../pages/listing-form.page";
 
 const PAGES = [
 	{ name: "Home", path: "/" },
@@ -37,11 +38,11 @@ for (const cat of ["sale", "gear", "part"] as const) {
 	test(`Listing form (${cat}) with validation errors has no critical a11y violations`, async ({
 		authenticatedPage: page,
 	}) => {
-		await page.goto("/ilmoitukset/uusi");
-		await waitForHydration(page);
+		const form = new ListingFormPage(page);
+		await form.gotoCreate();
 		await page.getByTestId(`category-tile-${cat}`).click();
-		await page.getByTestId("listing-form-submit").click();
-		await expect(page.locator("#title-error")).toBeVisible();
+		await form.submitButton.click();
+		await expect(page.locator(`#${cat}_price-error`)).toBeVisible();
 		await expectNoSeriousViolations(page);
 	});
 }

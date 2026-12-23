@@ -29,7 +29,7 @@ Always use `pnpm` (not npm/bun — lockfile is pnpm-lock.yaml).
 - `pnpm typecheck` — fans out to every workspace package via `pnpm -r typecheck`
 - `pnpm lint` / `pnpm lint:fix` — Biome, run repo-wide from the root (tabs, 100-col, strict rules incl. `noExplicitAny`, `noConsole` warn, `noNonNullAssertion`)
 - `pnpm test` — fans out to every workspace package via `pnpm -r test` (Vitest). Run a single file inside the app: `pnpm --filter motori test -- path/to/file.test.ts`
-- `pnpm test:e2e` / `pnpm test:e2e:ui` — dispatches to the `motori` app's Playwright config. For a local run, Playwright builds and starts the production server with `DISABLE_EMAIL_VERIFICATION=true`, or reuses a running server. Use `MOTORI_E2E_PORT=3011 pnpm test:e2e` for local checks. When serving an existing build, build it with `BETTER_AUTH_URL=http://localhost:3011` and serve it on port 3011.
+- `pnpm test:e2e` / `pnpm test:e2e:ui` — dispatches to the `motori` app's Playwright config. For a local run, Playwright builds and starts the production server with `DISABLE_EMAIL_VERIFICATION=true`, or reuses a running server. Use `MOTORI_E2E_PORT=3011 pnpm test:e2e` for local checks. When serving an existing build, build it with `BETTER_AUTH_URL=http://localhost:3011` and serve it on port 3011. Restart a reused server between runs: it caches makes for 5 minutes, and the e2e setup recreates them.
 
 ### Database
 
@@ -87,7 +87,9 @@ TanStack Start ships `apps/motori/src/start.ts`, `apps/motori/src/router.tsx`, a
 
 ### Auth
 
-BetterAuth with Kysely adapter. The config itself is a factory, `createAuth` (`packages/server/src/auth.ts`), parameterised over `db` and the two email-sending callbacks; the app wires it up in `apps/motori/src/lib/auth.ts` (passes `db` and Resend-backed senders) and `apps/motori/src/lib/auth-client.ts` (client). Auth routes mounted under `apps/motori/src/routes/api/auth/`. Email verification can be disabled via `DISABLE_EMAIL_VERIFICATION=true` (used by Playwright).
+BetterAuth with Kysely adapter. The config itself is a factory, `createAuth` (`packages/server/src/auth.ts`), parameterised over `db` and the three email-sending callbacks; the app wires it up in `apps/motori/src/lib/auth.ts` (passes `db` and Resend-backed senders) and `apps/motori/src/lib/auth-client.ts` (client). Auth routes mounted under `apps/motori/src/routes/api/auth/`. Email verification can be disabled via `DISABLE_EMAIL_VERIFICATION=true` (used by Playwright).
+
+Users can also sign in with a 6-digit email code (BetterAuth `emailOTP`, client helpers in `apps/motori/src/lib/email-code.ts`). A correct code creates the account if the address is new and confirms the address. Such an account has no password. When an unconfirmed password account signs in with a code, BetterAuth removes its password and old sessions; keep this, because it stops someone who registered another person's address. Codes are stored hashed and never logged, also not by the mock email in local development. The e2e helper `setSignInCode` shows how to set a known code in the database.
 
 The session cookie is host-only, so other hosts under `motori.fi` (for example `logs.motori.fi`) never receive it. Keep it that way.
 
@@ -106,6 +108,14 @@ Validate enum and union inputs from the client with `createServerFn().validator(
 Image URLs from the client must pass `isValidImageUrl()` before they are stored (`${STORAGE_PUBLIC_URL}/` prefix or `/api/uploads/`; see Storage).
 
 Public listing loaders return whether a phone number can be shown. Fetch the number only when a buyer selects “Näytä puhelinnumero”. The phone lookup checks that the listing is active and that the seller still shares the number. On listing pages the buyer’s contact button uses reflector and the navigation’s Myy action uses an outline.
+
+### New listing (`/ilmoitukset/uusi`)
+
+The form is open to everyone. A signed-out seller confirms an email code as the last step, and the listing is published on the same page. Before that, the server gets only the email address. Photo upload and `createListingFn` still need a confirmed email. `components/listings/seller-account.tsx` owns the account steps and remembers each finished step, so a retry never asks for a new code. It never overwrites an existing profile name.
+
+Condition, motorcycle type and description are optional; a missing condition or type is `null` and must stay empty in the edit form. The sale title is generated (`lib/sale-title.ts`) until the seller edits it. A make or model that the seller types in is only a name (`lib/pending-names.ts`) until publishing creates the row.
+
+The draft is in IndexedDB for 14 days (`lib/listing-draft.ts`). It must never hold the name, the email address or the code. Photos are stored as bytes, because WebKit can refuse to store a `File`.
 
 ### Bill of sale (`/kauppakirja`)
 

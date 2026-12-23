@@ -4,6 +4,7 @@ import { BASE_URL, TEST_PASSWORD } from "../global-setup";
 import { uniqueEmail, uniqueName, waitForHydration } from "../helpers";
 
 import { HomePage } from "../pages/home.page";
+import { ListingFormPage } from "../pages/listing-form.page";
 
 test.describe("Unverified user flow", () => {
 	test.describe.configure({ mode: "serial" });
@@ -34,29 +35,21 @@ test.describe("Unverified user flow", () => {
 		await page.close();
 	});
 
-	test("nav add-listing link is disabled for unverified user", async () => {
+	test("nav and home links open the listing form for an unverified user", async () => {
 		const home = new HomePage(page);
-		await home.goto();
-		await home.navUserMenu.waitFor();
-		const navAddListing = home.navAddListing;
-		await expect(navAddListing).toBeVisible();
-		await expect(navAddListing).toBeDisabled();
+		for (const link of [home.navAddListing, home.addListingCta]) {
+			await home.goto();
+			await home.navUserMenu.waitFor();
+			await link.click();
+			await expect(page).toHaveURL(/\/ilmoitukset\/uusi$/);
+		}
 	});
 
-	test("home page CTA is disabled for unverified user", async () => {
-		const home = new HomePage(page);
-		await home.goto();
-		await home.navUserMenu.waitFor();
-		const cta = home.addListingCta;
-		await expect(cta).toBeVisible();
-		const tag = await cta.evaluate((el) => el.tagName.toLowerCase());
-		expect(tag).toBe("span");
-	});
-
-	test("direct navigation to /ilmoitukset/uusi is blocked", async () => {
-		await page.goto("/ilmoitukset/uusi");
-		await waitForHydration(page);
-		await expect(page).toHaveURL(/\/ilmoitukset\/uusi/);
+	test("the listing form confirms the address of the account", async () => {
+		const form = new ListingFormPage(page);
+		await form.gotoCreate();
+		await expect(form.nameInput).toBeVisible();
+		await expect(form.emailInput).toBeHidden();
 	});
 
 	test("verification banner shows check-spam prompt then resend button", async () => {

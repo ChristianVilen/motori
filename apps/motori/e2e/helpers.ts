@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { Page } from "@playwright/test";
 import { TEST_PASSWORD } from "./global-setup";
 import { LoginPage } from "./pages/login.page";
@@ -30,6 +31,25 @@ export async function attachTestImage(page: Page) {
 	});
 	// The preview thumbnail renders via FileReader (async) — wait for it before submitting.
 	await page.locator('img[src^="data:"]').first().waitFor();
+}
+
+// The app stores only the hash of a sign-in code, so the tests replace it with a known one.
+export async function setSignInCode(email: string, code: string) {
+	const { db } = await import("../src/lib/db/index");
+	const hash = createHash("sha256").update(code).digest("base64url");
+	const result = await db
+		.updateTable("verification")
+		.set({ value: `${hash}:0` })
+		.where("identifier", "=", `sign-in-otp-${email}`)
+		.executeTakeFirst();
+	if (result.numUpdatedRows === 0n) {
+		throw new Error(`No sign-in code was requested for ${email}`);
+	}
+}
+
+export async function deleteUser(email: string) {
+	const { db } = await import("../src/lib/db/index");
+	await db.deleteFrom("user").where("email", "=", email).execute();
 }
 
 export async function loginAs(page: Page, email: string) {

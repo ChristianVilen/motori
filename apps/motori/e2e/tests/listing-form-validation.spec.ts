@@ -1,4 +1,5 @@
 import { expect, test } from "../fixtures";
+import { attachTestImage } from "../helpers";
 import { ListingFormPage } from "../pages/listing-form.page";
 
 // Validation is revalidateLogic({ mode: "blur", modeAfterSubmission: "change" }):
@@ -8,7 +9,7 @@ test("listing form errors are announced and linked to their inputs", async ({
 }) => {
 	const form = new ListingFormPage(page);
 	await form.gotoCreate();
-	await page.getByTestId("category-tile-sale").click();
+	await page.getByTestId("category-tile-gear").click();
 
 	// Blur without typing: the error is rendered, announced politely, and wired to the input.
 	await form.titleInput.focus();
@@ -21,22 +22,22 @@ test("listing form errors are announced and linked to their inputs", async ({
 
 	// Fix the value and blur again: the message and its aria wiring go away; the live
 	// region itself stays mounted so the next message is announced.
-	await form.titleInput.fill("Honda CB500 2005");
+	await form.titleInput.fill("Alpinestars GP Plus");
 	await page.keyboard.press("Tab");
 	await expect(titleError).toBeEmpty();
 	await expect(form.titleInput).not.toHaveAttribute("aria-invalid");
 	await expect(form.titleInput).not.toHaveAttribute("aria-describedby");
 
 	// Submit with the rest empty: only the banner is assertive, every remaining field is
-	// flagged, and focus lands on the first invalid control in DOM order (title is valid now).
+	// flagged, and focus lands on the first invalid control in DOM order (no photo yet).
 	await form.submitButton.click();
 	await expect(page.getByRole("alert")).toHaveCount(1);
 	await expect(page.getByRole("alert")).toContainText("Tarkista");
-	await expect(form.makeTrigger).toBeFocused();
-	await expect(page.locator("#sale_price-error")).toBeVisible();
-	const price = page.locator("#sale_price");
+	await expect(form.imageInput).toBeFocused();
+	await expect(page.locator("#gear_price-error")).toBeVisible();
+	const price = form.gearPriceInput;
 	await expect(price).toHaveAttribute("aria-invalid", "true");
-	await expect(price).toHaveAttribute("aria-describedby", "sale_price-error");
+	await expect(price).toHaveAttribute("aria-describedby", "gear_price-error");
 	// CitySelect (Base UI Combobox.Input) must forward the aria props to the real <input>.
 	await expect(page.locator("#city-error")).toBeVisible();
 	await expect(form.cityInput).toHaveAttribute("aria-invalid", "true");
@@ -49,9 +50,10 @@ test("submitting an empty listing form focuses the first invalid field", async (
 	const form = new ListingFormPage(page);
 	await form.gotoCreate();
 	await page.getByTestId("category-tile-sale").click();
+	await attachTestImage(page);
 
 	await form.submitButton.click();
 	await expect(page.getByRole("alert")).toHaveCount(1);
-	await expect(page.locator("#title-error")).toBeVisible();
-	await expect(form.titleInput).toBeFocused();
+	await expect(page.locator("#make-trigger-error")).toBeVisible();
+	await expect(form.makeTrigger).toBeFocused();
 });

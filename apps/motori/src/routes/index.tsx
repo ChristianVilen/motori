@@ -16,13 +16,8 @@ export const Route = createFileRoute("/")({
 
 function HomePage() {
 	const { t } = useTranslation("home");
-	const { t: tAuth } = useTranslation("auth");
-	const { session } = Route.useRouteContext();
 	const search = Route.useSearch();
 	const data = Route.useLoaderData();
-	const verified = session?.user.emailVerified ?? true;
-	const action =
-		"inline-flex min-h-11 items-center justify-center rounded-full border border-foreground bg-card px-5 text-sm font-semibold hover:bg-muted-light";
 	return (
 		<BrowsePage
 			initialData={data}
@@ -33,20 +28,13 @@ function HomePage() {
 			filterBlocks={<AllFilters />}
 		>
 			<div className="mt-10 border-t border-border pt-5 text-center">
-				{verified ? (
-					<Link data-testid="home-add-listing-cta" to="/ilmoitukset/uusi" className={action}>
-						{t("addListing")}
-					</Link>
-				) : (
-					<span
-						aria-disabled="true"
-						data-testid="home-add-listing-cta"
-						title={tAuth("unverifiedTooltip")}
-						className="inline-flex min-h-11 items-center rounded-full border border-border px-5 text-muted"
-					>
-						{t("addListing")}
-					</span>
-				)}
+				<Link
+					data-testid="home-add-listing-cta"
+					to="/ilmoitukset/uusi"
+					className="inline-flex min-h-11 items-center justify-center rounded-full border border-foreground bg-card px-5 text-sm font-semibold hover:bg-muted-light"
+				>
+					{t("addListing")}
+				</Link>
 			</div>
 		</BrowsePage>
 	);

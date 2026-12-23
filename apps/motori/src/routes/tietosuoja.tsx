@@ -12,7 +12,7 @@ function Tietosuoja() {
 	return (
 		<article className="mx-auto max-w-3xl px-4 py-10">
 			<h1 className="font-heading text-3xl font-bold text-foreground">Tietosuojaseloste</h1>
-			<p className="mt-2 text-sm text-muted">Päivitetty viimeksi: 21.9.2026</p>
+			<p className="mt-2 text-sm text-muted">Päivitetty viimeksi: 23.12.2026</p>
 
 			<p className="mt-6 text-sm text-foreground">
 				Tämä tietosuojaseloste kuvaa, miten Motori kerää ja käsittelee henkilötietojasi EU:n yleisen
@@ -36,12 +36,12 @@ function Tietosuoja() {
 					<p>Keräämme seuraavia henkilötietoja:</p>
 					<ul className="ml-4 list-disc space-y-2">
 						<li>
-							<strong>Tilitiedot:</strong> nimi, sähköpostiosoite ja salasana (salattu)
-							rekisteröitymisen yhteydessä
+							<strong>Tilitiedot:</strong> nimi ja sähköpostiosoite sekä salasana (salattu),
+							puhelinnumero ja kaupunki, jos annat ne
 						</li>
 						<li>
-							<strong>Ilmoitustiedot:</strong> julkaisemasi moottoripyörän tiedot, kuvaukset ja
-							kuvat, jotka näkyvät muille käyttäjille
+							<strong>Ilmoitustiedot:</strong> julkaisemasi ilmoituksen tiedot, kuvaukset ja kuvat,
+							jotka näkyvät muille käyttäjille
 						</li>
 						<li>
 							<strong>Lokitiedot:</strong> IP-osoite ja palvelimen lokitiedot palvelun teknistä
@@ -107,12 +107,12 @@ function Tietosuoja() {
 						</li>
 						<li>
 							<strong>Resend Inc.</strong> (sähköpostipalvelu, USA) — transaktiosähköpostit kuten
-							rekisteröintivahvistukset
+							kirjautumiskoodit ja rekisteröintivahvistukset
 						</li>
 						<li>
 							<strong>Cloudflare Inc.</strong> (tietoliikenne, tietoturva ja tiedostojen tallennus,
-							USA) — liikenne kulkee Cloudflaren verkon kautta, ja palveluun ladatut kuvat sekä
-							ajoneuvojen asiakirjat säilytetään Cloudflaren R2-tallennuspalvelussa EU:n alueella
+							USA) — liikenne kulkee Cloudflaren verkon kautta, ja palveluun ladatut kuvat
+							säilytetään Cloudflaren R2-tallennuspalvelussa EU:n alueella
 						</li>
 					</ul>
 				</div>
@@ -163,11 +163,20 @@ function Tietosuoja() {
 			</section>
 
 			<section className="mt-8 border-t border-border pt-5">
-				<h2 className="font-heading text-xl font-semibold text-foreground">8. Evästeet</h2>
-				<p className="mt-3 text-sm text-foreground">
-					Käytämme ainoastaan teknisesti välttämättömiä evästeitä kirjautumisen ylläpitoon. Emme
-					käytä mainos- tai seurantaevästeitä.
-				</p>
+				<h2 className="font-heading text-xl font-semibold text-foreground">
+					8. Evästeet ja selaimen tallennustila
+				</h2>
+				<div className="mt-3 space-y-3 text-sm text-foreground">
+					<p>
+						Käytämme ainoastaan teknisesti välttämättömiä evästeitä kirjautumisen ylläpitoon. Emme
+						käytä mainos- tai seurantaevästeitä.
+					</p>
+					<p>
+						Keskeneräinen ilmoitus kuvineen tallentuu omaan selaimeesi. Luonnosta voi käyttää 14
+						päivää viimeisestä muutoksesta. Se poistuu, kun julkaiset ilmoituksen tai tyhjennät
+						lomakkeen. Emme saa luonnoksen tietoja ennen kuin julkaiset ilmoituksen.
+					</p>
+				</div>
 			</section>
 
 			<section className="mt-8 border-t border-border pt-5">
