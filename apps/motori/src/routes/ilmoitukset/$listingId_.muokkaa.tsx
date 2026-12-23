@@ -21,7 +21,7 @@ import { protectedMutation } from "~/lib/middleware";
 import { requireSessionOrRedirect, requireUserId } from "~/lib/session";
 import { computeListingSlug } from "~/lib/slug";
 import type { ListingFormData } from "~/lib/validators";
-import { isValidImageUrl, listingFormSchema } from "~/lib/validators";
+import { listingFormSchema } from "~/lib/validators";
 
 const getListingForEditFn = createServerFn({ method: "GET" })
 	.validator((shortId: string) => shortId)
@@ -41,15 +41,6 @@ const updateListingFn = createServerFn({ method: "POST" })
 	}))
 	.handler(async ({ data }) => {
 		const userId = await requireUserId();
-		if (
-			data.form.images.some(
-				(img) =>
-					!isValidImageUrl(img.url) || (img.thumbnail_url && !isValidImageUrl(img.thumbnail_url)),
-			)
-		) {
-			throw new AppError("listing.invalid_image", { field: "images" });
-		}
-
 		await updateListing(data.id, userId, data.form);
 
 		log.event(EVENTS.listing.updated, {

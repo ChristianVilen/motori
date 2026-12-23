@@ -4,6 +4,7 @@ export default {
 	"auth.email_not_verified": "Vahvista sähköpostiosoitteesi.",
 	"profile.display_name_required": "Näyttönimi on pakollinen.",
 	"profile.terms_required": "Hyväksy käyttöehdot jatkaaksesi.",
+	"business.not_found": "Yritystiliä ei löytynyt.",
 	"listing.not_found": "Ilmoitusta ei löytynyt.",
 	"listing.forbidden": "Sinulla ei ole oikeuksia tähän ilmoitukseen.",
 	"listing.invalid_image": "Virheellinen kuva-URL.",

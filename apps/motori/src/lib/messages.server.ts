@@ -240,8 +240,10 @@ export async function listConversationsServer(args: {
 			"conversation.seller_last_read_at",
 			"listing.title as listing_title",
 			"listing_image.thumbnail_url as listing_thumbnail_url",
-			"buyer_profile.display_name as buyer_name",
-			"seller_profile.display_name as seller_name",
+			eb.fn.coalesce("buyer_profile.business_name", "buyer_profile.display_name").as("buyer_name"),
+			eb.fn
+				.coalesce("seller_profile.business_name", "seller_profile.display_name")
+				.as("seller_name"),
 			eb
 				.selectFrom("message")
 				.select("body")
@@ -305,7 +307,7 @@ export async function getConversationServer(args: {
 		.innerJoin("listing", "listing.id", "conversation.listing_id")
 		.innerJoin("profile as buyer_profile", "buyer_profile.user_id", "conversation.buyer_id")
 		.innerJoin("profile as seller_profile", "seller_profile.user_id", "conversation.seller_id")
-		.select([
+		.select((eb) => [
 			"conversation.id",
 			"conversation.buyer_id",
 			"conversation.seller_id",
@@ -313,8 +315,10 @@ export async function getConversationServer(args: {
 			"listing.title as listing_title",
 			"listing.status as listing_status",
 			"listing.owner_id as listing_owner_id",
-			"buyer_profile.display_name as buyer_name",
-			"seller_profile.display_name as seller_name",
+			eb.fn.coalesce("buyer_profile.business_name", "buyer_profile.display_name").as("buyer_name"),
+			eb.fn
+				.coalesce("seller_profile.business_name", "seller_profile.display_name")
+				.as("seller_name"),
 		])
 		.where("conversation.id", "=", args.conversationId)
 		.executeTakeFirst();

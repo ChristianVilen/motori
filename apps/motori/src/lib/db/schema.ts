@@ -30,6 +30,8 @@ export interface ProfileTable {
 	language: "fi" | "en";
 	account_type: Generated<"private" | "business">;
 	business_name: string | null;
+	business_id: string | null; // Y-tunnus
+	business_website: string | null;
 	terms_accepted_at: ColumnType<Date, Date | undefined, Date> | null;
 	created_at: ColumnType<Date, Date | undefined, Date>;
 	updated_at: ColumnType<Date, Date | undefined, Date>;
@@ -89,6 +91,14 @@ export interface ListingTable {
 export type Listing = Selectable<ListingTable>;
 export type NewListing = Insertable<ListingTable>;
 export type ListingUpdate = Updateable<ListingTable>;
+
+// Which admin added a listing for a business. A table of its own, so that a
+// selectAll("listing") on a public page can never send the admin's id.
+export interface AdminAddedListingTable {
+	listing_id: string;
+	admin_id: string | null;
+	created_at: ColumnType<Date, Date | undefined, Date>;
+}
 
 export interface ListingImageTable {
 	id: string;
@@ -227,6 +237,7 @@ export interface Database {
 	motorcycle_make: MotorcycleMakeTable;
 	motorcycle_model: MotorcycleModelTable;
 	listing: ListingTable;
+	admin_added_listing: AdminAddedListingTable;
 	listing_image: ListingImageTable;
 	listing_sale: ListingSaleTable;
 	listing_gear: ListingGearTable;

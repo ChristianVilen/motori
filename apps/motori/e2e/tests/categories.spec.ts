@@ -1,7 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { BASE_URL } from "../base-url";
-import { TEST_PASSWORD } from "../global-setup";
-import { uniqueEmail, uniqueName } from "../helpers";
+import { registerUser, uniqueEmail } from "../helpers";
 import { ListingsPage } from "../pages/listings.page";
 
 test("sale browse page loads", async ({ page }) => {
@@ -20,18 +18,8 @@ test("parts browse page loads", async ({ page }) => {
 });
 
 test("load more shows the next page of a browse feed", async ({ page, request }) => {
-	const email = uniqueEmail();
-	const signUp = await request.post(`${BASE_URL}/api/auth/sign-up/email`, {
-		data: { name: uniqueName(), email, password: TEST_PASSWORD },
-		headers: { Origin: BASE_URL },
-	});
-	expect(signUp.ok()).toBeTruthy();
+	const ownerId = await registerUser(request, uniqueEmail());
 	const { db } = await import("../../src/lib/db/index");
-	const owner = await db
-		.selectFrom("user")
-		.select("id")
-		.where("email", "=", email)
-		.executeTakeFirstOrThrow();
 	const token = `loadmore${Date.now().toString(36)}`;
 	try {
 		for (let i = 0; i < 13; i++) {
@@ -41,7 +29,7 @@ test("load more shows the next page of a browse feed", async ({ page, request })
 				.values({
 					id,
 					short_id: id.slice(0, 8),
-					owner_id: owner.id,
+					owner_id: ownerId,
 					title: `E2E ${token} kypärä ${i}`,
 					category: "gear",
 					make_id: null,
@@ -82,6 +70,6 @@ test("load more shows the next page of a browse feed", async ({ page, request })
 		await expect(listings.loadMoreButton).toBeHidden();
 		await expect(page).toHaveURL(/cursor=/);
 	} finally {
-		await db.deleteFrom("user").where("id", "=", owner.id).execute();
+		await db.deleteFrom("user").where("id", "=", ownerId).execute();
 	}
 });

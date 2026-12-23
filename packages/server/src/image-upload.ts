@@ -16,11 +16,20 @@ interface UploadedInfo {
 	optimizedSize: number;
 }
 
-export interface ImageUploadConfig {
+interface UploadUser {
+	id: string;
+	emailVerified: boolean;
+}
+
+export interface ImageUploadConfig<User extends UploadUser> {
 	/** Resolves the BetterAuth session from the request headers. */
-	getSession: (
-		headers: Headers,
-	) => Promise<{ user: { id: string; emailVerified: boolean } } | null>;
+	getSession: (headers: Headers) => Promise<{ user: User } | null>;
+	/**
+	 * Decides if the user may store the photo under another user's key (form field `ownerId`).
+	 * It must check that the owner exists, because the id becomes a part of the key.
+	 * Without it, every request with an `ownerId` is refused.
+	 */
+	canUploadFor?: (user: User, ownerId: string) => Promise<boolean>;
 	/** Storage key namespace, e.g. "listings". */
 	keyPrefix: string;
 	/** Rate-limit bucket prefix, e.g. "image-upload". */
@@ -34,13 +43,13 @@ export interface ImageUploadConfig {
 
 /**
  * Shared POST handler for `/api/images/upload`: auth → verify → CSRF → rate limit
- * → multipart parse → sharp optimize → store. Each app keeps a thin
+ * → multipart parse → owner check → sharp optimize → store. Each app keeps a thin
  * `createFileRoute` shell and passes its own key/rate/origin/log config, so the
  * security-sensitive flow lives in one place and can't drift between apps.
  */
-export async function handleImageUpload(
+export async function handleImageUpload<User extends UploadUser>(
 	request: Request,
-	config: ImageUploadConfig,
+	config: ImageUploadConfig<User>,
 ): Promise<Response> {
 	const session = await config.getSession(request.headers);
 	if (!session) {
@@ -70,6 +79,17 @@ export async function handleImageUpload(
 	}
 
 	const formData = await request.formData();
+	const requestedOwner = formData.get("ownerId");
+	let ownerId = session.user.id;
+	if (requestedOwner !== null) {
+		const allowed =
+			typeof requestedOwner === "string" &&
+			(await config.canUploadFor?.(session.user, requestedOwner));
+		if (!allowed) {
+			return jsonError("Ei oikeutta lisätä kuvia tälle käyttäjälle", 403);
+		}
+		ownerId = requestedOwner;
+	}
 	const file = formData.get("file");
 	if (!(file instanceof File)) {
 		return jsonError("Tiedosto puuttuu", 400);
@@ -86,8 +106,8 @@ export async function handleImageUpload(
 
 	const raw = Buffer.from(await file.arrayBuffer());
 	const id = `${Date.now()}_${Math.random().toString(36).slice(2)}`;
-	const key = `${config.keyPrefix}/${session.user.id}/${id}.webp`;
-	const thumbKey = `${config.keyPrefix}/${session.user.id}/${id}_thumb.webp`;
+	const key = `${config.keyPrefix}/${ownerId}/${id}.webp`;
+	const thumbKey = `${config.keyPrefix}/${ownerId}/${id}_thumb.webp`;
 
 	const { url, thumbnailUrl, optimizedSize } = await optimizeAndUpload(raw, key, thumbKey);
 

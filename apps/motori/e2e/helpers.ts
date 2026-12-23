@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import type { Page } from "@playwright/test";
-import { TEST_PASSWORD } from "./global-setup";
+import type { APIRequestContext, Page } from "@playwright/test";
+import { BASE_URL, TEST_PASSWORD } from "./global-setup";
 import { LoginPage } from "./pages/login.page";
 
 export function uniqueEmail() {
@@ -22,13 +22,15 @@ export async function waitForHydration(page: Page) {
 const TEST_PNG_BASE64 =
 	"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
 
+export const TEST_IMAGE = {
+	name: "test-image.png",
+	mimeType: "image/png",
+	buffer: Buffer.from(TEST_PNG_BASE64, "base64"),
+};
+
 // Listings require at least one image since #175; create flows attach this.
 export async function attachTestImage(page: Page) {
-	await page.getByTestId("listing-image-input").setInputFiles({
-		name: "test-image.png",
-		mimeType: "image/png",
-		buffer: Buffer.from(TEST_PNG_BASE64, "base64"),
-	});
+	await page.getByTestId("listing-image-input").setInputFiles(TEST_IMAGE);
 	// The preview thumbnail renders via FileReader (async) — wait for it before submitting.
 	await page.locator('img[src^="data:"]').first().waitFor();
 }
@@ -45,6 +47,50 @@ export async function setSignInCode(email: string, code: string) {
 	if (result.numUpdatedRows === 0n) {
 		throw new Error(`No sign-in code was requested for ${email}`);
 	}
+}
+
+/** Creates a confirmed user without a profile row, and signs the request's context in. */
+export async function registerUser(request: APIRequestContext, email: string): Promise<string> {
+	const response = await request.post("/api/auth/sign-up/email", {
+		data: { name: uniqueName(), email, password: TEST_PASSWORD },
+		headers: { Origin: BASE_URL },
+	});
+	if (!response.ok()) {
+		throw new Error(`Sign-up failed (${response.status()}): ${await response.text()}`);
+	}
+	const { db } = await import("../src/lib/db/index");
+	const user = await db
+		.updateTable("user")
+		.set({ emailVerified: true, updatedAt: new Date() })
+		.where("email", "=", email)
+		.returning("id")
+		.executeTakeFirstOrThrow();
+	return user.id;
+}
+
+export async function getProfileRow(email: string) {
+	const { db } = await import("../src/lib/db/index");
+	return db
+		.selectFrom("profile")
+		.innerJoin("user", "user.id", "profile.user_id")
+		.selectAll("profile")
+		.where("user.email", "=", email)
+		.executeTakeFirst();
+}
+
+export async function getOwnedListings(userId: string) {
+	const { db } = await import("../src/lib/db/index");
+	return db
+		.selectFrom("listing")
+		.leftJoin("admin_added_listing", "admin_added_listing.listing_id", "listing.id")
+		.select(["listing.short_id", "admin_added_listing.admin_id"])
+		.where("listing.owner_id", "=", userId)
+		.execute();
+}
+
+export async function deleteUploads(userId: string) {
+	const { getImageStorage } = await import("@motori/server/image-storage");
+	await getImageStorage().deleteByPrefix(`listings/${userId}/`);
 }
 
 export async function deleteUser(email: string) {

@@ -11,7 +11,12 @@ import type { ListingSummary } from "~/lib/listings-owner";
 import { computeListingSlug } from "~/lib/slug";
 
 type CardListing = Listing &
-	Partial<Pick<ListingSummary, "price" | "km_driven" | "condition" | "size" | "part_category">>;
+	Partial<
+		Pick<
+			ListingSummary,
+			"price" | "km_driven" | "condition" | "size" | "part_category" | "ownerIsBusiness"
+		>
+	>;
 interface ListingCardProps {
 	listing: CardListing;
 	images: ListingImage[];
@@ -97,7 +102,12 @@ export function ListingCard({
 							<ImageIcon aria-hidden="true" className="size-10 text-border" />
 						</div>
 					)}
-					<div className="absolute top-2 left-2 flex gap-1">
+					<div className="absolute top-2 right-12 left-2 flex flex-wrap gap-1">
+						{listing.ownerIsBusiness ? (
+							<span className="rounded-full bg-card px-2 py-0.5 text-xs font-semibold text-foreground">
+								{t("card.businessBadge")}
+							</span>
+						) : null}
 						{isOwn ? (
 							<span className="rounded-full bg-card px-2 py-0.5 text-xs font-semibold text-foreground">
 								{t("card.ownBadge")}

@@ -1,7 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { AppError } from "~/lib/errors";
 import { protectedMutation } from "~/lib/middleware";
-import { ensureProfile, getProfileForEdit, sharePhone } from "~/lib/profile.server";
+import {
+	ensureProfile,
+	getProfileForEdit,
+	mustAcceptTerms,
+	sharePhone,
+} from "~/lib/profile.server";
 import { getSession, requireUserId } from "~/lib/session";
 import { validateFinnishPhone } from "~/lib/validators";
 
@@ -11,6 +16,7 @@ export interface Seller {
 	email: string | null;
 	name: string;
 	verified: boolean;
+	/** False also when an admin made the profile and the user has not accepted the terms yet. */
 	hasProfile: boolean;
 }
 
@@ -20,8 +26,8 @@ export const getSeller = createServerFn({ method: "GET" }).handler(async (): Pro
 		return { email: null, name: "", verified: false, hasProfile: false };
 	}
 	const { id, email, name, emailVerified } = session.user;
-	const profile = await getProfileForEdit(id);
-	return { email, name, verified: emailVerified, hasProfile: profile !== null };
+	const [profile, askTerms] = await Promise.all([getProfileForEdit(id), mustAcceptTerms(id)]);
+	return { email, name, verified: emailVerified, hasProfile: profile !== null && !askTerms };
 });
 
 export const ensureSellerProfile = createServerFn({ method: "POST" })

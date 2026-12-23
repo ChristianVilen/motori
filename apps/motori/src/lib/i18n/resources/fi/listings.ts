@@ -91,6 +91,7 @@ export default {
 		size: "Koko {{size}}",
 		partCategory: Object.fromEntries(PART_CATEGORIES.map(({ value, label }) => [value, label])),
 		ownBadge: "Oma",
+		businessBadge: "Yritys",
 		addToFavoritesAriaLabel: "Tallenna suosikkeihin: {{title}}",
 		removeFromFavoritesAriaLabel: "Poista suosikeista: {{title}}",
 	},
@@ -149,6 +150,7 @@ export default {
 		description: "Kuvaus",
 		licenseBadge: "Kortti {{license}}",
 		sellerLabel: "Ilmoittaja",
+		businessId: "Y-tunnus {{id}}",
 		memberSince: "Jäsen vuodesta {{year}}",
 		postedOn: "Julkaistu {{date}}",
 		ownerActions: {

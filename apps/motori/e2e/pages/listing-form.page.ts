@@ -75,7 +75,7 @@ export class ListingFormPage {
 		await this.waitUntilReady();
 	}
 
-	private async waitUntilReady() {
+	async waitUntilReady() {
 		await waitForHydration(this.page);
 		await this.form.waitFor();
 	}

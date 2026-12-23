@@ -12,7 +12,6 @@ import {
 } from "~/components/listings/use-image-upload";
 import { categoryDetailPath } from "~/lib/category-routes";
 import { SITE_NAME } from "~/lib/constants";
-import { AppError } from "~/lib/errors";
 import { useTranslation } from "~/lib/i18n";
 import { getValidationT } from "~/lib/i18n/validation";
 import { deleteDraft, type ListingDraft, loadDraft, saveDraft } from "~/lib/listing-draft";
@@ -25,22 +24,13 @@ import { getSeller } from "~/lib/seller";
 import { requireUserId } from "~/lib/session";
 import { computeListingSlug } from "~/lib/slug";
 import type { ListingFormData } from "~/lib/validators";
-import { isValidImageUrl, listingFormSchema } from "~/lib/validators";
+import { listingFormSchema } from "~/lib/validators";
 
 const createListingFn = createServerFn({ method: "POST" })
 	.middleware(protectedMutation("create-listing", 5, 60))
 	.validator((data: ListingFormData) => listingFormSchema(getValidationT()).parse(data))
 	.handler(async ({ data }) => {
 		const userId = await requireUserId();
-		if (
-			data.images.some(
-				(img) =>
-					!isValidImageUrl(img.url) || (img.thumbnail_url && !isValidImageUrl(img.thumbnail_url)),
-			)
-		) {
-			throw new AppError("listing.invalid_image", { field: "images" });
-		}
-
 		const profile = await getProfileForEdit(userId);
 		const result = await createListing(userId, data);
 

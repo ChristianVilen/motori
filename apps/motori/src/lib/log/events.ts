@@ -1,6 +1,8 @@
 export const EVENTS = {
 	account: {
 		deleted: "account.deleted",
+		business_saved: "account.business_saved",
+		business_removed: "account.business_removed",
 	},
 	auth: {
 		login_success: "auth.login.success",
@@ -10,6 +12,7 @@ export const EVENTS = {
 	},
 	listing: {
 		created: "listing.created",
+		created_by_admin: "listing.created_by_admin",
 		updated: "listing.updated",
 		deleted: "listing.deleted",
 		contact_revealed: "listing.contact_revealed",

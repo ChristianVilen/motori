@@ -98,7 +98,7 @@ The session cookie is host-only, so other hosts under `motori.fi` (for example `
 Every POST `createServerFn` must include, in order:
 
 1. `csrfMiddleware()` — validates the `Origin` header against `BETTER_AUTH_URL` (see `packages/server/src/csrf.ts`).
-2. `rateLimitMiddleware(max, windowSec, prefix)` — per-IP fixed-window limiter (see `packages/server/src/rate-limit.ts`).
+2. `rateLimitMiddleware(max, windowSec, prefix)` — per-IP fixed-window limiter (see `packages/server/src/rate-limit.ts`). Admin actions, profile settings and profile completion use `csrfOnly()` (`apps/motori/src/lib/middleware.ts`) and have no rate limit.
 3. `requireVerifiedEmail()` where the action requires a verified account.
 
 `/api/cron` is a plain route handler, not a `createServerFn`, so it has its own per-IP limit inside `runCronTasks` (`packages/server/src/cron.ts`) instead of `rateLimitMiddleware`.
@@ -116,6 +116,12 @@ The form is open to everyone. A signed-out seller confirms an email code as the 
 Condition, motorcycle type and description are optional; a missing condition or type is `null` and must stay empty in the edit form. The sale title is generated (`lib/sale-title.ts`) until the seller edits it. A make or model that the seller types in is only a name (`lib/pending-names.ts`) until publishing creates the row.
 
 The draft is in IndexedDB for 14 days (`lib/listing-draft.ts`). It must never hold the name, the email address or the code. Photos are stored as bytes, because WebKit can refuse to store a `File`.
+
+### Business accounts
+
+Only an admin can turn a profile into a business, on `/admin/users`. A database check requires a name and a Y-tunnus for a business, and keeps the business fields empty for a private profile. Buyers see the business name instead of the display name.
+
+An admin adds a listing for a business on `/admin/users/$userId/ilmoitus`. The business owns the listing and its photos. The table `admin_added_listing` holds the admin's id, and only admin pages may read it. An admin cannot accept the terms for the business: `getSeller` asks the user for them at the next sign-in or listing. The upload route accepts another owner's id only when `canUploadFor` allows it.
 
 ### Bill of sale (`/kauppakirja`)
 

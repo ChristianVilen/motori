@@ -51,6 +51,8 @@ const getAdminListings = createServerFn({ method: "GET" })
 			db
 				.selectFrom("listing")
 				.innerJoin("user", "user.id", "listing.owner_id")
+				.leftJoin("admin_added_listing", "admin_added_listing.listing_id", "listing.id")
+				.leftJoin("user as added_by_user", "added_by_user.id", "admin_added_listing.admin_id")
 				.select([
 					"listing.id",
 					"listing.title",
@@ -58,6 +60,7 @@ const getAdminListings = createServerFn({ method: "GET" })
 					"listing.city",
 					"listing.created_at",
 					"user.name as ownerName",
+					"added_by_user.name as addedByName",
 				])
 				.where((eb) => applyListingFilters(eb, data))
 				.orderBy("listing.created_at", "desc")
@@ -255,7 +258,12 @@ function ListingsPage() {
 									/>
 								</td>
 								<td className="px-4 py-3 font-medium">{listing.title}</td>
-								<td className="px-4 py-3 text-muted">{listing.ownerName}</td>
+								<td className="px-4 py-3 text-muted">
+									{listing.ownerName}
+									{!!listing.addedByName && (
+										<p className="mt-1 text-xs">Added by {listing.addedByName}</p>
+									)}
+								</td>
 								<td className="px-4 py-3">
 									<StatusBadge status={listing.status} />
 								</td>

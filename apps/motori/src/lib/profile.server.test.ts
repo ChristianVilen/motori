@@ -109,7 +109,7 @@ describe("getPublicProfile", () => {
 
 		const result = await getPublicProfile("user-1");
 
-		expect(result).toEqual({ profile, listings, images });
+		expect(result).toEqual({ profile, business: null, listings, images });
 		expect(getOwnerActiveListings).toHaveBeenCalledWith("user-1");
 	});
 });

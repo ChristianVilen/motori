@@ -1,5 +1,5 @@
 // src/components/listings/listing-form.tsx
-// Shared between /ilmoitukset/uusi and /ilmoitukset/$listingId/muokkaa.
+// Shared between /ilmoitukset/uusi, /ilmoitukset/$listingId/muokkaa and /admin/users/$userId/ilmoitus.
 //
 // Shell responsibilities:
 // - Category tile selection
@@ -71,8 +71,10 @@ interface ListingFormProps {
 	/** Form values of an unfinished listing, as onDraftChange reported them. */
 	draftValues?: Record<string, unknown>;
 	onDraftChange?: (change: DraftChange) => void;
-	/** Who fills in a new listing. The edit page leaves this out. */
+	/** Who fills in a new listing. The edit page and the admin's page for a business leave this out. */
 	seller?: Seller;
+	/** The business an admin adds the listing for. */
+	imageOwnerId?: string;
 	onSubmit: (data: ListingFormData) => Promise<void>;
 	submitLabel: string;
 }
@@ -165,7 +167,7 @@ export function ListingForm(props: ListingFormProps) {
 	const [category, setCategory] = useState<ListingCategory>(
 		props.lockedCategory ?? props.initialCategory ?? "sale",
 	);
-	const images = useImageUpload(props.initialImages ?? []);
+	const images = useImageUpload(props.initialImages ?? [], props.imageOwnerId);
 	const account = useSellerAccount(props.seller);
 	const [submitError, setSubmitError] = useState<string | null>(null);
 	const [invalidSubmits, setInvalidSubmits] = useState(0);

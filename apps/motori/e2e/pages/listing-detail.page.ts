@@ -13,6 +13,8 @@ export class ListingDetailPage {
 	readonly notFound: Locator;
 	readonly saleContractLink: Locator;
 	readonly messageSellerButton: Locator;
+	readonly sellerCard: Locator;
+	readonly sellerLink: Locator;
 
 	constructor(page: Page) {
 		this.page = page;
@@ -26,6 +28,12 @@ export class ListingDetailPage {
 		this.notFound = page.getByTestId("listing-not-found");
 		this.saleContractLink = page.getByRole("link", { name: "Tee kauppakirja", exact: true });
 		this.messageSellerButton = page.getByRole("button", { name: /lähetä viesti/i });
+		this.sellerCard = page.getByTestId("seller-card");
+		this.sellerLink = page.getByTestId("seller-profile-link");
+	}
+
+	sellerWebsiteLink(website: string): Locator {
+		return this.sellerCard.locator(`a[href="${website}"]`);
 	}
 
 	async goto(shortId: string, slug: string) {

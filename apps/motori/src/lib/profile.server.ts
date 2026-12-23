@@ -4,6 +4,7 @@
  * intent-based reads, explicit side effects). Routes stay thin wrappers.
  */
 import { sql } from "kysely";
+import { type BusinessDetails, type BusinessFormData, toBusinessDetails } from "~/lib/business";
 import { db } from "~/lib/db/index";
 import type { Profile } from "~/lib/db/schema";
 import { getOwnerActiveListings } from "~/lib/listings-owner";
@@ -24,25 +25,89 @@ export async function getProfileForEdit(userId: string): Promise<ProfileEditView
  * member_since is the auth user's sign-up date; profile.created_at lags it (lazy row).
  */
 export async function getPublicProfile(userId: string) {
-	const profile = await db
+	const row = await db
 		.selectFrom("profile")
 		.innerJoin("user", "user.id", "profile.user_id")
 		.select([
 			"profile.user_id",
 			"profile.display_name",
 			"profile.city",
+			"profile.business_name",
+			"profile.business_id",
+			"profile.business_website",
 			"user.createdAt as member_since",
 		])
 		.where("profile.user_id", "=", userId)
 		.executeTakeFirst();
 
-	if (!profile) {
+	if (!row) {
 		return null;
 	}
 
+	const business = toBusinessDetails(row);
+	const profile = {
+		user_id: row.user_id,
+		display_name: business?.name ?? row.display_name,
+		city: row.city,
+		member_since: row.member_since,
+	};
 	const { listings, images } = await getOwnerActiveListings(userId);
 
-	return { profile, listings, images };
+	return { profile, business, listings, images };
+}
+
+/** Admin only. A new row gets no terms_accepted_at: an admin cannot accept the terms for the user. */
+export async function saveBusiness(userId: string, input: BusinessFormData): Promise<void> {
+	const business = {
+		account_type: "business",
+		business_name: input.name,
+		business_id: input.businessId,
+		business_website: input.website || null,
+		city: input.city || null,
+	} as const;
+	await db
+		.insertInto("profile")
+		.values({ user_id: userId, display_name: input.name, language: "fi", ...business })
+		.onConflict((oc) => oc.column("user_id").doUpdateSet({ ...business, updated_at: new Date() }))
+		.execute();
+}
+
+/** Admin only. The city stays: it is also a private profile's field. */
+export async function removeBusiness(userId: string): Promise<void> {
+	await db
+		.updateTable("profile")
+		.set({
+			account_type: "private",
+			business_name: null,
+			business_id: null,
+			business_website: null,
+			updated_at: new Date(),
+		})
+		.where("user_id", "=", userId)
+		.execute();
+}
+
+/** Null unless the user exists, is a business and is not banned. */
+export async function getActiveBusiness(userId: string): Promise<BusinessDetails | null> {
+	const row = await db
+		.selectFrom("profile")
+		.innerJoin("user", "user.id", "profile.user_id")
+		.select(["profile.business_name", "profile.business_id", "profile.business_website"])
+		.where("profile.user_id", "=", userId)
+		.where("user.banned", "=", false)
+		.executeTakeFirst();
+	return row ? toBusinessDetails(row) : null;
+}
+
+export async function getBusinessesForAdmin(userIds: string[]) {
+	if (userIds.length === 0) {
+		return [];
+	}
+	return db
+		.selectFrom("profile")
+		.select(["user_id", "city", "business_name", "business_id", "business_website"])
+		.where("user_id", "in", userIds)
+		.execute();
 }
 
 /**

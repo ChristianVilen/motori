@@ -95,6 +95,7 @@ export default {
 			other: "Other",
 		},
 		ownBadge: "Your listing",
+		businessBadge: "Business",
 		addToFavoritesAriaLabel: "Save to favorites: {{title}}",
 		removeFromFavoritesAriaLabel: "Remove from favorites: {{title}}",
 	},
@@ -153,6 +154,7 @@ export default {
 		description: "Description",
 		licenseBadge: "License {{license}}",
 		sellerLabel: "Seller",
+		businessId: "Business ID {{id}}",
 		memberSince: "Member since {{year}}",
 		postedOn: "Posted {{date}}",
 		ownerActions: {

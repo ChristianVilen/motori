@@ -8,6 +8,12 @@ export class AdminUsersPage {
 	readonly searchButton: Locator;
 	readonly rows: Locator;
 	readonly emptyState: Locator;
+	readonly businessForm: Locator;
+	readonly businessName: Locator;
+	readonly businessId: Locator;
+	readonly businessCity: Locator;
+	readonly businessWebsite: Locator;
+	readonly saveBusinessButton: Locator;
 
 	constructor(page: Page) {
 		this.page = page;
@@ -16,6 +22,12 @@ export class AdminUsersPage {
 		this.searchButton = page.getByRole("button", { name: "Search", exact: true });
 		this.rows = page.locator("tbody tr");
 		this.emptyState = page.getByText("No users found.");
+		this.businessForm = page.getByTestId("business-form");
+		this.businessName = this.businessForm.getByLabel("Business name");
+		this.businessId = this.businessForm.getByLabel("Y-tunnus");
+		this.businessCity = this.businessForm.getByLabel("City");
+		this.businessWebsite = this.businessForm.getByLabel("Website");
+		this.saveBusinessButton = this.businessForm.getByRole("button", { name: "Save" });
 	}
 
 	async goto() {
@@ -54,5 +66,28 @@ export class AdminUsersPage {
 	async unban(email: string) {
 		this.page.once("dialog", (dialog) => dialog.accept());
 		await this.unbanButton(email).click();
+	}
+
+	async openBusinessForm(email: string) {
+		await this.row(email)
+			.getByRole("button", { name: /^(Make|Edit) business$/ })
+			.click();
+		await this.businessForm.waitFor();
+	}
+
+	async fillBusiness(data: { name: string; businessId: string; city: string; website: string }) {
+		await this.businessName.fill(data.name);
+		await this.businessId.fill(data.businessId);
+		await this.businessCity.fill(data.city);
+		await this.businessWebsite.fill(data.website);
+	}
+
+	async turnOffBusiness(email: string) {
+		this.page.once("dialog", (dialog) => dialog.accept());
+		await this.row(email).getByRole("button", { name: "Turn off business" }).click();
+	}
+
+	addListingLink(email: string): Locator {
+		return this.row(email).getByRole("link", { name: "Add listing for business" });
 	}
 }

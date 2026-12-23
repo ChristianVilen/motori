@@ -10,7 +10,7 @@ import { CitySelect } from "~/components/listings/city-select";
 import { AppError } from "~/lib/errors";
 import { useTranslation } from "~/lib/i18n";
 import { csrfOnly } from "~/lib/middleware";
-import { completeProfile, mustAcceptTerms } from "~/lib/profile.server";
+import { completeProfile, getProfileForEdit, mustAcceptTerms } from "~/lib/profile.server";
 import { requireSessionOrRedirect, requireUserId } from "~/lib/session";
 import { validateFinnishPhone } from "~/lib/validators";
 
@@ -39,26 +39,31 @@ const saveProfile = createServerFn({ method: "POST" })
 		await completeProfile(userId, data);
 	});
 
-const getAskTerms = createServerFn({ method: "GET" }).handler(async () =>
-	mustAcceptTerms(await requireUserId()),
-);
+const getProfileStart = createServerFn({ method: "GET" }).handler(async () => {
+	const userId = await requireUserId();
+	const [profile, askTerms] = await Promise.all([
+		getProfileForEdit(userId),
+		mustAcceptTerms(userId),
+	]);
+	return { profile, askTerms };
+});
 
 export const Route = createFileRoute("/taydenna-profiili")({
 	loader: async ({ location }) => {
 		const session = await requireSessionOrRedirect(location.pathname);
-		return { session, askTerms: await getAskTerms() };
+		return { session, ...(await getProfileStart()) };
 	},
 	component: CompleteProfilePage,
 });
 
 function CompleteProfilePage() {
-	const { session, askTerms } = Route.useLoaderData();
+	const { session, profile, askTerms } = Route.useLoaderData();
 	const [termsAccepted, setTermsAccepted] = useState(false);
 	const navigate = useNavigate();
 	const { t } = useTranslation("auth");
-	const [displayName, setDisplayName] = useState(session.user.name ?? "");
-	const [city, setCity] = useState("");
-	const [phone, setPhone] = useState("");
+	const [displayName, setDisplayName] = useState(profile?.display_name ?? session.user.name ?? "");
+	const [city, setCity] = useState(profile?.city ?? "");
+	const [phone, setPhone] = useState(profile?.phone ?? "");
 	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 

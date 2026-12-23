@@ -1,5 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
-import { waitForHydration } from "../helpers";
+import { setSignInCode, waitForHydration } from "../helpers";
 
 export class LoginPage {
 	readonly page: Page;
@@ -31,5 +31,16 @@ export class LoginPage {
 		await this.emailInput.fill(email);
 		await this.passwordInput.fill(password);
 		await this.submitButton.click();
+	}
+
+	async loginWithCode(email: string, code: string) {
+		const form = this.page.getByTestId("login-code-form");
+		await this.page.getByTestId("login-mode").click();
+		await form.getByTestId("login-email").fill(email);
+		await form.getByTestId("login-code-submit").click();
+		await form.locator("#email-code").waitFor();
+		await setSignInCode(email, code);
+		await form.locator("#email-code").fill(code);
+		await form.getByTestId("login-code-submit").click();
 	}
 }

@@ -6,7 +6,8 @@ import { searchListingPage } from "./listings-search.server";
 
 const sqlite = new DatabaseSync(":memory:");
 sqlite.exec(`
-	CREATE TABLE listing (id TEXT, category TEXT, status TEXT, created_at TEXT, make_id TEXT, model_id TEXT);
+	CREATE TABLE listing (id TEXT, category TEXT, status TEXT, created_at TEXT, make_id TEXT, model_id TEXT, owner_id TEXT);
+	CREATE TABLE profile (user_id TEXT, account_type TEXT);
 	CREATE TABLE listing_sale (listing_id TEXT, price INTEGER, km_driven INTEGER, condition TEXT);
 	CREATE TABLE listing_gear (listing_id TEXT, price INTEGER, condition TEXT, size TEXT, gear_type TEXT);
 	CREATE TABLE listing_part (listing_id TEXT, price INTEGER, condition TEXT, part_category TEXT);
@@ -17,7 +18,7 @@ sqlite.exec(`
 for (const [i, category] of ["sale", "gear", "part", "sale"].entries()) {
 	const id = `00000000-0000-4000-8000-00000000000${i}`;
 	sqlite
-		.prepare("insert into listing values (?,?,?,?,null,null)")
+		.prepare("insert into listing (id, category, status, created_at) values (?,?,?,?)")
 		.run(id, category, i === 3 ? "paused" : "active", "2026-01-01 10:00:00.000123");
 	switch (category) {
 		case "sale":

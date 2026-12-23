@@ -3,6 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import type { Kysely } from "kysely";
 import { sql } from "kysely";
+import { type BusinessDetails, toBusinessDetails } from "~/lib/business";
 import type {
 	Database,
 	Listing,
@@ -29,7 +30,9 @@ export type ListingForDisplay = {
 	makeName: string | null;
 	makeSlug: string | null;
 	modelName: string | null;
+	/** The business name when the owner is a business. */
 	ownerName: string | null;
+	ownerBusiness: BusinessDetails | null;
 	ownerCity: string | null;
 	ownerSince: Date | null;
 	ownerPhoneVisible: boolean;
@@ -135,6 +138,9 @@ export async function getListingForDisplay(shortId: string): Promise<ListingForD
 				"user.createdAt",
 				"profile.display_name",
 				"profile.city",
+				"profile.business_name",
+				"profile.business_id",
+				"profile.business_website",
 				sql<boolean>`coalesce(profile.show_phone and nullif(trim(profile.phone), '') is not null, false)`.as(
 					"phoneVisible",
 				),
@@ -143,13 +149,16 @@ export async function getListingForDisplay(shortId: string): Promise<ListingForD
 			.executeTakeFirst(),
 	]);
 
+	const ownerBusiness = owner ? toBusinessDetails(owner) : null;
+
 	return {
 		listing,
 		...children,
 		makeName: makeName ?? null,
 		makeSlug: makeSlug ?? null,
 		modelName: modelName ?? null,
-		ownerName: owner?.display_name ?? null,
+		ownerName: ownerBusiness?.name ?? owner?.display_name ?? null,
+		ownerBusiness,
 		ownerCity: owner?.city ?? null,
 		ownerSince: owner?.createdAt ?? null,
 		ownerPhoneVisible: owner?.phoneVisible ?? false,

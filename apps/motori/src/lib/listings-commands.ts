@@ -4,6 +4,7 @@ import type { GearType } from "~/lib/db/schema";
 import { AppError } from "~/lib/errors";
 import { generateShortId } from "~/lib/slug";
 import type { GearFormData, ListingFormData, PartFormData, SaleFormData } from "~/lib/validators";
+import { isValidImageUrl } from "~/lib/validators";
 
 const getDb = async () => (await import("~/lib/db/index")).db;
 
@@ -55,6 +56,15 @@ const partValues = (data: PartFormData) => ({
 	price: eurosToCents(data.price),
 });
 
+function assertValidImages({ images }: ListingFormData) {
+	const valid = images.every(
+		(img) => isValidImageUrl(img.url) && (!img.thumbnail_url || isValidImageUrl(img.thumbnail_url)),
+	);
+	if (!valid) {
+		throw new AppError("listing.invalid_image", { field: "images" });
+	}
+}
+
 export type CreateListingResult = {
 	id: string;
 	shortId: string;
@@ -67,7 +77,10 @@ export type CreateListingResult = {
 export async function createListing(
 	ownerId: string,
 	data: ListingFormData,
+	/** The admin, when an admin adds the listing for a business. */
+	addedBy: string | null = null,
 ): Promise<CreateListingResult> {
+	assertValidImages(data);
 	const db = await getDb();
 	const id = crypto.randomUUID();
 	const shortId = generateShortId();
@@ -88,6 +101,13 @@ export async function createListing(
 				updated_at: new Date(),
 			})
 			.execute();
+
+		if (addedBy) {
+			await trx
+				.insertInto("admin_added_listing")
+				.values({ listing_id: id, admin_id: addedBy })
+				.execute();
+		}
 
 		if (data.category === "sale") {
 			await trx
@@ -154,6 +174,7 @@ export async function updateListing(
 	ownerId: string,
 	data: ListingFormData,
 ): Promise<void> {
+	assertValidImages(data);
 	const db = await getDb();
 	const existing = await db
 		.selectFrom("listing")

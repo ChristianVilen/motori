@@ -45,7 +45,8 @@ export function pendingImage(file: File): Promise<ImageItem> {
 	});
 }
 
-export function useImageUpload(initialItems: ImageItem[]) {
+/** `ownerId` stores the photos under a business account. The server allows it only for admins. */
+export function useImageUpload(initialItems: ImageItem[], ownerId?: string) {
 	const { t } = useTranslation("listings");
 
 	const [items, setItems] = useState(initialItems);
@@ -130,6 +131,9 @@ export function useImageUpload(initialItems: ImageItem[]) {
 				setUploadProgress(t("form.images.uploading", { current: i + 1, total: pendings.length }));
 				const body = new FormData();
 				body.append("file", pendings[i].file);
+				if (ownerId) {
+					body.append("ownerId", ownerId);
+				}
 				const res = await fetch("/api/images/upload", { method: "POST", body });
 				if (!res.ok) {
 					const err = await res.json().catch(() => ({ error: "Kuvan lataus epäonnistui" }));

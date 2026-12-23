@@ -40,6 +40,11 @@ function Tietosuoja() {
 							puhelinnumero ja kaupunki, jos annat ne
 						</li>
 						<li>
+							<strong>Yritystilin tiedot:</strong> yrityksen nimi, Y-tunnus, kaupunki ja verkkosivu,
+							jotka näkyvät muille käyttäjille. Jos ylläpito lisää ilmoituksen yrityksen puolesta,
+							tallennamme tiedon siitä, kuka ylläpitäjä sen lisäsi.
+						</li>
+						<li>
 							<strong>Ilmoitustiedot:</strong> julkaisemasi ilmoituksen tiedot, kuvaukset ja kuvat,
 							jotka näkyvät muille käyttäjille
 						</li>

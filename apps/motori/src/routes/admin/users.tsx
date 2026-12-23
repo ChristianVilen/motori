@@ -1,13 +1,20 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
-import { ShieldBan, ShieldCheck } from "lucide-react";
+import { Building2, Plus, ShieldBan, ShieldCheck } from "lucide-react";
 import { useState } from "react";
+import { BusinessForm } from "~/components/admin/business-form";
 import { requireAdmin } from "~/lib/admin";
+import { removeBusinessFn } from "~/lib/admin-business";
 import { auth } from "~/lib/auth";
+import { toBusinessDetails } from "~/lib/business";
 import { csrfOnly } from "~/lib/middleware";
+import { getBusinessesForAdmin } from "~/lib/profile.server";
 
 const PAGE_SIZE = 25;
+
+const businessAction =
+	"flex items-center gap-1 whitespace-nowrap rounded border border-border bg-card px-2 py-1 text-xs text-foreground hover:bg-muted-light";
 
 const getAdminUsers = createServerFn({ method: "GET" })
 	.validator((input: { search?: string; page?: number }) => input)
@@ -34,9 +41,17 @@ const getAdminUsers = createServerFn({ method: "GET" })
 			},
 			headers: request.headers,
 		});
+		const profiles = await getBusinessesForAdmin(result.users.map((user) => user.id));
 
 		return {
-			users: result.users,
+			users: result.users.map((user) => {
+				const profile = profiles.find((p) => p.user_id === user.id);
+				return {
+					...user,
+					city: profile?.city ?? null,
+					business: profile ? toBusinessDetails(profile) : null,
+				};
+			}),
 			total: result.total,
 			page,
 			totalPages: Math.ceil(result.total / PAGE_SIZE),
@@ -82,6 +97,7 @@ function UsersPage() {
 	const { search, page } = Route.useSearch();
 	const navigate = useNavigate({ from: "/admin/users" });
 	const [searchInput, setSearchInput] = useState(search ?? "");
+	const [editing, setEditing] = useState<(typeof data.users)[number] | null>(null);
 
 	function updateSearch(params: Record<string, unknown>) {
 		navigate({ search: (prev) => ({ ...prev, ...params, page: 1 }) });
@@ -102,6 +118,19 @@ function UsersPage() {
 			return;
 		}
 		await unbanUser({ data: { userId } });
+		navigate({ search: (prev) => ({ ...prev }) });
+	}
+
+	async function handleRemoveBusiness(userId: string) {
+		if (
+			!window.confirm(
+				"Turn this into a private account? The business name, Y-tunnus and website are deleted.",
+			)
+		) {
+			return;
+		}
+		await removeBusinessFn({ data: { userId } });
+		setEditing((current) => (current?.id === userId ? null : current));
 		navigate({ search: (prev) => ({ ...prev }) });
 	}
 
@@ -132,6 +161,25 @@ function UsersPage() {
 				</button>
 			</form>
 
+			{editing ? (
+				<BusinessForm
+					key={editing.id}
+					userId={editing.id}
+					email={editing.email}
+					initialValues={{
+						name: editing.business?.name ?? "",
+						businessId: editing.business?.businessId ?? "",
+						city: editing.city ?? "",
+						website: editing.business?.website ?? "",
+					}}
+					onSaved={() => {
+						setEditing(null);
+						navigate({ search: (prev) => ({ ...prev }) });
+					}}
+					onCancel={() => setEditing(null)}
+				/>
+			) : null}
+
 			{/* Table */}
 			<div className="overflow-x-auto rounded-lg border border-border">
 				<table className="w-full text-left text-sm">
@@ -148,7 +196,17 @@ function UsersPage() {
 					<tbody>
 						{data.users.map((user) => (
 							<tr key={user.id} className="border-b border-border last:border-0">
-								<td className="px-4 py-3 font-medium">{user.name}</td>
+								<td className="px-4 py-3 font-medium">
+									{user.name}
+									{user.business ? (
+										<p className="mt-1 text-xs font-normal text-muted">
+											<span className="rounded-full bg-muted-light px-2 py-0.5 font-medium text-foreground">
+												Business
+											</span>{" "}
+											{user.business.name}
+										</p>
+									) : null}
+								</td>
 								<td className="px-4 py-3 text-muted">{user.email}</td>
 								<td className="px-4 py-3">
 									<span
@@ -176,24 +234,52 @@ function UsersPage() {
 									{new Date(user.createdAt).toLocaleDateString("fi")}
 								</td>
 								<td className="px-4 py-3">
-									{user.role !== "admin" &&
-										(user.banned ? (
+									<div className="flex flex-col items-start gap-2">
+										{user.role !== "admin" &&
+											(user.banned ? (
+												<button
+													type="button"
+													onClick={() => handleUnban(user.id)}
+													className="flex items-center gap-1 rounded bg-success px-2 py-1 text-xs text-white hover:bg-success/90"
+												>
+													<ShieldCheck size={12} /> Unban
+												</button>
+											) : (
+												<button
+													type="button"
+													onClick={() => handleBan(user.id)}
+													className="flex items-center gap-1 rounded bg-destructive px-2 py-1 text-xs text-white hover:bg-destructive/90"
+												>
+													<ShieldBan size={12} /> Ban
+												</button>
+											))}
+										{!!user.business && !user.banned && (
+											<Link
+												to="/admin/users/$userId/ilmoitus"
+												params={{ userId: user.id }}
+												className={businessAction}
+											>
+												<Plus size={12} aria-hidden="true" /> Add listing for business
+											</Link>
+										)}
+										<button
+											type="button"
+											onClick={() => setEditing(user)}
+											className={businessAction}
+										>
+											<Building2 size={12} aria-hidden="true" />
+											{user.business ? "Edit business" : "Make business"}
+										</button>
+										{!!user.business && (
 											<button
 												type="button"
-												onClick={() => handleUnban(user.id)}
-												className="flex items-center gap-1 rounded bg-success px-2 py-1 text-xs text-white hover:bg-success/90"
+												onClick={() => handleRemoveBusiness(user.id)}
+												className={businessAction}
 											>
-												<ShieldCheck size={12} /> Unban
+												Turn off business
 											</button>
-										) : (
-											<button
-												type="button"
-												onClick={() => handleBan(user.id)}
-												className="flex items-center gap-1 rounded bg-destructive px-2 py-1 text-xs text-white hover:bg-destructive/90"
-											>
-												<ShieldBan size={12} /> Ban
-											</button>
-										))}
+										)}
+									</div>
 								</td>
 							</tr>
 						))}

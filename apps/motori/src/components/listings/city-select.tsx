@@ -37,11 +37,7 @@ export function CitySelect({ value, onChange, onBlur, id, placeholder, ...aria }
 		<Combobox.Root
 			items={MUNICIPALITIES}
 			value={selected}
-			onValueChange={(m) => {
-				if (m) {
-					onChange(m.name, m.region);
-				}
-			}}
+			onValueChange={(m) => onChange(m?.name ?? "", m?.region ?? "")}
 			onInputValueChange={(text) => {
 				// Commit-on-type: an exact name match counts as a pick without
 				// needing Enter or a click.

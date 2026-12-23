@@ -42,6 +42,12 @@ export interface Account {
 	userId: string;
 }
 
+export interface AdminAddedListing {
+	admin_id: string | null;
+	created_at: Generated<Timestamp>;
+	listing_id: string;
+}
+
 export interface Conversation {
 	buyer_id: string;
 	buyer_last_read_at: Timestamp | null;
@@ -150,7 +156,9 @@ export interface MotorcycleModel {
 
 export interface Profile {
 	account_type: Generated<string>;
+	business_id: string | null;
 	business_name: string | null;
+	business_website: string | null;
 	city: string | null;
 	created_at: Generated<Timestamp>;
 	display_name: string;
@@ -226,6 +234,7 @@ export interface Verification {
 
 export interface DB {
 	account: Account;
+	admin_added_listing: AdminAddedListing;
 	conversation: Conversation;
 	favorite: Favorite;
 	listing: Listing;

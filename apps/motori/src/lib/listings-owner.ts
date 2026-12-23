@@ -13,7 +13,7 @@ export type OwnerListingsResult = {
 	images: ListingImage[];
 };
 
-/** Shared base for card/row collections: listing + make/model labels + cross-category price/facts. */
+/** Shared base for card/row collections: listing + make/model labels + cross-category price/facts + business flag. */
 export function listingSummaryQuery(db: Kysely<Database>) {
 	return db
 		.selectFrom("listing")
@@ -22,6 +22,7 @@ export function listingSummaryQuery(db: Kysely<Database>) {
 		.leftJoin("listing_sale", "listing_sale.listing_id", "listing.id")
 		.leftJoin("listing_gear", "listing_gear.listing_id", "listing.id")
 		.leftJoin("listing_part", "listing_part.listing_id", "listing.id")
+		.leftJoin("profile as owner_profile", "owner_profile.user_id", "listing.owner_id")
 		.selectAll("listing")
 		.select([
 			"motorcycle_make.slug as makeSlug",
@@ -36,6 +37,7 @@ export function listingSummaryQuery(db: Kysely<Database>) {
 			sql<Condition | null>`coalesce(listing_sale.condition, listing_gear.condition, listing_part.condition)`.as(
 				"condition",
 			),
+			sql<boolean>`coalesce(owner_profile.account_type = 'business', false)`.as("ownerIsBusiness"),
 		]);
 }
 

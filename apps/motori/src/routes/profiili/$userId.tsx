@@ -1,10 +1,10 @@
 // src/routes/profiili/$userId.tsx
-// Public user profile — display name, location, license, and their active listings.
+// Public user profile: name, location, business details and active listings.
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { ArrowLeft, MapPin } from "lucide-react";
 import { ListingCard } from "~/components/listings/listing-card";
-import { SellerAvatar } from "~/components/listings/seller-card";
+import { BusinessBadge, BusinessFacts, SellerAvatar } from "~/components/listings/seller-card";
 import { ReportButton } from "~/components/report-button";
 import { SITE_NAME } from "~/lib/constants";
 import type { ListingImage } from "~/lib/db/schema";
@@ -53,7 +53,7 @@ export const Route = createFileRoute("/profiili/$userId")({
 
 function PublicProfilePage() {
 	const { t, i18n } = useTranslation("profile");
-	const { profile, listings, images, session } = Route.useLoaderData();
+	const { profile, business, listings, images, session } = Route.useLoaderData();
 	const isOwnProfile = session?.user.id === profile.user_id;
 	const imagesByListing = new Map<string, ListingImage[]>();
 	for (const img of images) {
@@ -78,12 +78,20 @@ function PublicProfilePage() {
 				</Link>
 
 				{/* Header */}
-				<div className="mb-8 flex items-start gap-4 border-b border-border pb-6">
+				<div
+					data-testid="seller-header"
+					className="mb-8 flex items-start gap-4 border-b border-border pb-6"
+				>
 					<SellerAvatar name={profile.display_name} large />
 					<div className="min-w-0">
 						<h1 className="break-words text-2xl font-bold text-foreground">
 							{profile.display_name}
 						</h1>
+						{business ? (
+							<p className="mt-1">
+								<BusinessBadge />
+							</p>
+						) : null}
 						<div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-muted">
 							{!!profile.city && (
 								<span className="flex items-center gap-1">
@@ -92,6 +100,7 @@ function PublicProfilePage() {
 								</span>
 							)}
 							<span>{t("listings:detail.memberSince", { year: memberSince })}</span>
+							{business ? <BusinessFacts business={business} /> : null}
 						</div>
 						{!!session && !isOwnProfile && (
 							<div className="mt-3">
