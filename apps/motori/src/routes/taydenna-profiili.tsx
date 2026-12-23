@@ -15,7 +15,7 @@ import { validateFinnishPhone } from "~/lib/validators";
 
 const saveProfile = createServerFn({ method: "POST" })
 	.middleware(csrfOnly())
-	.inputValidator((data: { displayName: string; city: string; phone: string }) => {
+	.validator((data: { displayName: string; city: string; phone: string }) => {
 		const displayName = data.displayName.trim();
 		if (!displayName) {
 			throw new AppError("profile.display_name_required", { field: "displayName" });

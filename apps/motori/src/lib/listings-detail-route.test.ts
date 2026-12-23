@@ -8,7 +8,7 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 vi.mock("@tanstack/react-start", () => ({
 	createServerFn: () => ({
-		inputValidator: () => ({ handler: () => () => null }),
+		validator: () => ({ handler: () => () => null }),
 	}),
 }));
 vi.mock("@tanstack/react-start/server", () => ({ getRequest: () => null }));

@@ -4,7 +4,7 @@ import { createI18nSync } from "./server";
 
 /**
  * Locale-aware `t` for server-side schema validation. Resolves the request's
- * locale from the i18nextLng cookie, so createServerFn inputValidators return
+ * locale from the i18nextLng cookie, so createServerFn validators return
  * messages in the caller's language.
  */
 export function getValidationT(): (key: string) => string {

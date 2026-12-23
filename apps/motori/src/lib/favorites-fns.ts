@@ -5,7 +5,7 @@ import { getSession, requireUserId } from "~/lib/session";
 
 export const toggleFavoriteFn = createServerFn({ method: "POST" })
 	.middleware(protectedMutation("toggle-favorite", 30, 60))
-	.inputValidator((data: { listingId: string }) => {
+	.validator((data: { listingId: string }) => {
 		if (typeof data?.listingId !== "string" || data.listingId.length === 0) {
 			throw new Error("Invalid listingId");
 		}

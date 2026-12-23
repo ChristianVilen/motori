@@ -18,7 +18,7 @@ export const submitReport = createServerFn({ method: "POST" })
 		rateLimitMiddleware(5, 60, "submit-report"),
 		requireVerifiedEmail(),
 	])
-	.inputValidator((input: { targetType: "listing" | "user"; targetId: string; reason: string }) => {
+	.validator((input: { targetType: "listing" | "user"; targetId: string; reason: string }) => {
 		if (!["listing", "user"].includes(input.targetType)) {
 			throw new Error("Invalid target type");
 		}
@@ -92,7 +92,7 @@ export const submitReport = createServerFn({ method: "POST" })
 const VALID_REPORT_STATUSES = ["pending", "resolved", "dismissed", "all"] as const;
 
 export const getReports = createServerFn({ method: "GET" })
-	.inputValidator((input: { status?: string; page?: number }) => {
+	.validator((input: { status?: string; page?: number }) => {
 		if (input.status && !VALID_REPORT_STATUSES.includes(input.status as never)) {
 			throw new Error("Invalid status");
 		}
@@ -165,7 +165,7 @@ export const getReports = createServerFn({ method: "GET" })
 
 export const resolveReport = createServerFn({ method: "POST" })
 	.middleware([csrfMiddleware()])
-	.inputValidator(
+	.validator(
 		(input: { reportId: string; status: "resolved" | "dismissed"; adminNote?: string }) => {
 			if (!["resolved", "dismissed"].includes(input.status)) {
 				throw new Error("Invalid status");
@@ -191,7 +191,7 @@ export const resolveReport = createServerFn({ method: "POST" })
 	});
 
 export const getUnreviewedListings = createServerFn({ method: "GET" })
-	.inputValidator((input: { page?: number }) => input)
+	.validator((input: { page?: number }) => input)
 	.handler(async ({ data }) => {
 		await requireAdmin();
 
@@ -239,7 +239,7 @@ export const getUnreviewedListings = createServerFn({ method: "GET" })
 
 export const reviewListing = createServerFn({ method: "POST" })
 	.middleware([csrfMiddleware()])
-	.inputValidator((input: { listingId: string; action: "approve" | "remove" }) => {
+	.validator((input: { listingId: string; action: "approve" | "remove" }) => {
 		if (!["approve", "remove"].includes(input.action)) {
 			throw new Error("Invalid action");
 		}

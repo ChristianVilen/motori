@@ -10,7 +10,7 @@ import { csrfOnly } from "~/lib/middleware";
 const PAGE_SIZE = 25;
 
 const getAdminUsers = createServerFn({ method: "GET" })
-	.inputValidator((input: { search?: string; page?: number }) => input)
+	.validator((input: { search?: string; page?: number }) => input)
 	.handler(async ({ data }) => {
 		const request = getRequest();
 		await requireAdmin();
@@ -45,7 +45,7 @@ const getAdminUsers = createServerFn({ method: "GET" })
 
 const banUser = createServerFn({ method: "POST" })
 	.middleware(csrfOnly())
-	.inputValidator((input: { userId: string; reason?: string }) => input)
+	.validator((input: { userId: string; reason?: string }) => input)
 	.handler(async ({ data }) => {
 		const request = getRequest();
 		await requireAdmin();
@@ -57,7 +57,7 @@ const banUser = createServerFn({ method: "POST" })
 
 const unbanUser = createServerFn({ method: "POST" })
 	.middleware(csrfOnly())
-	.inputValidator((input: { userId: string }) => input)
+	.validator((input: { userId: string }) => input)
 	.handler(async ({ data }) => {
 		const request = getRequest();
 		await requireAdmin();

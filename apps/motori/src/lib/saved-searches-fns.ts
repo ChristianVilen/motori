@@ -14,7 +14,7 @@ const categorySchema = z.enum(["all", "sale", "gear", "part"]);
 
 export const saveSearchFn = createServerFn({ method: "POST" })
 	.middleware(protectedMutation("save-search", 20, 60))
-	.inputValidator((data: { category: string; params: unknown }) => {
+	.validator((data: { category: string; params: unknown }) => {
 		const category = categorySchema.parse(data.category);
 		const schema =
 			category === "all"
@@ -28,7 +28,7 @@ export const saveSearchFn = createServerFn({ method: "POST" })
 
 export const deleteSavedSearchFn = createServerFn({ method: "POST" })
 	.middleware(protectedMutation("delete-saved-search", 20, 60))
-	.inputValidator((data: { id: string }) => {
+	.validator((data: { id: string }) => {
 		if (typeof data?.id !== "string" || data.id.length === 0) {
 			throw new Error("Invalid id");
 		}

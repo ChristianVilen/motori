@@ -43,7 +43,7 @@ const getMyListings = createServerFn({ method: "GET" }).handler(async () => {
 
 const setListingStatusFn = createServerFn({ method: "POST" })
 	.middleware(protectedMutation("set-listing-status", 20, 60))
-	.inputValidator((data: { id: string; status: ListingStatusChange }) => {
+	.validator((data: { id: string; status: ListingStatusChange }) => {
 		const allowed: ListingStatusChange[] = ["active", "paused", "removed", "sold"];
 		if (!allowed.includes(data.status)) {
 			throw new Error("Invalid status");

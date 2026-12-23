@@ -1,7 +1,7 @@
 {
 	"name": "motori-workspace",
 	"private": true,
-	"packageManager": "pnpm@10.33.0",
+	"packageManager": "pnpm@10.34.10",
 	"engines": {
 		"node": "24.x"
 	},
@@ -27,6 +27,6 @@
 		"test:e2e:ui": "pnpm --filter motori test:e2e:ui"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.5.15"
+		"@biomejs/biome": "2.6.11"
 	}
 }

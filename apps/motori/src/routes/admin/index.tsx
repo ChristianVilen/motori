@@ -11,7 +11,7 @@ const PERIODS = {
 type Period = keyof typeof PERIODS;
 
 const getStats = createServerFn({ method: "GET" })
-	.inputValidator((input: { period?: Period }) => input)
+	.validator((input: { period?: Period }) => input)
 	.handler(async ({ data }) => {
 		const period = data.period ?? "7d";
 		const since = new Date(Date.now() - PERIODS[period].ms);

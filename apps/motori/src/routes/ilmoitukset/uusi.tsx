@@ -19,7 +19,7 @@ import { isValidImageUrl, listingFormSchema } from "~/lib/validators";
 
 const createListingFn = createServerFn({ method: "POST" })
 	.middleware(protectedMutation("create-listing", 5, 60))
-	.inputValidator((data: ListingFormData) => listingFormSchema(getValidationT()).parse(data))
+	.validator((data: ListingFormData) => listingFormSchema(getValidationT()).parse(data))
 	.handler(async ({ data }) => {
 		const userId = await requireUserId();
 		if (

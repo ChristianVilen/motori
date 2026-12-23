@@ -24,7 +24,7 @@ pnpm db:seed                  # optional: sample data
 pnpm dev                      # http://localhost:3000
 ```
 
-Requires Node 24.x and pnpm 10.33.0 (see `mise.toml`).
+Requires Node 24.x and pnpm 10.34.10 (see `mise.toml`).
 
 ## Scripts
 
