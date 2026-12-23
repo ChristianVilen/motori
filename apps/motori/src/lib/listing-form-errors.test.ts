@@ -9,7 +9,6 @@ const valueKeys = [
 	"make_id",
 	"model_id",
 	"year",
-	"price_per_day",
 	"sale_price",
 	"sale_condition",
 	"sale_km_driven",
@@ -92,17 +91,17 @@ describe("mapListingIssues", () => {
 	});
 
 	it("returns empty results for no issues", () => {
-		const { fieldErrors, unmapped } = mapListingIssues([], "rental", valueKeys);
+		const { fieldErrors, unmapped } = mapListingIssues([], "sale", valueKeys);
 		expect(fieldErrors).toEqual({});
 		expect(unmapped).toEqual([]);
 	});
 
 	it("prefers the plain key over the prefixed one when both exist", () => {
 		const { fieldErrors } = mapListingIssues(
-			[{ path: ["price_per_day"], message: "Päivähinta on pakollinen" }],
-			"rental",
-			valueKeys,
+			[{ path: ["year"], message: "Vuosimalli on pakollinen" }],
+			"sale",
+			[...valueKeys, "sale_year"],
 		);
-		expect(fieldErrors).toEqual({ price_per_day: "Päivähinta on pakollinen" });
+		expect(fieldErrors).toEqual({ year: "Vuosimalli on pakollinen" });
 	});
 });

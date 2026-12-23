@@ -1,7 +1,6 @@
 export default {
 	nav: {
 		myListings: "My listings",
-		bookings: "Bookings",
 		mainMenu: "Main navigation",
 		messages: "Messages",
 		signIn: "Sign in",
@@ -65,7 +64,6 @@ export default {
 		terms: "Terms of service",
 		privacy: "Privacy policy",
 		sale: "Bikes for sale",
-		rental: "Rental",
 		gear: "Gear",
 		parts: "Parts",
 	},
@@ -78,7 +76,6 @@ export default {
 		yearTooOld: "Year is too old",
 		yearInFuture: "Year can't be in the future",
 		typeRequired: "Select a type",
-		pricePerDayRequired: "Price per day is required",
 		priceRequired: "Price is required",
 		priceInvalid: "Invalid price",
 		yearRequired: "Model year is required",

@@ -1,5 +1,5 @@
 import { expect, test } from "../fixtures";
-import { CONTRACT_LISTING_ID, CONTRACT_LISTING_SLUG, SEEDED_LISTING_ID } from "../global-setup";
+import { CONTRACT_LISTING_ID, CONTRACT_LISTING_SLUG, GEAR_LISTING_ID } from "../global-setup";
 import { ListingDetailPage } from "../pages/listing-detail.page";
 import { SaleContractPage } from "../pages/sale-contract.page";
 
@@ -24,7 +24,7 @@ test("public sale contract stays local, restores edits and prints the preview", 
 	});
 
 	await test.step("the sale listing links to a prefilled contract", async () => {
-		await detail.gotoSale(CONTRACT_LISTING_ID, CONTRACT_LISTING_SLUG);
+		await detail.goto(CONTRACT_LISTING_ID, CONTRACT_LISTING_SLUG);
 		await detail.saleContractLink.click();
 		await contract.waitForReady();
 		await expect(page).toHaveURL(/\/kauppakirja\?ilmoitus=/);
@@ -79,7 +79,7 @@ test("public sale contract stays local, restores edits and prints the preview", 
 	});
 
 	await test.step("other listings open the blank form", async () => {
-		await contract.goto(SEEDED_LISTING_ID);
+		await contract.goto(GEAR_LISTING_ID);
 		await expect(contract.field("vehicle", "make")).toHaveValue("");
 
 		await contract.goto("unknown1");

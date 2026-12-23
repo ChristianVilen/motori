@@ -17,13 +17,11 @@
 		"./image-storage": "./src/image-storage.ts",
 		"./image-upload": "./src/image-upload.ts",
 		"./image-url": "./src/image-url.ts",
-		"./document-storage": "./src/document-storage.ts",
 		"./uploads-route": "./src/uploads-route.ts",
 		"./require-verified-email": "./src/require-verified-email.ts",
 		"./password-strength": "./src/password-strength.ts",
 		"./auth": "./src/auth.ts",
-		"./session": "./src/session.ts",
-		"./origins": "./src/origins.ts"
+		"./session": "./src/session.ts"
 	},
 	"scripts": {
 		"typecheck": "tsc --noEmit",

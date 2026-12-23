@@ -57,7 +57,6 @@ export const LISTING_STATUSES = {
 	active: "Aktiivinen",
 	paused: "Tauolla",
 	sold: "Myyty",
-	rented: "Vuokrattu",
 	removed: "Poistettu",
 	expired: "Vanhentunut",
 } as const;
@@ -99,13 +98,12 @@ export function getSortState(
 export const BROWSE_CATEGORIES = [
 	{ value: "all", to: "/" },
 	{ value: "sale", to: "/pyorat/myynti" },
-	{ value: "rental", to: "/pyorat/vuokraus" },
 	{ value: "gear", to: "/varusteet" },
 	{ value: "part", to: "/varaosat" },
 ] as const;
 
 export function hasCategoryMap(category: string) {
-	return category === "sale" || category === "rental";
+	return category === "sale";
 }
 
 export type BrowseCategory = (typeof BROWSE_CATEGORIES)[number];

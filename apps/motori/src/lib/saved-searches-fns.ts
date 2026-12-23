@@ -10,7 +10,7 @@ import {
 } from "~/lib/validators";
 import { z } from "~/lib/zod";
 
-const categorySchema = z.enum(["all", "sale", "rental", "gear", "part"]);
+const categorySchema = z.enum(["all", "sale", "gear", "part"]);
 
 export const saveSearchFn = createServerFn({ method: "POST" })
 	.middleware(protectedMutation("save-search", 20, 60))

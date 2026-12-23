@@ -1,31 +1,32 @@
-# Motori — Vuokraa moottoripyörä Suomessa
+# Motori — Osta ja myy moottoripyöriä ja varusteita
 
-> Finland's motorcycle rental marketplace. Rent a motorcycle from local owners across all Finnish regions, or list yours for rent.
+> Finland's marketplace for motorcycles, riding gear, and parts. Buy from other riders across all Finnish regions, or sell your own.
 
 ## What is Motori?
 
-Motori is the easiest way to rent a motorcycle in Finland. Private owners list their bikes — from nakeds and sport bikes to tourers and adventure bikes — and riders browse, compare, and contact owners directly. No middlemen, no rental agency markup.
+Motori is a Finnish marketplace for buying and selling motorcycles, riding gear, and motorcycle parts. Sellers publish listings, and buyers browse, compare, and contact sellers directly.
 
 ## Why use Motori?
 
 - **Nationwide coverage** — Listings across all Finnish regions: Uusimaa, Pirkanmaa, Varsinais-Suomi, Lapland, and more
 - **Every type of motorcycle** — Naked, sport, touring, adventure, enduro, custom, and scooters
 - **All license classes** — Filter by A1, A2, or full A license
-- **Affordable daily rates** — Prices set by owners, often significantly cheaper than traditional rental companies
-- **Free to list** — Motorcycle owners can create listings at no cost
-- **Seasonal and year-round rentals** — Try a bike before buying, rent for a road trip, or cover your riding season
+- **Gear and parts** — Helmets, jackets, boots, and spare parts next to the motorcycles
+- **Free to list** — Sellers can create listings at no cost
+- **Bill of sale** — A free printable bill of sale for motorcycle sales at [motori.fi/kauppakirja](https://motori.fi/kauppakirja)
 
 ## Who is it for?
 
-- Riders visiting Finland who want to explore on two wheels
-- Finnish riders who want to try a different bike before buying
-- New riders looking for affordable short-term rentals
-- Motorcycle owners who want to earn from their bike when it's parked
+- Riders looking for their first or next motorcycle
+- Riders looking for used gear or spare parts
+- Motorcycle owners who want to sell a bike, gear, or parts
 
 ## Browse listings
 
-Visit [motori.fi/ilmoitukset](https://motori.fi/ilmoitukset) to search and filter available motorcycles.
+- [Motorcycles for sale](https://motori.fi/pyorat/myynti)
+- [Riding gear](https://motori.fi/varusteet)
+- [Parts](https://motori.fi/varaosat)
 
 ## Language
 
-The site is in Finnish (fi). Key terms: "moottoripyörä" = motorcycle, "vuokra" = rental, "ilmoitus" = listing.
+The site is in Finnish (fi). Key terms: "moottoripyörä" = motorcycle, "myynti" = sale, "varusteet" = gear, "varaosat" = parts, "ilmoitus" = listing.

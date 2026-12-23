@@ -30,12 +30,6 @@ function facts(listing: CardListing, t: TFunction, locale: string) {
 				listing.km_driven != null ? `${formatNumber(listing.km_driven, locale)} km` : null,
 				listing.city,
 			];
-		case "rental":
-			return [
-				listing.year,
-				listing.engine_cc != null ? `${listing.engine_cc} cc` : null,
-				listing.city,
-			];
 		case "gear":
 			return [
 				listing.size ? t("card.size", { size: listing.size }) : null,
@@ -118,18 +112,12 @@ export function ListingCard({
 							</span>
 						)}
 					</div>
-					{listing.category === "rental" && (
-						<span className="absolute bottom-2 left-2 rounded-full bg-primary px-[9px] py-[3px] text-xs font-semibold text-primary-foreground">
-							{t("card.rental")}
-						</span>
-					)}
 				</div>
 				<p
 					data-testid="listing-card-price"
 					className="mt-[9px] font-heading text-[17px] leading-[1.2] font-bold tracking-[-0.02em] tabular-nums"
 				>
 					{formatEur(listing.price ?? 0, i18n.language)}
-					{listing.category === "rental" && ` ${t("card.perDay")}`}
 				</p>
 				<h3
 					data-testid="listing-card-title"

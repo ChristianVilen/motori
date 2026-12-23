@@ -1,8 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // --- Call-recording DB mock ---
-// Same queue idea as bookings.server.test.ts, plus a call log so tests can
-// assert which columns a write touches (the terms_accepted_at semantics live
+// Same queue idea as ~/test/kysely-mock, plus a call log so tests can assert which columns a write touches (the terms_accepted_at semantics live
 // there). onConflict invokes its callback so the update branch is recorded.
 
 const executeQueue: unknown[] = [];
@@ -52,11 +51,6 @@ vi.mock("~/lib/listings-owner", () => ({
 	getOwnerActiveListings: vi.fn(),
 }));
 
-vi.mock("~/lib/reviews.server", () => ({
-	getReviewsForUser: vi.fn(),
-	computeReviewSummary: vi.fn(),
-}));
-
 import { getOwnerActiveListings } from "./listings-owner";
 import {
 	completeProfile,
@@ -64,7 +58,6 @@ import {
 	getPublicProfile,
 	updateSettings,
 } from "./profile.server";
-import { computeReviewSummary, getReviewsForUser } from "./reviews.server";
 
 function recordedArg(method: string): Record<string, unknown> {
 	const call = calls.find((c) => c.method === method);
@@ -93,14 +86,13 @@ describe("getProfileForEdit", () => {
 });
 
 describe("getPublicProfile", () => {
-	it("returns null (and skips listings/reviews) when profile is missing", async () => {
+	it("returns null (and skips listings) when profile is missing", async () => {
 		executeTakeFirstQueue.push(undefined);
 		expect(await getPublicProfile("user-1")).toBeNull();
 		expect(getOwnerActiveListings).not.toHaveBeenCalled();
-		expect(getReviewsForUser).not.toHaveBeenCalled();
 	});
 
-	it("composes profile, active listings, and reviews", async () => {
+	it("composes profile and active listings", async () => {
 		const profile = {
 			user_id: "user-1",
 			display_name: "Matti",
@@ -110,22 +102,15 @@ describe("getPublicProfile", () => {
 		executeTakeFirstQueue.push(profile);
 		const listings = [{ id: "l1" }];
 		const images = [{ listing_id: "l1" }];
-		const reviews = [{ id: "r1", rating: 5 }];
-		const summary = { averageRating: 5, reviewCount: 1 };
 		vi.mocked(getOwnerActiveListings).mockResolvedValue(
 			// biome-ignore lint/suspicious/noExplicitAny: test stub
 			{ listings, images } as any,
 		);
-		// biome-ignore lint/suspicious/noExplicitAny: test stub
-		vi.mocked(getReviewsForUser).mockResolvedValue(reviews as any);
-		// biome-ignore lint/suspicious/noExplicitAny: test stub
-		vi.mocked(computeReviewSummary).mockReturnValue(summary as any);
 
 		const result = await getPublicProfile("user-1");
 
-		expect(result).toEqual({ profile, listings, images, reviews, reviewSummary: summary });
+		expect(result).toEqual({ profile, listings, images });
 		expect(getOwnerActiveListings).toHaveBeenCalledWith("user-1");
-		expect(computeReviewSummary).toHaveBeenCalledWith(reviews);
 	});
 });
 

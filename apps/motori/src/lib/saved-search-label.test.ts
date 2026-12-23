@@ -28,7 +28,6 @@ describe("savedSearchLabel", () => {
 
 	it("returns just the category name for empty params", () => {
 		expect(savedSearchLabel("sale", {}, makes)).toBe("Myynti");
-		expect(savedSearchLabel("rental", {}, makes)).toBe("Vuokraus");
 		expect(savedSearchLabel("gear", {}, makes)).toBe("Varusteet");
 		expect(savedSearchLabel("part", {}, makes)).toBe("Varaosat");
 	});

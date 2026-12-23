@@ -13,16 +13,7 @@ import { Input } from "@motori/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@motori/ui/select";
 import { Textarea } from "@motori/ui/textarea";
 import { revalidateLogic, useForm } from "@tanstack/react-form";
-import {
-	ChevronLeft,
-	ChevronRight,
-	Key,
-	Shield,
-	ShoppingCart,
-	Star,
-	Wrench,
-	X,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, Shield, ShoppingCart, Star, Wrench, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CitySelect } from "~/components/listings/city-select";
 import { MotorcycleFields } from "~/components/listings/sections/motorcycle-fields";
@@ -30,8 +21,6 @@ import type { GearFieldValues } from "~/components/listings/sections/section-gea
 import { GearFields, gearSection } from "~/components/listings/sections/section-gear";
 import type { PartFieldValues } from "~/components/listings/sections/section-part";
 import { PartFields, partSection } from "~/components/listings/sections/section-part";
-import type { RentalFieldValues } from "~/components/listings/sections/section-rental";
-import { RentalFields, rentalSection } from "~/components/listings/sections/section-rental";
 import type { SaleFieldValues } from "~/components/listings/sections/section-sale";
 import { SaleFields, saleSection } from "~/components/listings/sections/section-sale";
 import { errorProps, FieldError, TitleField } from "~/components/listings/sections/shared-fields";
@@ -54,10 +43,9 @@ interface ListingFormProps {
 	submitLabel?: string;
 }
 
-const ALL_SECTIONS = [rentalSection, saleSection, gearSection, partSection] as const;
+const ALL_SECTIONS = [saleSection, gearSection, partSection] as const;
 
 const sectionFor: Record<ListingCategory, (typeof ALL_SECTIONS)[number]> = {
-	rental: rentalSection,
 	sale: saleSection,
 	gear: gearSection,
 	part: partSection,
@@ -75,8 +63,7 @@ type ListingFormValues = {
 	engine_cc: number | null;
 	motorcycle_type: string;
 	required_license: "A1" | "A2" | "A" | null;
-} & RentalFieldValues &
-	SaleFieldValues &
+} & SaleFieldValues &
 	GearFieldValues &
 	PartFieldValues;
 
@@ -167,7 +154,7 @@ export function ListingForm(props: ListingFormProps) {
 			region: initialValues?.region ?? "",
 			postal_code: initialValues?.postal_code ?? "",
 			description: initialValues?.description ?? "",
-			// Motorcycle fields — shared between rental & sale, owned by the shell.
+			// Motorcycle fields — owned by the shell, used by the sale category.
 			make_id: (initialValues as { make_id?: string } | undefined)?.make_id ?? "",
 			model_id: (initialValues as { model_id?: string | null } | undefined)?.model_id ?? null,
 			year: (initialValues as { year?: number } | undefined)?.year ?? ("" as unknown as number),
@@ -178,7 +165,6 @@ export function ListingForm(props: ListingFormProps) {
 				(initialValues as { required_license?: "A1" | "A2" | "A" | null } | undefined)
 					?.required_license ?? null,
 			// Category-specific section defaults (no field name collisions).
-			...rentalSection.defaultValues(initialValues),
 			...saleSection.defaultValues(initialValues),
 			...gearSection.defaultValues(initialValues),
 			...partSection.defaultValues(initialValues),
@@ -257,11 +243,10 @@ export function ListingForm(props: ListingFormProps) {
 					<h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-muted">
 						{t("form.sections.category")}
 					</h2>
-					<div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-						{(["sale", "gear", "part", "rental"] as const).map((cat) => {
+					<div className="grid grid-cols-3 gap-3">
+						{(["sale", "gear", "part"] as const).map((cat) => {
 							const icons: Record<string, React.ReactNode> = {
 								sale: <ShoppingCart className="h-6 w-6" />,
-								rental: <Key className="h-6 w-6" />,
 								gear: <Shield className="h-6 w-6" />,
 								part: <Wrench className="h-6 w-6" />,
 							};
@@ -272,7 +257,7 @@ export function ListingForm(props: ListingFormProps) {
 									onClick={() => handleCategoryChange(cat)}
 									data-testid={`category-tile-${cat}`}
 									aria-pressed={category === cat}
-									className={`flex flex-col items-center gap-2 rounded-lg border p-4 text-sm font-medium transition-colors ${
+									className={`flex flex-col items-center gap-2 rounded-lg border px-2 py-4 text-sm font-medium transition-colors ${
 										category === cat
 											? "border-foreground bg-card text-foreground ring-1 ring-foreground"
 											: "border-border bg-card text-foreground hover:border-foreground"
@@ -287,24 +272,23 @@ export function ListingForm(props: ListingFormProps) {
 				</section>
 			)}
 
-			{/* Title for gear/part renders standalone; sale/rental render it inside MotorcycleFields */}
+			{/* Title for gear/part renders standalone; sale renders it inside MotorcycleFields */}
 			{(category === "gear" || category === "part") && (
 				<section className="rounded-lg border border-border bg-card p-6">
 					<TitleField form={form} />
 				</section>
 			)}
 
-			{(category === "sale" || category === "rental") && (
-				<MotorcycleFields
-					form={form}
-					initialMakeId={initialMakeId}
-					initialModelId={initialModelId}
-					modelRequired={category === "sale"}
-				/>
+			{category === "sale" && (
+				<>
+					<MotorcycleFields
+						form={form}
+						initialMakeId={initialMakeId}
+						initialModelId={initialModelId}
+					/>
+					<SaleFields form={form} />
+				</>
 			)}
-
-			{category === "rental" && <RentalFields form={form} />}
-			{category === "sale" && <SaleFields form={form} />}
 			{category === "gear" && <GearFields form={form} />}
 			{category === "part" && (
 				<PartFields

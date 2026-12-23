@@ -17,7 +17,6 @@ vi.mock("~/lib/listings-detail", () => ({
 	getListingForDisplay: vi.fn(),
 	recordView: vi.fn(),
 }));
-vi.mock("~/lib/reviews.server", () => ({ getReviewSummaryForUser: vi.fn() }));
 vi.mock("~/lib/session", () => ({ getSession: vi.fn() }));
 vi.mock("~/lib/i18n", () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
 

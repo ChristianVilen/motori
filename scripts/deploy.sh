@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Deploys origin/main to one Dokku app and checks that it went live (DEPLOY.md §5b).
-# Used by the CI deploy job and by `just deploy` / `just deploy-talli`.
+# Used by the CI deploy job and by `just deploy`.
 #
 # Usage: scripts/deploy.sh <app> <public-host> [expected-sha]
 set -euo pipefail

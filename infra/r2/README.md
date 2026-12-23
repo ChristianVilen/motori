@@ -1,7 +1,7 @@
 # Cloudflare R2 provisioning
 
-`provision.sh` creates the four EU buckets (`motori-images`, `motori-docs`,
-`motori-backups`, `motori-observability`) and connects `images.motori.fi` to
+`provision.sh` creates the three EU buckets (`motori-images`, `motori-backups`,
+`motori-observability`) and connects `images.motori.fi` to
 `motori-images`. It runs wrangler through `pnpm dlx`, so nothing is installed
 globally. Log in once with `pnpm dlx wrangler login`, then:
 
@@ -21,12 +21,11 @@ cannot set lifecycle rules on R2.
    Permission Object Read & Write, scoped to the buckets below. Copy the
    Access Key ID and the Secret Access Key from the result screen.
 
-   | Token         | Buckets                    |
-   | ------------- | -------------------------- |
-   | motori-app    | motori-images              |
-   | talli-app     | motori-images, motori-docs |
-   | dokku-backups | motori-backups             |
-   | openobserve   | motori-observability       |
+   | Token         | Buckets              |
+   | ------------- | -------------------- |
+   | motori-app    | motori-images        |
+   | dokku-backups | motori-backups       |
+   | openobserve   | motori-observability |
 
 3. Cache Rule on the motori.fi zone: Caching > Cache Rules > Create rule,
    expression `(http.host eq "images.motori.fi")`, cache eligibility

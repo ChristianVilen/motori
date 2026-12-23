@@ -23,12 +23,12 @@ vi.mock("@tanstack/react-router", () => ({
 
 afterEach(cleanup);
 
-const baseListing: Listing & { price?: number } = {
+const baseListing: Listing & { price?: number; km_driven?: number } = {
 	id: "uuid-1",
 	short_id: "abc123XY",
 	owner_id: "owner-1",
-	category: "rental",
-	title: "Honda CB500F vuokraus",
+	category: "sale",
+	title: "Honda CB500F",
 	make_id: "make-1",
 	model_id: "model-1",
 	year: 2022,
@@ -39,7 +39,8 @@ const baseListing: Listing & { price?: number } = {
 	region: "uusimaa",
 	postal_code: null,
 	description: "Hyvä pyörä",
-	price: 5000,
+	price: 490000,
+	km_driven: 12300,
 	status: "active",
 	view_count: 10,
 	expires_at: null,
@@ -77,12 +78,13 @@ function renderCard(props: Partial<ComponentProps<typeof ListingCard>> = {}) {
 }
 
 describe("ListingCard", () => {
-	it("shows the rental price, title, rental pill and facts", () => {
+	it("shows the price, title and facts", () => {
 		renderCard();
 		expect(screen.getByTestId("listing-card-title")).toHaveTextContent(baseListing.title);
-		expect(screen.getByTestId("listing-card-price")).toHaveTextContent("50 € / vrk");
-		expect(screen.getByText("Vuokra")).toBeVisible();
-		expect(screen.getByTestId("listing-card-facts")).toHaveTextContent("2022 · 471 cc · Helsinki");
+		expect(screen.getByTestId("listing-card-price")).toHaveTextContent("4 900 €");
+		expect(screen.getByTestId("listing-card-facts")).toHaveTextContent(
+			"2022 · 12 300 km · Helsinki",
+		);
 	});
 	it("offers thumbnail and full-size sources", () => {
 		renderCard();
@@ -115,9 +117,8 @@ describe("ListingCard", () => {
 		expect(screen.getByText("Oma")).toBeVisible();
 		expect(screen.getByTestId("listing-card-status")).toHaveTextContent("Myyty");
 	});
-	it("shows sale mileage, gear size, and translated part categories", () => {
+	it("shows gear size and translated part categories", () => {
 		for (const [fields, line] of [
-			[{ category: "sale", km_driven: 12300 }, "2022 · 12 300 km · Helsinki"],
 			[{ category: "gear", size: "M", condition: "good" }, "Koko M · Hyvä · Helsinki"],
 			[
 				{ category: "part", part_category: "brakes", condition: "good" },

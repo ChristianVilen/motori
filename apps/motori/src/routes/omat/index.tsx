@@ -6,7 +6,6 @@ import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import {
 	Bookmark,
-	CalendarDays,
 	ChevronRight,
 	Heart,
 	LogOut,
@@ -69,7 +68,6 @@ export const Route = createFileRoute("/omat/")({
 const STATUS_STYLES: Record<string, string> = {
 	active: "bg-success/10 text-success",
 	paused: "bg-warning/10 text-warning",
-	rented: "bg-primary/10 text-primary",
 	sold: "bg-primary/10 text-primary",
 	expired: "bg-muted-light text-muted",
 };
@@ -247,8 +245,7 @@ function ListingRow({ listing, firstImage, onStatusChange, verified }: ListingRo
 					>
 						{listing.status === "active" ? t("dashboard.row.pause") : t("dashboard.row.activate")}
 					</Button>
-					{/* Rentals are never sold and never expire, so no mark-sold/renew for them */}
-					{listing.category !== "rental" && listing.status === "active" && (
+					{listing.status === "active" && (
 						<>
 							<Button
 								variant="outline"
@@ -374,7 +371,6 @@ function ProfilePage() {
 								label: t("dashboard.savedSearchesLabel"),
 								testId: "dashboard-saved-searches-link",
 							},
-							{ to: "/omat/varaukset", icon: CalendarDays, label: t("common:nav.bookings") },
 							{ to: "/viestit", icon: MessageSquare, label: t("common:nav.messages") },
 							{
 								to: "/profiili/asetukset",

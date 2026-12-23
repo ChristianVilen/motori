@@ -3,7 +3,6 @@ import { betterAuth } from "better-auth";
 import { hashPassword, verifyPassword } from "better-auth/crypto";
 import { admin } from "better-auth/plugins";
 import type { Kysely } from "kysely";
-import { isDevHost, talliOrigin } from "./origins";
 import { passwordStrength } from "./password-strength";
 
 type SendEmail = (args: { user: { id: string; email: string }; url: string }) => Promise<void>;
@@ -14,18 +13,12 @@ export function createAuth<DB>(opts: {
 	sendVerificationEmail: SendEmail;
 }) {
 	const baseURL = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
-	// Session cookie is scoped to the apex so talli.motori.fi shares the login (SSO);
-	// disabled on dev hosts: subdomains don't apply on localhost, and browsers reject
-	// a Domain attribute that is an IP literal (phone-on-LAN dev). Host-only cookies
-	// still give SSO there because cookies ignore ports.
-	const hostname = new URL(baseURL).hostname;
-	const cookieDomain = isDevHost(hostname) ? undefined : `.${hostname.replace(/^www\./, "")}`;
 	return betterAuth({
 		database: kyselyAdapter(opts.db, {
 			type: "postgres",
 		}),
 		baseURL,
-		trustedOrigins: [baseURL, talliOrigin(hostname)],
+		trustedOrigins: [baseURL],
 		secret: process.env.BETTER_AUTH_SECRET,
 		session: {
 			expiresIn: 60 * 60 * 24 * 30, // 30 days
@@ -71,7 +64,6 @@ export function createAuth<DB>(opts: {
 			ipAddress: {
 				ipAddressHeaders: ["x-forwarded-for"],
 			},
-			...(cookieDomain ? { crossSubDomainCookies: { enabled: true, domain: cookieDomain } } : {}),
 		},
 		emailVerification: {
 			sendOnSignUp: true,

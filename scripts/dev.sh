@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # `pnpm dev` entrypoint: bring up the dev stack (Postgres) and run the dev
-# server of every app in apps/* in the foreground, with prefixed output.
-# Ctrl+C stops the dev servers AND tears the containers down.
+# server in the foreground.
+# Ctrl+C stops the dev server AND tears the containers down.
 set -euo pipefail
 
 cleanup() {
@@ -13,4 +13,4 @@ cleanup() {
 trap cleanup EXIT INT TERM
 
 docker compose up -d
-pnpm --parallel --filter './apps/*' dev
+pnpm --filter motori dev

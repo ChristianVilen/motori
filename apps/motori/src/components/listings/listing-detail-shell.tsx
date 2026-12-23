@@ -1,6 +1,5 @@
 import { Link, type LinkProps, useCanGoBack, useRouter } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, FileText } from "lucide-react";
-import type { ReactNode } from "react";
 import { FavoriteButton } from "~/components/listings/favorite-button";
 import { ListingGallery } from "~/components/listings/listing-gallery";
 import { ShareButton } from "~/components/listings/share-button";
@@ -11,36 +10,22 @@ import { formatDate, formatEur, useTranslation } from "~/lib/i18n";
 import type { ListingForDisplay } from "~/lib/listings-detail";
 import { computeCategorySlug } from "~/lib/slug";
 import { ListingFacts } from "./listing-facts";
-import { NonRentalSidebar } from "./non-rental-sidebar";
+import { ListingSidebar } from "./listing-sidebar";
 import { SellerCard } from "./seller-card";
 
-interface ReviewSummary {
-	averageRating: number | null;
-	reviewCount: number;
-}
-
 export interface ListingDetailShellProps {
-	data: ListingForDisplay & { ownerReviewSummary: ReviewSummary };
+	data: ListingForDisplay;
 	session: { user: { id: string } } | null;
 	backTo: LinkProps["to"];
-	sidebar?: ReactNode;
-	rentalLadder?: ReactNode;
 }
 
-export function ListingDetailShell({
-	data,
-	session,
-	backTo,
-	sidebar,
-	rentalLadder,
-}: ListingDetailShellProps) {
+export function ListingDetailShell({ data, session, backTo }: ListingDetailShellProps) {
 	const { t } = useTranslation("listings");
 	const router = useRouter();
 	const canGoBack = useCanGoBack();
-	const { listing, images, ownerReviewSummary } = data;
+	const { listing, images } = data;
 	const isOwner = session?.user.id === listing.owner_id;
-	const price =
-		data.sale?.price ?? data.gear?.price ?? data.part?.price ?? data.rental?.price_per_day;
+	const price = data.sale?.price ?? data.gear?.price ?? data.part?.price;
 	const buyerContact = listing.status === "active" && !isOwner;
 	const path = categoryDetailPath(
 		listing.category,
@@ -134,28 +119,21 @@ export function ListingDetailShell({
 						</p>
 					</section>
 				</div>
-				<aside
-					data-rental={listing.category === "rental" || undefined}
-					className="min-[900px]:data-[rental]:max-h-[calc(100dvh-var(--header-height)-2rem)] min-[900px]:data-[rental]:overflow-y-auto contents min-[900px]:sticky min-[900px]:top-[calc(var(--header-height)+1rem)] min-[900px]:grid min-[900px]:gap-5 min-[900px]:rounded-lg min-[900px]:border min-[900px]:border-border min-[900px]:bg-card min-[900px]:p-[22px]"
-				>
-					{rentalLadder ?? (price != null && <ListingPrice data={data} price={price} />)}
+				<aside className="contents min-[900px]:sticky min-[900px]:top-[calc(var(--header-height)+1rem)] min-[900px]:grid min-[900px]:gap-5 min-[900px]:rounded-lg min-[900px]:border min-[900px]:border-border min-[900px]:bg-card min-[900px]:p-[22px]">
+					{price != null && <ListingPrice data={data} price={price} />}
 					<div className="order-6">
-						{listing.category === "rental" ? (
-							sidebar
-						) : (
-							<NonRentalSidebar
-								key={listing.id}
-								listing={listing}
-								isOwner={isOwner}
-								currentUserId={session?.user.id}
-								ownerPhoneVisible={data.ownerPhoneVisible}
-								price={price}
-							/>
-						)}
+						<ListingSidebar
+							key={listing.id}
+							listing={listing}
+							isOwner={isOwner}
+							currentUserId={session?.user.id}
+							ownerPhoneVisible={data.ownerPhoneVisible}
+							price={price}
+						/>
 					</div>
 					{!isOwner && (
 						<div className="order-7 mt-7 min-[900px]:mt-0">
-							<SellerCard data={data} summary={ownerReviewSummary} />
+							<SellerCard data={data} />
 						</div>
 					)}
 					{listing.category === "sale" && (

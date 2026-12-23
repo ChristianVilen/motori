@@ -11,11 +11,6 @@ describe("getActiveTab", () => {
 		expect(getActiveTab("/pyorat/myynti/abc123/bmw-r-ninet")).toBe("browse");
 	});
 
-	it("returns 'browse' for /pyorat/vuokraus and sub-paths", () => {
-		expect(getActiveTab("/pyorat/vuokraus")).toBe("browse");
-		expect(getActiveTab("/pyorat/vuokraus/abc123")).toBe("browse");
-	});
-
 	it("returns 'browse' for /varusteet and sub-paths", () => {
 		expect(getActiveTab("/varusteet")).toBe("browse");
 		expect(getActiveTab("/varusteet/kypara")).toBe("browse");
@@ -29,7 +24,7 @@ describe("getActiveTab", () => {
 	it("returns 'favorites' for /omat/suosikit and 'account' for other /omat paths", () => {
 		expect(getActiveTab("/omat")).toBe("account");
 		expect(getActiveTab("/omat/suosikit")).toBe("favorites");
-		expect(getActiveTab("/omat/varaukset")).toBe("account");
+		expect(getActiveTab("/omat/haut")).toBe("account");
 	});
 
 	it("returns 'account' for /profiili/asetukset and sub-paths", () => {
@@ -46,11 +41,6 @@ describe("getBrowseCategory", () => {
 	it("returns 'sale' for /pyorat/myynti and sub-paths", () => {
 		expect(getBrowseCategory("/pyorat/myynti").value).toBe("sale");
 		expect(getBrowseCategory("/pyorat/myynti/abc123/bmw-r-ninet").value).toBe("sale");
-	});
-
-	it("returns 'rental' for /pyorat/vuokraus and sub-paths", () => {
-		expect(getBrowseCategory("/pyorat/vuokraus").value).toBe("rental");
-		expect(getBrowseCategory("/pyorat/vuokraus/abc123/some-bike").value).toBe("rental");
 	});
 
 	it("returns 'gear' for /varusteet and sub-paths", () => {

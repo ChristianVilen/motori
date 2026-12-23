@@ -9,13 +9,12 @@ Production runs on a single Hetzner VPS as a Dokku app using the Heroku Node bui
 - **Object storage:** Cloudflare R2, EU jurisdiction, S3 API with `region: auto` (§13)
   - `motori-images` — listing photos, public only through `https://images.motori.fi`
   - `motori-backups` — encrypted nightly DB dumps, private, 30-day expiry + 14-day lock
-  - `motori-docs` — talli's per-vehicle documents (rekisteriote, insurance), private, no public read (§12)
   - `motori-observability` — OpenObserve parquet, private (§11)
-- **Deploy:** automatic via GitHub Actions on push to `main` (after CI passes). Manual fallback: `just deploy` / `just deploy-talli` (run `scripts/deploy.sh`, the same checks as CI, §5b)
+- **Deploy:** automatic via GitHub Actions on push to `main` (after CI passes). Manual fallback: `just deploy` (runs `scripts/deploy.sh`, the same checks as CI, §5b)
 - **Migrations:** auto-run via Procfile `release` phase (`pnpm db:migrate`)
 - **Secrets:** age-encrypted in `secrets/*.age`, decrypt key at `~/.config/sops/age/keys.txt`
 
-The repo is a pnpm workspace (`apps/motori` + shared `packages/*`); root `package.json`'s `build`/`start`/`db:migrate` scripts dispatch via `pnpm --filter ${DEPLOY_APP:-motori} ...`, defaulting to the `motori` app so the Procfile and buildpack config don't need to change. One-time, set it explicitly on the Dokku app so it's pinned regardless of the default: `ssh root@motori "dokku config:set --no-restart motori DEPLOY_APP=motori"`. `talli.motori.fi` is a **second** Dokku app (its own `dokku apps:create talli`) on the same host, receiving the same repo/Procfile with `DEPLOY_APP=talli` set on that app's config — not a change to this app's deploy. See §12.
+The repo is a pnpm workspace (`apps/motori` + shared `packages/*`); root `package.json`'s `build`/`start`/`db:migrate` scripts run the `motori` app, and the Procfile calls those root scripts.
 
 ## Connection
 
@@ -99,14 +98,13 @@ just config-encrypt
 rm secrets/dokku-config.sh   # keep only the .age in git
 ```
 
-`just config-apply` sets every value with `--no-restart`. Afterwards, rebuild each app whose values changed:
+`just config-apply` sets every value with `--no-restart`. Afterwards, rebuild the app:
 
 ```bash
-just rebuild             # motori
-just app=talli rebuild   # talli
+just rebuild
 ```
 
-A restart is not enough. The running app keeps the environment of its last build: after `dokku ps:restart`, `dokku config:get` and `docker exec … printenv` show the new value, but the Node process still has the old one. This happened when `CRON_SECRET` was changed (#242): cron got 401 until both apps were rebuilt.
+A restart is not enough. The running app keeps the environment of its last build: after `dokku ps:restart`, `dokku config:get` and `docker exec … printenv` show the new value, but the Node process still has the old one. This happened when `CRON_SECRET` was changed (#242): cron got 401 until the app was rebuilt.
 
 ### 5. First deploy + smoke test
 
@@ -122,7 +120,7 @@ Use a plain `git push` here, not `just deploy`. `scripts/deploy.sh` needs the Ta
 
 ### 5b. CI/CD deploy (GitHub Actions over Tailscale)
 
-After the first manual deploy works, hand off recurring deploys to GHA. The `deploy` job joins our tailnet (UFW only allows port 22 from `tailscale0`) and pushes `main` to the `motori` and `talli` Dokku apps from the runner once `lint`, `format`, `typecheck`, `test`, `e2e`, and `e2e-talli` all pass.
+After the first manual deploy works, hand off recurring deploys to GHA. The `deploy` job joins our tailnet (UFW only allows port 22 from `tailscale0`) and pushes `main` to the `motori` Dokku app from the runner once `lint`, `format`, `typecheck`, `test`, and `e2e` all pass.
 
 One-time setup:
 
@@ -186,7 +184,7 @@ To revoke deploy access later: `ssh root@motori "dokku ssh-keys:remove gha"` and
 
 **What the deploy job checks**
 
-A failed push used to show up only as a red job in Actions, and it once went unnoticed for a month (issue #250). The job runs `scripts/deploy.sh` once for each app, and `just deploy` / `just deploy-talli` run the same script. For each app, the script:
+A failed push used to show up only as a red job in Actions, and it once went unnoticed for a month (issue #250). The job runs `scripts/deploy.sh`, and `just deploy` runs the same script. The script:
 
 - Deploys `origin/main`. In CI, if `main` has moved past the commit of the run, it skips the deploy, because the run for the newer commit deploys it. So a re-run of an old failed job cannot force-push an old commit over a newer deploy.
 - Fails if `dokku apps:report <app>` shows `App locked: true`. The `deploy-production` concurrency group stops two CI deploys at the same time, so a lock at this point is stale. The one exception is a manual deploy that is running now.
@@ -261,14 +259,14 @@ just cron-install
 ```
 
 Schedules in `infra/cron/motori.crontab`:
-- hourly: `expire-bookings`, `expire-listings`
+- hourly: `expire-listings`
 - 03:30–03:40 UTC daily: `purge-sessions`, `notify-expiry`, `purge-removed-listing-images`
 
 After changing task names in `apps/motori/src/routes/api/cron.ts`, re-run `just cron-install` on the VPS so the crontab matches the deployed code.
 
 Wrapper script (`/usr/local/bin/motori-cron`) reads `CRON_SECRET` from `dokku config` at runtime and POSTs to `https://motori.fi/api/cron?task=…` via `--resolve 127.0.0.1` (bypassing CF, faster + avoids CF bot rules).
 
-`/api/cron` answers on the public hostnames too. Make `CRON_SECRET` long and random (`openssl rand -hex 32`), a different value per app; the handler also allows only 10 requests per 15 minutes per client IP.
+`/api/cron` answers on the public hostnames too. Make `CRON_SECRET` long and random (`openssl rand -hex 32`); the handler also allows only 10 requests per 15 minutes per client IP.
 
 ### 10. Off-VPS secrets backup (age-encrypted)
 
@@ -345,92 +343,47 @@ dokku ps:rebuild motori    # joins the network + picks up config
 Updates later: `just oo-deploy` (re-pulls the pinned image; bump the tag in the recipe + image when upgrading). Logs: `just oo-logs`. Verify ingestion: generate traffic, then logs.motori.fi → Logs → stream `motori`; `just oo-logs` shows any `[openobserve] ingest …` warnings on the app side.
 
 **Dashboards & alerts.** Build them once in the UI, then export and commit the JSON to `infra/observability/dashboards/` and `infra/observability/alerts/` (the only version control for them — re-import after a rebuild).
-- Dashboards: 5xx error rate + p50/p95 latency; auth failures + rate-limit rejections; image-upload failures; DB error volume; business events (listing-created, contact/booking).
+- Dashboards: 5xx error rate + p50/p95 latency; auth failures + rate-limit rejections; image-upload failures; DB error volume; business events (listing-created, contact).
 - Alerts: sustained 5xx spike; **ingestion dead-man's switch — no logs for 20 min** (chosen so a quiet overnight stretch doesn't false-positive); VPS disk high (meta/WAL/cache — parquet is in S3).
 
 **Memory note.** OO is capped (`ZO_MEM*` + `dokku resource:limit --memory 1g`) and the 2GB swapfile backstops Postgres + Node + OO. If OO restart-loops, check `dokku logs openobserve` for OOM and lower `ZO_MEM_TABLE_MAX_SIZE`.
 
 **Security note.** `logs.motori.fi` is publicly reachable and OO OSS auth is username/password only (no MFA). Use a strong, unique root password. To add a stronger gate later, put Cloudflare Access in front of the hostname (and keep app ingest on the internal `observability` network so it isn't blocked).
 
-### 12. Second app (talli)
+### 12. Retired: the garage app (talli)
 
-`talli` (talli.motori.fi — garage / maintenance companion) is a **second** Dokku app on the same host. It shares motori's Postgres (owning only the `talli` schema) and motori's login (shared session cookie), and mounts no auth routes. It receives the same repo/Procfile with `DEPLOY_APP=talli` set on its config.
+The garage app at `talli.motori.fi` was removed from the repo in December 2026. Remove it from production after the commit that deletes it is live. Before that, the old deploy job still pushes to the `talli` Dokku app and fails if the app is missing.
 
-**App create + link** — same Postgres service as motori, **no** new `postgres:create`:
-
-```bash
-ssh root@motori
-dokku apps:create talli
-dokku postgres:link motori talli                    # talli's DATABASE_URL → motori's DB (talli migrates only its `talli` schema)
-                                                    # NOTE: the linked DATABASE_URL uses the plugin's stored password, which is STALE
-                                                    # (the Postgres password was rotated out-of-band, see `just` rotate). Override it below.
-dokku domains:add talli talli.motori.fi
-dokku ports:set talli http:80:3001 https:443:3001   # talli's container listens on 3001
-dokku nginx:set talli client-max-body-size 12m
-```
-
-**Config.** Add a `dokku config:set --no-restart talli …` block to `secrets/dokku-config.sh.age` (mirror motori's, §4) and apply with `just config-apply`:
+On the VPS, as root:
 
 ```bash
-dokku config:set --no-restart talli \
-    NODE_ENV=production \
-    DEPLOY_APP=talli \
-    DATABASE_URL='<same value as motori — see note below>' \
-    BETTER_AUTH_SECRET='<same value as motori>' \
-    BETTER_AUTH_URL=https://motori.fi \
-    APP_ORIGIN=https://talli.motori.fi \
-    STORAGE_ENDPOINT='https://<ACCOUNT_ID>.eu.r2.cloudflarestorage.com' \
-    STORAGE_BUCKET=motori-images \
-    STORAGE_ACCESS_KEY='<talli-app token id>' STORAGE_SECRET_KEY='<talli-app token secret>' \
-    STORAGE_PUBLIC_URL='https://images.motori.fi' \
-    STORAGE_DOCS_BUCKET=motori-docs \
-    RESEND_API_KEY='<key>' \
-    CRON_SECRET='<new value, distinct from motori>' \
-    LOG_LEVEL=info
+rm /etc/cron.d/talli /usr/local/bin/talli-cron
+dokku postgres:unlink motori talli
+dokku apps:destroy talli
+echo 'DROP SCHEMA IF EXISTS talli CASCADE;' | dokku postgres:connect motori
 ```
 
-- `DEPLOY_APP=talli` makes the root `build`/`start`/`db:migrate` scripts target the talli app.
-- `DATABASE_URL` **must** be set explicitly to motori's value (`dokku config:get motori DATABASE_URL`) — do **not** rely on the one `postgres:link` injected. motori keeps an explicit override because the Postgres password was rotated out-of-band (`just` rotate), leaving the plugin's stored/linked DSN stale. Without this, talli's release-phase `pnpm db:migrate` fails with `password authentication failed for user "postgres"` (28P01) and the whole deploy is rejected.
-- `BETTER_AUTH_SECRET` **must** equal motori's — the session cookie is shared across `.motori.fi`.
-- `BETTER_AUTH_URL=https://motori.fi` (motori is the auth host); `APP_ORIGIN=https://talli.motori.fi` scopes csrf to talli's own origin.
-- Same `motori-images` bucket as motori; talli writes under the `talli/` key prefix.
-- `STORAGE_DOCS_BUCKET=motori-docs` is a **private** R2 bucket that only the `talli-app` token reaches (§13); motori's config does not carry this variable. Never enable public read on it: per-vehicle documents (rekisteriote, insurance docs — PII) are served only through talli's authenticated `/api/documents/$documentId` proxy, never a public URL.
-- Optional OpenObserve sink on its own stream: add `OPENOBSERVE_URL=http://openobserve.web:5080 OPENOBSERVE_ORG=default OPENOBSERVE_STREAM=talli OPENOBSERVE_USER=… OPENOBSERVE_PASSWORD=…` and join talli to the `observability` network (`dokku network:set talli attach-post-create observability`, cf. §11).
+Outside the VPS:
 
-No motori-side config change is needed for talli's cross-origin sign-out: `createAuth` already adds `talli.motori.fi` to `trustedOrigins` and motori's CORS allow-list appends it automatically (`apps/motori/src/lib/cors.ts`).
-
-**TLS.** talli.motori.fi is covered by the existing `*.motori.fi` wildcard Cloudflare Origin Cert — reuse the same bundle (as §11 does for OpenObserve):
-
-```bash
-tar cvf /tmp/talli-cert.tar -C /path/to/certs server.crt server.key
-dokku certs:add talli < /tmp/talli-cert.tar
-dokku proxy:build-config talli
-```
-
-Then add the Cloudflare DNS record for `talli` → the VPS (proxied, orange cloud): `A talli <vps-ipv4>`, `AAAA talli <vps-ipv6>`.
-
-**First deploy + migrate.** The CI `deploy` job pushes to `dokku@motori:talli` (`.github/workflows/ci.yml`, "Push talli to Dokku"). The release phase runs `pnpm db:migrate`, which with `DEPLOY_APP=talli` migrates only the `talli` schema (`migrationTableSchema: "talli"`). **Ordering constraint:** the talli Dokku app must exist on the server before this branch merges to `main`, or the deploy job's talli push fails.
-
-**Cron.** `just cron-install` installs both apps' cron files. talli's reminder digest runs daily at 03:45 UTC via `infra/cron/talli.crontab` → `/etc/cron.d/talli`; the `talli-cron` wrapper reads `CRON_SECRET` from `dokku config:get talli` and POSTs to `https://talli.motori.fi/api/cron?task=reminder-digest`.
-
-The shared `Procfile` and `app.json` are unchanged — root scripts dispatch on `${DEPLOY_APP:-motori}`.
+1. In Cloudflare DNS, delete the `talli` records.
+2. In Cloudflare R2, delete the `motori-docs` bucket, the objects under `talli/` in `motori-images`, and the `talli-app` token.
+3. In `secrets/dokku-config.sh.age`, delete the `dokku config:set … talli` block (§4). If it stays, `just config-apply` fails on the missing app.
 
 ### 13. Object storage (Cloudflare R2)
 
-All four buckets live in Cloudflare R2, EU jurisdiction, S3 API endpoint `https://<ACCOUNT_ID>.eu.r2.cloudflarestorage.com`, region `auto`. `infra/r2/provision.sh` creates them, connects the custom domain and sets the retention rules; `infra/r2/README.md` lists the manual steps wrangler cannot do (R2 subscription, API tokens, the Cache Rule).
+All three buckets live in Cloudflare R2, EU jurisdiction, S3 API endpoint `https://<ACCOUNT_ID>.eu.r2.cloudflarestorage.com`, region `auto`. `infra/r2/provision.sh` creates them, connects the custom domain and sets the retention rules; `infra/r2/README.md` lists the manual steps wrangler cannot do (R2 subscription, API tokens, the Cache Rule).
 
 | Bucket | Access | Contents | Written by |
 | --- | --- | --- | --- |
-| `motori-images` | public, only through `https://images.motori.fi` (custom domain; the `r2.dev` URL stays disabled) | listing photos; talli photos under `talli/` | motori, talli |
-| `motori-docs` | private | talli's per-vehicle documents, served only through talli's authenticated `/api/documents/$id` proxy | talli |
+| `motori-images` | public, only through `https://images.motori.fi` (custom domain; the `r2.dev` URL stays disabled) | listing photos | motori |
 | `motori-backups` | private | encrypted nightly Postgres dumps (§8) | dokku-postgres |
 | `motori-observability` | private | OpenObserve parquet under `openobserve/` (§11) | openobserve |
 
-**Tokens.** One S3 API token per consumer, each Object Read & Write on only the buckets it needs: `motori-app` (motori-images), `talli-app` (motori-images, motori-docs), `dokku-backups` (motori-backups), `openobserve` (motori-observability). Bucket configuration (lifecycle, lock, custom domain) is done from a `wrangler login` OAuth session on a laptop. No credential that can change R2 configuration lives on the VPS.
+**Tokens.** One S3 API token per consumer, each Object Read & Write on only the buckets it needs: `motori-app` (motori-images), `dokku-backups` (motori-backups), `openobserve` (motori-observability). Bucket configuration (lifecycle, lock, custom domain) is done from a `wrangler login` OAuth session on a laptop. No credential that can change R2 configuration lives on the VPS.
 
-**The account id stays out of git.** The repository is public, so every file in git writes `<ACCOUNT_ID>`. The real endpoint lives in the encrypted `secrets/*.age` files (`dokku-config.sh.age`, `backup-setup.sh.age`, `motori.env.age`), in `secrets/r2-drill.env` on the laptop (the account id and zone id that `infra/r2/provision.sh` reads; the `DRILL_*` token values are removed before the window), and in the dokku configs of `motori`, `talli` and `openobserve`. Rotating the account means all of these.
+**The account id stays out of git.** The repository is public, so every file in git writes `<ACCOUNT_ID>`. The real endpoint lives in the encrypted `secrets/*.age` files (`dokku-config.sh.age`, `backup-setup.sh.age`, `motori.env.age`), in `secrets/r2-drill.env` on the laptop (the account id and zone id that `infra/r2/provision.sh` reads; the `DRILL_*` token values are removed before the window), and in the dokku configs of `motori` and `openobserve`. Rotating the account means all of these.
 
-**Retention on `motori-backups`** (#230). Lifecycle rule `expire-dumps-30d` deletes objects 30 days after upload. Bucket lock `lock-dumps-14d` (Age 14 days, whole bucket) blocks delete and overwrite for 14 days, also against root on the VPS. The lock goes on last, only after the cutover gates pass, because a locked bucket cannot be emptied. The other three buckets carry no rules: images and documents have no expiry, and OpenObserve manages its own files.
+**Retention on `motori-backups`** (#230). Lifecycle rule `expire-dumps-30d` deletes objects 30 days after upload. Bucket lock `lock-dumps-14d` (Age 14 days, whole bucket) blocks delete and overwrite for 14 days, also against root on the VPS. The lock goes on last, only after the cutover gates pass, because a locked bucket cannot be emptied. The other two buckets carry no rules: images have no expiry, and OpenObserve manages its own files.
 
 ```bash
 # Read-only: safe to paste as a whole.
@@ -449,8 +402,6 @@ Bulk `DeleteObjects` against locked objects returns HTTP 200 with an `Errors` ar
 **Cache.** A Cache Rule on the motori.fi zone bypasses the edge cache for `images.motori.fi` (`cf-cache-status: DYNAMIC`), so a deleted image disappears at once. Enable caching only if Class B operations on `motori-images` pass 1 million in a rolling 30 days: set the host cacheable with Edge TTL one hour, and accept that a deleted image can stay served for up to an hour.
 
 **Usage alerts.** Cloudflare Notifications by email, each at 10% of the free allowance: stored bytes above 1 GB, Class A above 100,000 per month, Class B above 1,000,000 per month. Egress from R2 is free. If R2 usage notifications are unavailable, use the account's usage-based billing notification at the lowest accepted amount. Record the alert type, threshold and address when they are created, and run one delivery test.
-
-**The move from Hetzner** copies nothing, because the site had no real users when it happened (#227). The test listings that pointed at Hetzner images are deleted first, so no database row references the old host. The nightly dumps stay behind; the first R2 dump is written by hand right after the switch. OpenObserve's old parquet is not copied, so queries over data older than the switch return file-not-found until the 30-day retention ages those entries out. The switch itself is `just config-apply` and `just backup-setup` with `--no-restart`, the OpenObserve config, then the merge that deploys both apps; the apps stay up throughout. `infra/r2/rewrite-image-urls.sql` stays in the repo for the day a Hetzner URL turns up in the database.
 
 ## Restore from backup
 

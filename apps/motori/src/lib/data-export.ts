@@ -4,25 +4,12 @@ import { createServerFn } from "@tanstack/react-start";
 import { db } from "~/lib/db/index";
 import { requireUserId } from "~/lib/session";
 
-const bookingExportColumns = [
-	"id",
-	"short_id",
-	"listing_id",
-	"start_date",
-	"end_date",
-	"message",
-	"status",
-	"rejection_reason",
-	"responded_at",
-	"created_at",
-] as const;
-
 export const exportMyData = createServerFn({ method: "POST" })
 	.middleware([csrfMiddleware(), rateLimitMiddleware(3, 60, "data-export")])
 	.handler(async () => {
 		const userId = await requireUserId();
 
-		const [user, profile, listings, favorites, bookingsAsRenter, reports] = await Promise.all([
+		const [user, profile, listings, favorites, reports] = await Promise.all([
 			db
 				.selectFrom("user")
 				.select(["name", "email", "emailVerified", "createdAt"])
@@ -59,11 +46,6 @@ export const exportMyData = createServerFn({ method: "POST" })
 				.where("user_id", "=", userId)
 				.execute(),
 			db
-				.selectFrom("booking")
-				.select([...bookingExportColumns])
-				.where("renter_user_id", "=", userId)
-				.execute(),
-			db
 				.selectFrom("report")
 				.select(["id", "target_type", "target_id", "reason", "status", "created_at"])
 				.where("reporter_id", "=", userId)
@@ -72,26 +54,14 @@ export const exportMyData = createServerFn({ method: "POST" })
 
 		const listingIds = listings.map((l) => l.id);
 
-		const [listingImages, bookingsAsOwner, availabilityExceptions] =
+		const listingImages =
 			listingIds.length > 0
-				? await Promise.all([
-						db
-							.selectFrom("listing_image")
-							.select(["listing_id", "url", "thumbnail_url", "order"])
-							.where("listing_id", "in", listingIds)
-							.execute(),
-						db
-							.selectFrom("booking")
-							.select([...bookingExportColumns])
-							.where("listing_id", "in", listingIds)
-							.execute(),
-						db
-							.selectFrom("listing_availability_exception")
-							.select(["listing_id", "date"])
-							.where("listing_id", "in", listingIds)
-							.execute(),
-					])
-				: [[], [], []];
+				? await db
+						.selectFrom("listing_image")
+						.select(["listing_id", "url", "thumbnail_url", "order"])
+						.where("listing_id", "in", listingIds)
+						.execute()
+				: [];
 
 		return {
 			exported_at: new Date().toISOString(),
@@ -99,9 +69,6 @@ export const exportMyData = createServerFn({ method: "POST" })
 			profile: profile ?? null,
 			listings,
 			listing_images: listingImages,
-			availability_exceptions: availabilityExceptions,
-			bookings_as_renter: bookingsAsRenter,
-			bookings_as_owner: bookingsAsOwner,
 			favorites,
 			reports,
 		};

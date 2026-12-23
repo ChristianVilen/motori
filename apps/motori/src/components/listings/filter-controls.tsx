@@ -230,12 +230,12 @@ function RangeFilter({
 	);
 }
 
-export function PriceFilter({ labelKey = "filters.pricePerDay" }: { labelKey?: string }) {
+export function PriceFilter() {
 	const { t } = useTranslation("listings");
 	return (
 		<RangeFilter
 			id="price"
-			label={t(labelKey)}
+			label={t("filters.price")}
 			minKey="price_min"
 			maxKey="price_max"
 			minPlaceholder={t("filters.priceMinPlaceholder")}

@@ -37,9 +37,9 @@ test.describe("city combobox", () => {
 
 	test("commit-on-type: a fully typed city name commits without Enter", async ({ page }) => {
 		const home = new HomePage(page);
-		const rentals = new ListingsPage(page);
-		await rentals.goto({ q: "Honda", region: "uusimaa" });
-		await rentals.mobileTrigger.click();
+		const listings = new ListingsPage(page);
+		await listings.goto({ q: "Honda", region: "uusimaa" });
+		await listings.mobileTrigger.click();
 
 		await home.overlayInput.fill("Yamaha");
 		const input = home.overlayCity;
@@ -53,6 +53,6 @@ test.describe("city combobox", () => {
 				url.searchParams.get("q") === "Yamaha" &&
 				url.searchParams.get("region") === "uusimaa",
 		);
-		await expect(rentals.mapCityPanel).toContainText("Espoo");
+		await expect(listings.mapCityPanel).toContainText("Espoo");
 	});
 });

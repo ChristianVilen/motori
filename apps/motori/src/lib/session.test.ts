@@ -47,13 +47,13 @@ describe("requireUserId", () => {
 describe("requireSessionOrRedirect", () => {
 	it("redirects anonymous visitors to /kirjaudu with the return path", async () => {
 		try {
-			await requireSessionOrRedirect("/omat/varaukset");
+			await requireSessionOrRedirect("/omat/suosikit");
 			expect.unreachable("should have thrown a redirect");
 		} catch (err) {
 			expect(isRedirect(err)).toBe(true);
 			const target = (err as { options: { to: string; search: unknown } }).options;
 			expect(target.to).toBe("/kirjaudu");
-			expect(target.search).toEqual({ redirect: "/omat/varaukset" });
+			expect(target.search).toEqual({ redirect: "/omat/suosikit" });
 		}
 	});
 

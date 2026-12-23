@@ -19,8 +19,6 @@ jobs:
       - uses: ./.github/actions/setup
       - run: cp apps/motori/.env.ci apps/motori/.env
       - run: pnpm build
-      - run: cp apps/talli/.env.ci apps/talli/.env
-      - run: DEPLOY_APP=talli pnpm build
 
   lint:
     runs-on: ubuntu-24.04
@@ -91,43 +89,8 @@ jobs:
           path: apps/motori/playwright-report/
           retention-days: 7
 
-  e2e-talli:
-    runs-on: ubuntu-24.04
-    container:
-      image: mcr.microsoft.com/playwright:v1.63.0-noble
-      options: --ipc=host
-    timeout-minutes: 10
-    services:
-      postgres:
-        image: postgres:17-alpine
-        env:
-          POSTGRES_USER: motori
-          POSTGRES_PASSWORD: motori
-          POSTGRES_DB: motori
-        options: >-
-          --health-cmd "pg_isready -U motori"
-          --health-interval 5s
-          --health-timeout 3s
-          --health-retries 5
-    steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
-      - run: cp apps/motori/.env.ci apps/motori/.env
-      - run: cp apps/talli/.env.ci apps/talli/.env
-      - run: pnpm --filter motori db:migrate
-      - run: pnpm --filter talli db:migrate
-      - run: pnpm --filter motori build
-      - run: pnpm --filter talli build
-      - run: pnpm --filter talli test:e2e
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: e2e-talli-report
-          path: apps/talli/playwright-report/
-          retention-days: 7
-
   deploy:
-    needs: [lint, format, typecheck, test, e2e, e2e-talli]
+    needs: [lint, format, typecheck, test, e2e]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     # Backstop for a hang the step timeouts miss; the default is 6 hours.
@@ -157,16 +120,13 @@ jobs:
       - name: Deploy motori
         timeout-minutes: 20
         run: scripts/deploy.sh motori motori.fi "$GITHUB_SHA"
-      - name: Deploy talli
-        timeout-minutes: 20
-        run: scripts/deploy.sh talli talli.motori.fi "$GITHUB_SHA"
       - name: Report the failed deploy in an issue
         if: failure()
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          body="Deploy of $GITHUB_SHA failed: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. The log shows which app and step failed; see DEPLOY.md §5b. Close this issue when a deploy succeeds."
+          body="Deploy of $GITHUB_SHA failed: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. The log shows which step failed; see DEPLOY.md §5b. Close this issue when a deploy succeeds."
           existing=$(gh issue list --state open --app github-actions --json number,title \
             --jq '[.[] | select(.title == "Deploy failed")][0].number // empty')
           if [ -n "$existing" ]; then

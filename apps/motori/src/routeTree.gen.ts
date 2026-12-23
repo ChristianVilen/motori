@@ -34,7 +34,6 @@ import { Route as IlmoituksetUusiRouteImport } from './routes/ilmoitukset/uusi'
 import { Route as OmatIndexRouteImport } from './routes/omat/index'
 import { Route as OmatHautRouteImport } from './routes/omat/haut'
 import { Route as OmatSuosikitRouteImport } from './routes/omat/suosikit'
-import { Route as OmatVarauksetRouteImport } from './routes/omat/varaukset'
 import { Route as ProfiiliUserIdRouteImport } from './routes/profiili/$userId'
 import { Route as ProfiiliAsetuksetRouteImport } from './routes/profiili/asetukset'
 import { Route as ToriIndexRouteImport } from './routes/tori/index'
@@ -46,15 +45,12 @@ import { Route as ApiImagesUploadRouteImport } from './routes/api/images/upload'
 import { Route as ApiUploadsSplatRouteImport } from './routes/api/uploads/$'
 import { Route as IlmoituksetListingIdSlugRouteImport } from './routes/ilmoitukset/$listingId_.$slug'
 import { Route as IlmoituksetListingIdMuokkaaRouteImport } from './routes/ilmoitukset/$listingId_.muokkaa'
-import { Route as OmatVarauksetBookingIdRouteImport } from './routes/omat/varaukset_.$bookingId'
 import { Route as PyoratMyyntiIndexRouteImport } from './routes/pyorat/myynti/index'
-import { Route as PyoratVuokrausIndexRouteImport } from './routes/pyorat/vuokraus/index'
 import { Route as ToriItemIdSlugRouteImport } from './routes/tori/$itemId_.$slug'
 import { Route as VaraosatListingIdSlugRouteImport } from './routes/varaosat/$listingId_.$slug'
 import { Route as VarusteetListingIdSlugRouteImport } from './routes/varusteet/$listingId_.$slug'
 import { Route as ApiMessagesStreamConversationIdRouteImport } from './routes/api/messages/stream.$conversationId'
 import { Route as PyoratMyyntiListingIdSlugRouteImport } from './routes/pyorat/myynti/$listingId_.$slug'
-import { Route as PyoratVuokrausListingIdSlugRouteImport } from './routes/pyorat/vuokraus/$listingId_.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -181,11 +177,6 @@ const OmatSuosikitRoute = OmatSuosikitRouteImport.update({
   path: '/omat/suosikit',
   getParentRoute: () => rootRouteImport,
 } as any)
-const OmatVarauksetRoute = OmatVarauksetRouteImport.update({
-  id: '/omat/varaukset',
-  path: '/omat/varaukset',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ProfiiliUserIdRoute = ProfiiliUserIdRouteImport.update({
   id: '/profiili/$userId',
   path: '/profiili/$userId',
@@ -243,19 +234,9 @@ const IlmoituksetListingIdMuokkaaRoute =
     path: '/ilmoitukset/$listingId/muokkaa',
     getParentRoute: () => rootRouteImport,
   } as any)
-const OmatVarauksetBookingIdRoute = OmatVarauksetBookingIdRouteImport.update({
-  id: '/omat/varaukset_/$bookingId',
-  path: '/omat/varaukset/$bookingId',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const PyoratMyyntiIndexRoute = PyoratMyyntiIndexRouteImport.update({
   id: '/pyorat/myynti/',
   path: '/pyorat/myynti/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PyoratVuokrausIndexRoute = PyoratVuokrausIndexRouteImport.update({
-  id: '/pyorat/vuokraus/',
-  path: '/pyorat/vuokraus/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ToriItemIdSlugRoute = ToriItemIdSlugRouteImport.update({
@@ -285,12 +266,6 @@ const PyoratMyyntiListingIdSlugRoute =
     path: '/pyorat/myynti/$listingId/$slug',
     getParentRoute: () => rootRouteImport,
   } as any)
-const PyoratVuokrausListingIdSlugRoute =
-  PyoratVuokrausListingIdSlugRouteImport.update({
-    id: '/pyorat/vuokraus/$listingId_/$slug',
-    path: '/pyorat/vuokraus/$listingId/$slug',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -315,7 +290,6 @@ export interface FileRoutesByFullPath {
   '/ilmoitukset/uusi': typeof IlmoituksetUusiRoute
   '/omat/haut': typeof OmatHautRoute
   '/omat/suosikit': typeof OmatSuosikitRoute
-  '/omat/varaukset': typeof OmatVarauksetRoute
   '/profiili/$userId': typeof ProfiiliUserIdRoute
   '/profiili/asetukset': typeof ProfiiliAsetuksetRoute
   '/viestit/$conversationId': typeof ViestitConversationIdRoute
@@ -330,15 +304,12 @@ export interface FileRoutesByFullPath {
   '/api/uploads/$': typeof ApiUploadsSplatRoute
   '/ilmoitukset/$listingId/$slug': typeof IlmoituksetListingIdSlugRoute
   '/ilmoitukset/$listingId/muokkaa': typeof IlmoituksetListingIdMuokkaaRoute
-  '/omat/varaukset/$bookingId': typeof OmatVarauksetBookingIdRoute
   '/tori/$itemId/$slug': typeof ToriItemIdSlugRoute
   '/varaosat/$listingId/$slug': typeof VaraosatListingIdSlugRoute
   '/varusteet/$listingId/$slug': typeof VarusteetListingIdSlugRoute
   '/pyorat/myynti/': typeof PyoratMyyntiIndexRoute
-  '/pyorat/vuokraus/': typeof PyoratVuokrausIndexRoute
   '/api/messages/stream/$conversationId': typeof ApiMessagesStreamConversationIdRoute
   '/pyorat/myynti/$listingId/$slug': typeof PyoratMyyntiListingIdSlugRoute
-  '/pyorat/vuokraus/$listingId/$slug': typeof PyoratVuokrausListingIdSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -362,7 +333,6 @@ export interface FileRoutesByTo {
   '/ilmoitukset/uusi': typeof IlmoituksetUusiRoute
   '/omat/haut': typeof OmatHautRoute
   '/omat/suosikit': typeof OmatSuosikitRoute
-  '/omat/varaukset': typeof OmatVarauksetRoute
   '/profiili/$userId': typeof ProfiiliUserIdRoute
   '/profiili/asetukset': typeof ProfiiliAsetuksetRoute
   '/viestit/$conversationId': typeof ViestitConversationIdRoute
@@ -377,15 +347,12 @@ export interface FileRoutesByTo {
   '/api/uploads/$': typeof ApiUploadsSplatRoute
   '/ilmoitukset/$listingId/$slug': typeof IlmoituksetListingIdSlugRoute
   '/ilmoitukset/$listingId/muokkaa': typeof IlmoituksetListingIdMuokkaaRoute
-  '/omat/varaukset/$bookingId': typeof OmatVarauksetBookingIdRoute
   '/tori/$itemId/$slug': typeof ToriItemIdSlugRoute
   '/varaosat/$listingId/$slug': typeof VaraosatListingIdSlugRoute
   '/varusteet/$listingId/$slug': typeof VarusteetListingIdSlugRoute
   '/pyorat/myynti': typeof PyoratMyyntiIndexRoute
-  '/pyorat/vuokraus': typeof PyoratVuokrausIndexRoute
   '/api/messages/stream/$conversationId': typeof ApiMessagesStreamConversationIdRoute
   '/pyorat/myynti/$listingId/$slug': typeof PyoratMyyntiListingIdSlugRoute
-  '/pyorat/vuokraus/$listingId/$slug': typeof PyoratVuokrausListingIdSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -411,7 +378,6 @@ export interface FileRoutesById {
   '/ilmoitukset/uusi': typeof IlmoituksetUusiRoute
   '/omat/haut': typeof OmatHautRoute
   '/omat/suosikit': typeof OmatSuosikitRoute
-  '/omat/varaukset': typeof OmatVarauksetRoute
   '/profiili/$userId': typeof ProfiiliUserIdRoute
   '/profiili/asetukset': typeof ProfiiliAsetuksetRoute
   '/viestit/$conversationId': typeof ViestitConversationIdRoute
@@ -426,15 +392,12 @@ export interface FileRoutesById {
   '/api/uploads/$': typeof ApiUploadsSplatRoute
   '/ilmoitukset/$listingId_/$slug': typeof IlmoituksetListingIdSlugRoute
   '/ilmoitukset/$listingId_/muokkaa': typeof IlmoituksetListingIdMuokkaaRoute
-  '/omat/varaukset_/$bookingId': typeof OmatVarauksetBookingIdRoute
   '/tori/$itemId_/$slug': typeof ToriItemIdSlugRoute
   '/varaosat/$listingId_/$slug': typeof VaraosatListingIdSlugRoute
   '/varusteet/$listingId_/$slug': typeof VarusteetListingIdSlugRoute
   '/pyorat/myynti/': typeof PyoratMyyntiIndexRoute
-  '/pyorat/vuokraus/': typeof PyoratVuokrausIndexRoute
   '/api/messages/stream/$conversationId': typeof ApiMessagesStreamConversationIdRoute
   '/pyorat/myynti/$listingId_/$slug': typeof PyoratMyyntiListingIdSlugRoute
-  '/pyorat/vuokraus/$listingId_/$slug': typeof PyoratVuokrausListingIdSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -461,7 +424,6 @@ export interface FileRouteTypes {
     | '/ilmoitukset/uusi'
     | '/omat/haut'
     | '/omat/suosikit'
-    | '/omat/varaukset'
     | '/profiili/$userId'
     | '/profiili/asetukset'
     | '/viestit/$conversationId'
@@ -476,15 +438,12 @@ export interface FileRouteTypes {
     | '/api/uploads/$'
     | '/ilmoitukset/$listingId/$slug'
     | '/ilmoitukset/$listingId/muokkaa'
-    | '/omat/varaukset/$bookingId'
     | '/tori/$itemId/$slug'
     | '/varaosat/$listingId/$slug'
     | '/varusteet/$listingId/$slug'
     | '/pyorat/myynti/'
-    | '/pyorat/vuokraus/'
     | '/api/messages/stream/$conversationId'
     | '/pyorat/myynti/$listingId/$slug'
-    | '/pyorat/vuokraus/$listingId/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -508,7 +467,6 @@ export interface FileRouteTypes {
     | '/ilmoitukset/uusi'
     | '/omat/haut'
     | '/omat/suosikit'
-    | '/omat/varaukset'
     | '/profiili/$userId'
     | '/profiili/asetukset'
     | '/viestit/$conversationId'
@@ -523,15 +481,12 @@ export interface FileRouteTypes {
     | '/api/uploads/$'
     | '/ilmoitukset/$listingId/$slug'
     | '/ilmoitukset/$listingId/muokkaa'
-    | '/omat/varaukset/$bookingId'
     | '/tori/$itemId/$slug'
     | '/varaosat/$listingId/$slug'
     | '/varusteet/$listingId/$slug'
     | '/pyorat/myynti'
-    | '/pyorat/vuokraus'
     | '/api/messages/stream/$conversationId'
     | '/pyorat/myynti/$listingId/$slug'
-    | '/pyorat/vuokraus/$listingId/$slug'
   id:
     | '__root__'
     | '/'
@@ -556,7 +511,6 @@ export interface FileRouteTypes {
     | '/ilmoitukset/uusi'
     | '/omat/haut'
     | '/omat/suosikit'
-    | '/omat/varaukset'
     | '/profiili/$userId'
     | '/profiili/asetukset'
     | '/viestit/$conversationId'
@@ -571,15 +525,12 @@ export interface FileRouteTypes {
     | '/api/uploads/$'
     | '/ilmoitukset/$listingId_/$slug'
     | '/ilmoitukset/$listingId_/muokkaa'
-    | '/omat/varaukset_/$bookingId'
     | '/tori/$itemId_/$slug'
     | '/varaosat/$listingId_/$slug'
     | '/varusteet/$listingId_/$slug'
     | '/pyorat/myynti/'
-    | '/pyorat/vuokraus/'
     | '/api/messages/stream/$conversationId'
     | '/pyorat/myynti/$listingId_/$slug'
-    | '/pyorat/vuokraus/$listingId_/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -601,7 +552,6 @@ export interface RootRouteChildren {
   IlmoituksetUusiRoute: typeof IlmoituksetUusiRoute
   OmatHautRoute: typeof OmatHautRoute
   OmatSuosikitRoute: typeof OmatSuosikitRoute
-  OmatVarauksetRoute: typeof OmatVarauksetRoute
   ProfiiliUserIdRoute: typeof ProfiiliUserIdRoute
   ProfiiliAsetuksetRoute: typeof ProfiiliAsetuksetRoute
   IlmoituksetIndexRoute: typeof IlmoituksetIndexRoute
@@ -614,15 +564,12 @@ export interface RootRouteChildren {
   ApiUploadsSplatRoute: typeof ApiUploadsSplatRoute
   IlmoituksetListingIdSlugRoute: typeof IlmoituksetListingIdSlugRoute
   IlmoituksetListingIdMuokkaaRoute: typeof IlmoituksetListingIdMuokkaaRoute
-  OmatVarauksetBookingIdRoute: typeof OmatVarauksetBookingIdRoute
   ToriItemIdSlugRoute: typeof ToriItemIdSlugRoute
   VaraosatListingIdSlugRoute: typeof VaraosatListingIdSlugRoute
   VarusteetListingIdSlugRoute: typeof VarusteetListingIdSlugRoute
   PyoratMyyntiIndexRoute: typeof PyoratMyyntiIndexRoute
-  PyoratVuokrausIndexRoute: typeof PyoratVuokrausIndexRoute
   ApiMessagesStreamConversationIdRoute: typeof ApiMessagesStreamConversationIdRoute
   PyoratMyyntiListingIdSlugRoute: typeof PyoratMyyntiListingIdSlugRoute
-  PyoratVuokrausListingIdSlugRoute: typeof PyoratVuokrausListingIdSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -802,13 +749,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OmatSuosikitRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/omat/varaukset': {
-      id: '/omat/varaukset'
-      path: '/omat/varaukset'
-      fullPath: '/omat/varaukset'
-      preLoaderRoute: typeof OmatVarauksetRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/profiili/$userId': {
       id: '/profiili/$userId'
       path: '/profiili/$userId'
@@ -886,25 +826,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IlmoituksetListingIdMuokkaaRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/omat/varaukset_/$bookingId': {
-      id: '/omat/varaukset_/$bookingId'
-      path: '/omat/varaukset/$bookingId'
-      fullPath: '/omat/varaukset/$bookingId'
-      preLoaderRoute: typeof OmatVarauksetBookingIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/pyorat/myynti/': {
       id: '/pyorat/myynti/'
       path: '/pyorat/myynti'
       fullPath: '/pyorat/myynti/'
       preLoaderRoute: typeof PyoratMyyntiIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pyorat/vuokraus/': {
-      id: '/pyorat/vuokraus/'
-      path: '/pyorat/vuokraus'
-      fullPath: '/pyorat/vuokraus/'
-      preLoaderRoute: typeof PyoratVuokrausIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/tori/$itemId_/$slug': {
@@ -940,13 +866,6 @@ declare module '@tanstack/react-router' {
       path: '/pyorat/myynti/$listingId/$slug'
       fullPath: '/pyorat/myynti/$listingId/$slug'
       preLoaderRoute: typeof PyoratMyyntiListingIdSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pyorat/vuokraus/$listingId_/$slug': {
-      id: '/pyorat/vuokraus/$listingId_/$slug'
-      path: '/pyorat/vuokraus/$listingId/$slug'
-      fullPath: '/pyorat/vuokraus/$listingId/$slug'
-      preLoaderRoute: typeof PyoratVuokrausListingIdSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -1002,7 +921,6 @@ const rootRouteChildren: RootRouteChildren = {
   IlmoituksetUusiRoute: IlmoituksetUusiRoute,
   OmatHautRoute: OmatHautRoute,
   OmatSuosikitRoute: OmatSuosikitRoute,
-  OmatVarauksetRoute: OmatVarauksetRoute,
   ProfiiliUserIdRoute: ProfiiliUserIdRoute,
   ProfiiliAsetuksetRoute: ProfiiliAsetuksetRoute,
   IlmoituksetIndexRoute: IlmoituksetIndexRoute,
@@ -1015,15 +933,12 @@ const rootRouteChildren: RootRouteChildren = {
   ApiUploadsSplatRoute: ApiUploadsSplatRoute,
   IlmoituksetListingIdSlugRoute: IlmoituksetListingIdSlugRoute,
   IlmoituksetListingIdMuokkaaRoute: IlmoituksetListingIdMuokkaaRoute,
-  OmatVarauksetBookingIdRoute: OmatVarauksetBookingIdRoute,
   ToriItemIdSlugRoute: ToriItemIdSlugRoute,
   VaraosatListingIdSlugRoute: VaraosatListingIdSlugRoute,
   VarusteetListingIdSlugRoute: VarusteetListingIdSlugRoute,
   PyoratMyyntiIndexRoute: PyoratMyyntiIndexRoute,
-  PyoratVuokrausIndexRoute: PyoratVuokrausIndexRoute,
   ApiMessagesStreamConversationIdRoute: ApiMessagesStreamConversationIdRoute,
   PyoratMyyntiListingIdSlugRoute: PyoratMyyntiListingIdSlugRoute,
-  PyoratVuokrausListingIdSlugRoute: PyoratVuokrausListingIdSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

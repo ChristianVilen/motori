@@ -11,16 +11,16 @@ test.describe("mobile bottom nav", () => {
 		await input.fill("honda");
 		await input.press("Enter");
 		await expect(page).toHaveURL(/\/\?q=honda$/);
-		const rentals = new ListingsPage(page);
-		await rentals.goto({ q: "Honda", region: "uusimaa" });
-		await rentals.mobileTrigger.click();
+		const listings = new ListingsPage(page);
+		await listings.goto({ q: "Honda", region: "uusimaa" });
+		await listings.mobileTrigger.click();
 		await expect(input).toHaveValue("Honda");
 		await input.fill("Yamaha");
 		await input.press("Enter");
 		await expect(page).toHaveURL(
 			(u) => u.searchParams.get("q") === "Yamaha" && u.searchParams.get("region") === "uusimaa",
 		);
-		await rentals.search("");
+		await listings.search("");
 		await expect(page).toHaveURL(
 			(u) => !u.searchParams.has("q") && u.searchParams.get("region") === "uusimaa",
 		);

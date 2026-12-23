@@ -11,7 +11,6 @@ import type { SavedSearchParams } from "~/lib/validators";
 const CATEGORY_LABELS: Record<SavedSearch["category"], string> = {
 	all: "Kaikki",
 	sale: "Myynti",
-	rental: "Vuokraus",
 	gear: "Varusteet",
 	part: "Varaosat",
 };

@@ -42,22 +42,6 @@ export interface Account {
 	userId: string;
 }
 
-export interface Booking {
-	conversation_id: string | null;
-	created_at: Generated<Timestamp>;
-	end_date: Timestamp;
-	id: Generated<string>;
-	listing_id: string;
-	message: string | null;
-	rejection_reason: string | null;
-	renter_user_id: string;
-	responded_at: Timestamp | null;
-	short_id: string;
-	start_date: Timestamp;
-	status: Generated<string>;
-	updated_at: Generated<Timestamp>;
-}
-
 export interface Conversation {
 	buyer_id: string;
 	buyer_last_read_at: Timestamp | null;
@@ -101,12 +85,6 @@ export interface Listing {
 	year: number | null;
 }
 
-export interface ListingAvailabilityException {
-	created_at: Generated<Timestamp>;
-	date: Timestamp;
-	listing_id: string;
-}
-
 export interface ListingGear {
 	brand: string | null;
 	condition: string;
@@ -134,16 +112,6 @@ export interface ListingPart {
 	price: number;
 }
 
-export interface ListingRental {
-	availability_default: Generated<string>;
-	listing_id: string;
-	mileage_limit: number | null;
-	price_description: string | null;
-	price_per_day: number;
-	price_per_week: number | null;
-	price_per_weekend: number | null;
-}
-
 export interface ListingSale {
 	color: string | null;
 	condition: string;
@@ -158,11 +126,9 @@ export interface ListingSale {
 
 export interface Message {
 	body: string;
-	booking_id: string | null;
 	conversation_id: string;
 	created_at: Generated<Timestamp>;
 	id: Generated<string>;
-	kind: Generated<string>;
 	sender_id: string;
 }
 
@@ -209,16 +175,6 @@ export interface Report {
 	target_type: string;
 }
 
-export interface Review {
-	booking_id: string;
-	comment: string | null;
-	created_at: Generated<Timestamp>;
-	id: Generated<string>;
-	rating: number;
-	reviewer_id: string;
-	target_user_id: string;
-}
-
 export interface SavedSearch {
 	category: string;
 	created_at: Generated<Timestamp>;
@@ -237,86 +193,6 @@ export interface Session {
 	updatedAt: Timestamp;
 	userAgent: string | null;
 	userId: string;
-}
-
-export interface TalliDocument {
-	created_at: Generated<Timestamp>;
-	doc_type: string;
-	id: Generated<string>;
-	mime_type: string;
-	name: string;
-	size_bytes: number;
-	storage_key: string;
-	vehicle_id: string;
-}
-
-export interface TalliOdometerEntry {
-	id: Generated<string>;
-	reading_km: number;
-	recorded_at: Generated<Timestamp>;
-	vehicle_id: string;
-}
-
-export interface TalliReminder {
-	created_at: Generated<Timestamp>;
-	due_date: Timestamp | null;
-	id: Generated<string>;
-	interval_km: number | null;
-	interval_months: number | null;
-	last_done_at: Timestamp | null;
-	last_done_km: number | null;
-	notified_at: Timestamp | null;
-	recurrence_dates: string[] | null;
-	title: string;
-	type: string;
-	updated_at: Generated<Timestamp>;
-	vehicle_id: string;
-}
-
-export interface TalliServiceRecord {
-	cost_cents: number | null;
-	created_at: Generated<Timestamp>;
-	id: Generated<string>;
-	notes: string | null;
-	odometer_km: number | null;
-	parts: string | null;
-	performed_at: Timestamp;
-	reminder_id: string | null;
-	title: string;
-	updated_at: Generated<Timestamp>;
-	vehicle_id: string;
-}
-
-export interface TalliServiceRecordPhoto {
-	id: Generated<string>;
-	position: number;
-	service_record_id: string;
-	thumbnail_url: string;
-	url: string;
-}
-
-export interface TalliUserSettings {
-	created_at: Generated<Timestamp>;
-	email_reminders: Generated<boolean>;
-	updated_at: Generated<Timestamp>;
-	user_id: string;
-}
-
-export interface TalliVehicle {
-	created_at: Generated<Timestamp>;
-	id: Generated<string>;
-	make: string;
-	model: string;
-	nickname: string | null;
-	odometer_km: Generated<number>;
-	photo_url: string | null;
-	plate: string | null;
-	thumbnail_url: string | null;
-	updated_at: Generated<Timestamp>;
-	user_id: string;
-	vehicle_type: Generated<string>;
-	vin: string | null;
-	year: number | null;
 }
 
 export interface User {
@@ -350,31 +226,20 @@ export interface Verification {
 
 export interface DB {
 	account: Account;
-	booking: Booking;
 	conversation: Conversation;
 	favorite: Favorite;
 	listing: Listing;
-	listing_availability_exception: ListingAvailabilityException;
 	listing_gear: ListingGear;
 	listing_image: ListingImage;
 	listing_part: ListingPart;
-	listing_rental: ListingRental;
 	listing_sale: ListingSale;
 	message: Message;
 	motorcycle_make: MotorcycleMake;
 	motorcycle_model: MotorcycleModel;
 	profile: Profile;
 	report: Report;
-	review: Review;
 	saved_search: SavedSearch;
 	session: Session;
-	"talli.document": TalliDocument;
-	"talli.odometer_entry": TalliOdometerEntry;
-	"talli.reminder": TalliReminder;
-	"talli.service_record": TalliServiceRecord;
-	"talli.service_record_photo": TalliServiceRecordPhoto;
-	"talli.user_settings": TalliUserSettings;
-	"talli.vehicle": TalliVehicle;
 	user: User;
 	user_block: UserBlock;
 	verification: Verification;

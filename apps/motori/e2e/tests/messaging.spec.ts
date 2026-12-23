@@ -2,7 +2,7 @@ import { expect, test } from "../fixtures";
 import { SEEDED_LISTING_ID, SEEDED_LISTING_SLUG, SEEDED_LISTING_TITLE } from "../global-setup";
 import { waitForHydration } from "../helpers";
 
-const LISTING_URL = `/pyorat/vuokraus/${SEEDED_LISTING_ID}/${SEEDED_LISTING_SLUG}`;
+const LISTING_URL = `/pyorat/myynti/${SEEDED_LISTING_ID}/${SEEDED_LISTING_SLUG}`;
 
 test.describe("Messaging", () => {
 	test("viewer messages owner; owner sees and reads thread", async ({

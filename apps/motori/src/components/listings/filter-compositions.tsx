@@ -19,23 +19,8 @@ export function AllFilters() {
 		<>
 			<RegionFilter />
 			<ConditionFilter />
-			<PriceFilter labelKey="filters.price" />
-			<SortFilter queryDefault="newest" />
-		</>
-	);
-}
-
-export function RentalFilters() {
-	return (
-		<>
-			<RegionFilter />
-			<TypeFilter />
-			<LicenseFilter />
 			<PriceFilter />
-			<MakeFilter />
-			<CcFilter />
-			<YearFilter />
-			<SortFilter />
+			<SortFilter queryDefault="newest" />
 		</>
 	);
 }
@@ -46,7 +31,7 @@ export function SaleFilters() {
 			<RegionFilter />
 			<TypeFilter />
 			<LicenseFilter />
-			<PriceFilter labelKey="filters.price" />
+			<PriceFilter />
 			<MakeFilter />
 			<YearFilter />
 			<CcFilter />
@@ -64,7 +49,7 @@ export function PartsFilters() {
 			<PartCategoryFilter />
 			<MakeFilter />
 			<ConditionFilter />
-			<PriceFilter labelKey="filters.price" />
+			<PriceFilter />
 			<SortFilter />
 		</>
 	);
@@ -77,7 +62,7 @@ export function GearFilters() {
 			<GearTypeFilter />
 			<SizeFilter />
 			<ConditionFilter />
-			<PriceFilter labelKey="filters.price" />
+			<PriceFilter />
 			<SortFilter />
 		</>
 	);

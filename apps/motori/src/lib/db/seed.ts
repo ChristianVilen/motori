@@ -20,8 +20,10 @@ type SeedListing = {
 	engine_cc: number;
 	required_license: "A1" | "A2" | "A";
 	motorcycle_type: string;
-	price_per_day: number;
-	price_per_week: number | null;
+	condition: "new" | "excellent" | "good" | "fair" | "poor";
+	km_driven: number;
+	price_cents: number;
+	negotiable: boolean;
 	city: string;
 	region: string;
 	description: string;
@@ -84,7 +86,7 @@ const MODELS_SEED: { makeSlug: string; models: string[] }[] = [
 	{ makeSlug: "sherco", models: ["SE 300", "SEF 250"] },
 ];
 
-const listings: SeedListing[] = [
+const motorcycles: SeedListing[] = [
 	{
 		title: "Yamaha YZF-R6 — varma ja nopea",
 		makeSlug: "yamaha",
@@ -92,8 +94,10 @@ const listings: SeedListing[] = [
 		engine_cc: 599,
 		required_license: "A",
 		motorcycle_type: "sport",
-		price_per_day: 95,
-		price_per_week: 550,
+		condition: "good",
+		km_driven: 21400,
+		price_cents: 890000,
+		negotiable: true,
 		city: "Helsinki",
 		region: "uusimaa",
 		description:
@@ -107,11 +111,13 @@ const listings: SeedListing[] = [
 		engine_cc: 636,
 		required_license: "A",
 		motorcycle_type: "sport",
-		price_per_day: 110,
-		price_per_week: 650,
+		condition: "good",
+		km_driven: 12800,
+		price_cents: 1090000,
+		negotiable: false,
 		city: "Tampere",
 		region: "pirkanmaa",
-		description: "Vihreä Ninja, hyvässä kunnossa. Kypärä mukana, vakuutus omasta.",
+		description: "Vihreä Ninja, hyvässä kunnossa. Kaksi avainta ja huoltokirja mukana.",
 		images: [LINEUP, R6, TANK],
 	},
 	{
@@ -121,8 +127,10 @@ const listings: SeedListing[] = [
 		engine_cc: 649,
 		required_license: "A2",
 		motorcycle_type: "naked",
-		price_per_day: 65,
-		price_per_week: 380,
+		condition: "excellent",
+		km_driven: 6200,
+		price_cents: 649000,
+		negotiable: false,
 		city: "Turku",
 		region: "varsinais-suomi",
 		description: "Loistava arkikäyttöön ja kaupunkiajoon. A2-rajoitettu.",
@@ -135,8 +143,10 @@ const listings: SeedListing[] = [
 		engine_cc: 645,
 		required_license: "A2",
 		motorcycle_type: "naked",
-		price_per_day: 55,
-		price_per_week: 320,
+		condition: "good",
+		km_driven: 18900,
+		price_cents: 549000,
+		negotiable: true,
 		city: "Espoo",
 		region: "uusimaa",
 		description: "Helppo ja luotettava. Sopii myös vasta-alkajalle (A2-luokka).",
@@ -149,8 +159,10 @@ const listings: SeedListing[] = [
 		engine_cc: 1254,
 		required_license: "A",
 		motorcycle_type: "touring",
-		price_per_day: 175,
-		price_per_week: 1050,
+		condition: "excellent",
+		km_driven: 24500,
+		price_cents: 1890000,
+		negotiable: false,
 		city: "Jyväskylä",
 		region: "keski-suomi",
 		description:
@@ -164,8 +176,10 @@ const listings: SeedListing[] = [
 		engine_cc: 1832,
 		required_license: "A",
 		motorcycle_type: "touring",
-		price_per_day: 165,
-		price_per_week: 990,
+		condition: "good",
+		km_driven: 41300,
+		price_cents: 1990000,
+		negotiable: true,
 		city: "Oulu",
 		region: "pohjois-pohjanmaa",
 		description: "Mukavin tapa kierrellä Lappia. Audio, GPS, lämpenevät kahvat ja istuin.",
@@ -178,12 +192,14 @@ const listings: SeedListing[] = [
 		engine_cc: 889,
 		required_license: "A",
 		motorcycle_type: "adventure",
-		price_per_day: 130,
-		price_per_week: 750,
+		condition: "good",
+		km_driven: 15700,
+		price_cents: 1190000,
+		negotiable: false,
 		city: "Rovaniemi",
 		region: "lappi",
 		description:
-			"Loistava Lapin reissupyörä. Off-road-renkaat saatavissa pyynnöstä, pannarit mukana.",
+			"Loistava Lapin reissupyörä. Sivulaukut ja toinen rengassarja soralle tulevat kaupan mukana.",
 		images: [LINEUP, FERRY, R6],
 	},
 	{
@@ -193,8 +209,10 @@ const listings: SeedListing[] = [
 		engine_cc: 888,
 		required_license: "A",
 		motorcycle_type: "adventure",
-		price_per_day: 120,
-		price_per_week: 700,
+		condition: "excellent",
+		km_driven: 13600,
+		price_cents: 1150000,
+		negotiable: true,
 		city: "Tampere",
 		region: "pirkanmaa",
 		description: "Mukava ja ketterä adventure-pyörä. Sivulaukut ja topcase mukana.",
@@ -207,8 +225,10 @@ const listings: SeedListing[] = [
 		engine_cc: 883,
 		required_license: "A2",
 		motorcycle_type: "cruiser",
-		price_per_day: 95,
-		price_per_week: 580,
+		condition: "fair",
+		km_driven: 27800,
+		price_cents: 820000,
+		negotiable: true,
 		city: "Helsinki",
 		region: "uusimaa",
 		description: "Mustan klassinen H-D. Sopii Helsinki–Hanko-reissuille kesäisin.",
@@ -221,17 +241,68 @@ const listings: SeedListing[] = [
 		engine_cc: 125,
 		required_license: "A1",
 		motorcycle_type: "naked",
-		price_per_day: 45,
-		price_per_week: 250,
+		condition: "excellent",
+		km_driven: 3100,
+		price_cents: 479000,
+		negotiable: false,
 		city: "Lahti",
 		region: "paijat-hame",
 		description: "Vastuullinen ensimmäinen pyörä. A1-kortilla ajettava.",
 		status: "paused",
 		images: [TANK],
 	},
+	{
+		title: "Yamaha MT-07 2021 — siisti yhden omistajan pyörä",
+		makeSlug: "yamaha",
+		year: 2021,
+		engine_cc: 689,
+		required_license: "A2",
+		motorcycle_type: "naked",
+		condition: "excellent",
+		km_driven: 8500,
+		price_cents: 690000,
+		negotiable: true,
+		city: "Helsinki",
+		region: "uusimaa",
+		description:
+			"Hyvin huollettu MT-07, kaikki huollot merkkiliikkeessä. Akrapovic-pakoputki ja tankin suoja mukana.",
+		images: [LINEUP, R6],
+	},
+	{
+		title: "Honda CB650R 2020 — neliosylinterin laulu",
+		makeSlug: "honda",
+		year: 2020,
+		engine_cc: 649,
+		required_license: "A",
+		motorcycle_type: "naked",
+		condition: "good",
+		km_driven: 14200,
+		price_cents: 750000,
+		negotiable: false,
+		city: "Tampere",
+		region: "pirkanmaa",
+		description: "Kaunis CB650R hopeisena. Renkaat hyvät, ketju ja rattaat juuri vaihdettu.",
+		images: [TANK, LINEUP],
+	},
+	{
+		title: "BMW R nineT 2019 — modernikuski klassisella tyylillä",
+		makeSlug: "bmw",
+		year: 2019,
+		engine_cc: 1170,
+		required_license: "A",
+		motorcycle_type: "naked",
+		condition: "excellent",
+		km_driven: 11000,
+		price_cents: 1290000,
+		negotiable: true,
+		city: "Espoo",
+		region: "uusimaa",
+		description:
+			"R nineT Pure -versio, runsaasti lisävarusteita: Rizoma-peilit, Akrapovic-pakoputki, navigaattoriteline.",
+		images: [FERRY, TANK],
+	},
 ];
 
-// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: seed script — readability over splitting
 async function main() {
 	console.log("\n🌱 Seeding dev data...\n");
 
@@ -303,11 +374,11 @@ async function main() {
 		})
 		.execute();
 
-	// 5. Listings + images
-	console.log(`Creating ${listings.length} listings...`);
+	// 5. Motorcycle listings + images
+	console.log(`Creating ${motorcycles.length} motorcycle listings...`);
 	const expiresAt = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000);
 
-	for (const seed of listings) {
+	for (const seed of motorcycles) {
 		const id = crypto.randomUUID();
 		const make = makeBySlug[seed.makeSlug];
 		if (!make) {
@@ -320,7 +391,7 @@ async function main() {
 				id,
 				short_id: generateShortId(),
 				owner_id: userId,
-				category: "rental",
+				category: "sale",
 				title: seed.title,
 				make_id: make.id,
 				model_id: null,
@@ -340,13 +411,13 @@ async function main() {
 			.execute();
 
 		await db
-			.insertInto("listing_rental")
+			.insertInto("listing_sale")
 			.values({
 				listing_id: id,
-				price_per_day: seed.price_per_day * 100,
-				price_per_week: seed.price_per_week ? seed.price_per_week * 100 : null,
-				price_description: null,
-				mileage_limit: null,
+				price: seed.price_cents,
+				condition: seed.condition,
+				km_driven: seed.km_driven,
+				negotiable: seed.negotiable,
 			})
 			.execute();
 
@@ -365,135 +436,7 @@ async function main() {
 		}
 	}
 
-	// 6. Sale listings
-	console.log("Creating sale listings...");
-
-	const saleListings: Array<{
-		title: string;
-		makeSlug: string;
-		year: number;
-		engine_cc: number;
-		required_license: "A1" | "A2" | "A";
-		motorcycle_type: string;
-		condition: "new" | "excellent" | "good" | "fair" | "poor";
-		km_driven: number;
-		price_cents: number;
-		negotiable: boolean;
-		city: string;
-		region: string;
-		description: string;
-		images: string[];
-	}> = [
-		{
-			title: "Yamaha MT-07 2021 — siisti yhden omistajan pyörä",
-			makeSlug: "yamaha",
-			year: 2021,
-			engine_cc: 689,
-			required_license: "A2",
-			motorcycle_type: "naked",
-			condition: "excellent",
-			km_driven: 8500,
-			price_cents: 690000,
-			negotiable: true,
-			city: "Helsinki",
-			region: "uusimaa",
-			description:
-				"Hyvin huollettu MT-07, kaikki huollot merkkiliikkeessä. Akrapovic-pakoputki ja tankin suoja mukana.",
-			images: [LINEUP, R6],
-		},
-		{
-			title: "Honda CB650R 2020 — neliosylinterin laulu",
-			makeSlug: "honda",
-			year: 2020,
-			engine_cc: 649,
-			required_license: "A",
-			motorcycle_type: "naked",
-			condition: "good",
-			km_driven: 14200,
-			price_cents: 750000,
-			negotiable: false,
-			city: "Tampere",
-			region: "pirkanmaa",
-			description: "Kaunis CB650R hopeisena. Renkaat hyvät, ketju ja rattaat juuri vaihdettu.",
-			images: [TANK, LINEUP],
-		},
-		{
-			title: "BMW R nineT 2019 — modernikuski klassisella tyylillä",
-			makeSlug: "bmw",
-			year: 2019,
-			engine_cc: 1170,
-			required_license: "A",
-			motorcycle_type: "naked",
-			condition: "excellent",
-			km_driven: 11000,
-			price_cents: 1290000,
-			negotiable: true,
-			city: "Espoo",
-			region: "uusimaa",
-			description:
-				"R nineT Pure -versio, runsaasti lisävarusteita: Rizoma-peilit, Akrapovic-pakoputki, navigaattoriteline.",
-			images: [FERRY, TANK],
-		},
-	];
-
-	for (const sale of saleListings) {
-		const id = crypto.randomUUID();
-		const make = makeBySlug[sale.makeSlug];
-		if (!make) {
-			throw new Error(`Unknown make slug: ${sale.makeSlug}`);
-		}
-
-		await db
-			.insertInto("listing")
-			.values({
-				id,
-				short_id: generateShortId(),
-				owner_id: userId,
-				category: "sale",
-				title: sale.title,
-				make_id: make.id,
-				model_id: null,
-				year: sale.year,
-				engine_cc: sale.engine_cc,
-				required_license: sale.required_license,
-				motorcycle_type: sale.motorcycle_type,
-				city: sale.city,
-				region: sale.region,
-				postal_code: null,
-				description: sale.description,
-				expires_at: expiresAt,
-				created_at: new Date(),
-				updated_at: new Date(),
-			})
-			.execute();
-
-		await db
-			.insertInto("listing_sale")
-			.values({
-				listing_id: id,
-				price: sale.price_cents,
-				condition: sale.condition,
-				km_driven: sale.km_driven,
-				negotiable: sale.negotiable,
-			})
-			.execute();
-
-		if (sale.images.length > 0) {
-			await db
-				.insertInto("listing_image")
-				.values(
-					sale.images.map((url, i) => ({
-						id: crypto.randomUUID(),
-						listing_id: id,
-						url,
-						order: i,
-					})),
-				)
-				.execute();
-		}
-	}
-
-	// 7. Tori items (now gear/part listings)
+	// 6. Tori items (now gear/part listings)
 	console.log("Creating gear/part listings...");
 
 	const toriItems: Array<{

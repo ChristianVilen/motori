@@ -1,6 +1,6 @@
 # motori
 
-Open-source marketplace for motorcycle rentals, sales, gear, and parts in Finland — production deployment at [motori.fi](https://motori.fi).
+Open-source marketplace for motorcycles, riding gear, and parts in Finland — production deployment at [motori.fi](https://motori.fi).
 
 ## Stack
 

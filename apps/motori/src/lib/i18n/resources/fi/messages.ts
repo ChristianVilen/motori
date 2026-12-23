@@ -11,5 +11,4 @@ export default {
 		logLabel: "Keskustelu",
 		readOnly: "Tämä keskustelu on vain luettavissa (ilmoitus on poistettu).",
 	},
-	openConversation: "Avaa keskustelu",
 } as const;

@@ -1,7 +1,6 @@
 import { type CronTask, runCronTasks } from "@motori/server/cron";
 import { createFileRoute } from "@tanstack/react-router";
 import { sql } from "kysely";
-import { expireStaleBookings } from "~/lib/bookings.server";
 import { purgeRemovedListingImages } from "~/lib/listing-images.server";
 import { log } from "~/lib/log";
 import { sendListingExpiryWarnings } from "~/lib/notifications";
@@ -27,19 +26,12 @@ const TASKS: Record<string, CronTask> = {
 		log.info("cron: removed listing images purged", result);
 		return result;
 	},
-	"expire-bookings": async () => {
-		const expired = await expireStaleBookings();
-		log.info("cron: bookings expired", { expired });
-		return { expired };
-	},
-	// Rental is deliberately absent: its expires_at is inert (never expires).
 	"expire-listings": async () => {
 		const { db } = await import("~/lib/db/index");
 		const result = await db
 			.updateTable("listing")
 			.set({ status: "expired", updated_at: new Date() })
 			.where("status", "=", "active")
-			.where("category", "in", ["sale", "gear", "part"])
 			.where("expires_at", "<", sql<Date>`now()`)
 			.executeTakeFirst();
 		const expired = Number(result.numUpdatedRows);

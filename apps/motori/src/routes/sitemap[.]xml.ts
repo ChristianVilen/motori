@@ -7,7 +7,6 @@ import { computeCategorySlug } from "~/lib/slug";
 const STATIC_PATHS = [
 	{ path: "/", priority: "1.0", changefreq: "daily" },
 	{ path: "/pyorat/myynti", priority: "0.9", changefreq: "daily" },
-	{ path: "/pyorat/vuokraus", priority: "0.9", changefreq: "daily" },
 	{ path: "/varusteet", priority: "0.9", changefreq: "daily" },
 	{ path: "/varaosat", priority: "0.9", changefreq: "daily" },
 	{ path: "/kayttoehdot", priority: "0.3", changefreq: "yearly" },
@@ -44,8 +43,7 @@ export const Route = createFileRoute("/sitemap.xml")({
 							`<url><loc>${SITE_URL}${p.path}</loc><changefreq>${p.changefreq}</changefreq><priority>${p.priority}</priority></url>`,
 					),
 					...listings.map((l) => {
-						const basePath =
-							CATEGORY_BROWSE_PATH[l.category as ListingCategory] ?? "/pyorat/vuokraus";
+						const basePath = CATEGORY_BROWSE_PATH[l.category as ListingCategory];
 						const slug = computeCategorySlug(
 							l.category,
 							l.title,

@@ -8,24 +8,20 @@ const sqlite = new DatabaseSync(":memory:");
 sqlite.exec(`
 	CREATE TABLE listing (id TEXT, category TEXT, status TEXT, created_at TEXT, make_id TEXT, model_id TEXT);
 	CREATE TABLE listing_sale (listing_id TEXT, price INTEGER, km_driven INTEGER, condition TEXT);
-	CREATE TABLE listing_rental (listing_id TEXT, price_per_day INTEGER);
 	CREATE TABLE listing_gear (listing_id TEXT, price INTEGER, condition TEXT, size TEXT, gear_type TEXT);
 	CREATE TABLE listing_part (listing_id TEXT, price INTEGER, condition TEXT, part_category TEXT);
 	CREATE TABLE motorcycle_make (id TEXT, slug TEXT);
 	CREATE TABLE motorcycle_model (id TEXT, name TEXT);
 	CREATE TABLE listing_image (listing_id TEXT, "order" INTEGER);
 `);
-for (const [i, category] of ["sale", "rental", "gear", "part", "sale"].entries()) {
+for (const [i, category] of ["sale", "gear", "part", "sale"].entries()) {
 	const id = `00000000-0000-4000-8000-00000000000${i}`;
 	sqlite
 		.prepare("insert into listing values (?,?,?,?,null,null)")
-		.run(id, category, i === 4 ? "paused" : "active", "2026-01-01 10:00:00.000123");
+		.run(id, category, i === 3 ? "paused" : "active", "2026-01-01 10:00:00.000123");
 	switch (category) {
 		case "sale":
 			sqlite.prepare("insert into listing_sale values (?,90000,5000,'good')").run(id);
-			break;
-		case "rental":
-			sqlite.prepare("insert into listing_rental values (?,9500)").run(id);
 			break;
 		case "gear":
 			sqlite.prepare("insert into listing_gear values (?,9500,'good','M','jacket')").run(id);
@@ -59,20 +55,14 @@ afterAll(() => db.destroy());
 describe("all-category search", () => {
 	it("includes active listings with their category facts and ignores a category-specific filter", async () => {
 		const result = await searchListingPage(db, { category: "all", make: "Honda" }, 12);
-		expect(result.totalCount).toBe(4);
+		expect(result.totalCount).toBe(3);
 		expect(result.listings.map((l) => [l.category, l.size, l.part_category])).toEqual([
 			["part", null, "brakes"],
 			["gear", "M", null],
-			["rental", null, null],
 			["sale", null, null],
 		]);
 	});
-	it("keeps rentals in the default feed", async () => {
-		const result = await searchListingPage(db, { category: "all" }, 12);
-		expect(result.listings.map((l) => l.category)).toContain("rental");
-		expect(result.totalCount).toBe(4);
-	});
-	it.each(["price_asc", "price_desc"] as const)("leaves rentals out of a %s sort", async (sort) => {
+	it.each(["price_asc", "price_desc"] as const)("sorts by price with %s", async (sort) => {
 		const result = await searchListingPage(db, { category: "all", sort }, 12);
 		const rows = [
 			["part", 4000],
@@ -84,19 +74,15 @@ describe("all-category search", () => {
 		);
 		expect(result.totalCount).toBe(3);
 	});
-	it("leaves rentals out when a maximum price is set", async () => {
+	it("filters by a maximum price", async () => {
 		const result = await searchListingPage(db, { category: "all", price_max: 100 }, 12);
 		expect(result.listings.map((l) => l.category)).toEqual(["part", "gear"]);
 		expect(result.totalCount).toBe(2);
 	});
-	it("leaves rentals out of the rows and the count when a condition is set", async () => {
+	it("filters by condition in every category", async () => {
 		const result = await searchListingPage(db, { category: "all", condition: "good" }, 12);
 		expect(result.listings.map((l) => l.category)).toEqual(["part", "gear", "sale"]);
 		expect(result.totalCount).toBe(result.listings.length);
-	});
-	it("keeps rentals on the rental category with a price sort", async () => {
-		const result = await searchListingPage(db, { category: "rental", sort: "price_asc" }, 12);
-		expect(result.listings.map((l) => l.category)).toEqual(["rental"]);
 	});
 	it.each(["price_asc", "newest"] as const)("restores the full window with %s", async (sort) => {
 		const first = await searchListingPage(db, { category: "all", sort }, 2);
@@ -106,10 +92,8 @@ describe("all-category search", () => {
 			{ category: "all", sort, cursor: first.nextCursor ?? undefined },
 			2,
 		);
-		expect(next.listings.map((l) => l.category)).toEqual(
-			sort === "price_asc" ? ["part", "gear", "sale"] : ["part", "gear", "rental", "sale"],
-		);
-		expect(next.totalCount).toBe(sort === "price_asc" ? 3 : 4);
+		expect(next.listings.map((l) => l.category)).toEqual(["part", "gear", "sale"]);
+		expect(next.totalCount).toBe(3);
 		expect(next.nextCursor).toBeNull();
 	});
 	it("keeps a legacy keyset link as the start of an expanded window", async () => {

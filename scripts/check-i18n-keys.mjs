@@ -24,10 +24,8 @@ const SERVER_ONLY_NAMESPACES = new Set(["email"]);
 const DYNAMIC_KEY_PATTERNS = [
 	/^form\.conditions\./,
 	/^form\.categories\./,
-	/^bookings\.tabs\./,
-	/^bookings\.status\./,
 	/^register\.strength/,
-	/^categories\.(sale|rental|gear|parts)\.(label|desc)$/,
+	/^categories\.(sale|gear|parts)\.(label|desc)$/,
 ];
 
 /** Flatten a nested object into dot-separated keys */

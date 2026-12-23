@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronRight, Star } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { useTranslation } from "~/lib/i18n";
 import type { ListingForDisplay } from "~/lib/listings-detail";
 
@@ -14,14 +14,8 @@ export function SellerAvatar({ name, large = false }: { name: string; large?: bo
 	);
 }
 
-export function SellerCard({
-	data,
-	summary,
-}: {
-	data: ListingForDisplay;
-	summary: { averageRating: number | null; reviewCount: number };
-}) {
-	const { t, i18n } = useTranslation("listings");
+export function SellerCard({ data }: { data: ListingForDisplay }) {
+	const { t } = useTranslation("listings");
 	const name = data.ownerName || t("detail.sellerLabel");
 	return (
 		<Link
@@ -33,21 +27,6 @@ export function SellerCard({
 			<SellerAvatar name={name} />
 			<div className="min-w-0 flex-1">
 				<p className="break-words font-semibold">{name}</p>
-				<p className="mt-1 flex items-center gap-1 text-sm">
-					{summary.averageRating === null ? (
-						t("detail.noReviews")
-					) : (
-						<>
-							<Star size={15} aria-hidden="true" fill="currentColor" />
-							{t("detail.sellerRating", {
-								rating: new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(
-									summary.averageRating,
-								),
-								count: summary.reviewCount,
-							})}
-						</>
-					)}
-				</p>
 				<p className="mt-1 text-[13px] text-muted">
 					{data.ownerCity}
 					{data.ownerCity && data.ownerSince ? " · " : ""}

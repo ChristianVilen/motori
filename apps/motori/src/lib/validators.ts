@@ -80,55 +80,6 @@ export function listingFormSchema(t: T = defaultT) {
 	return z.discriminatedUnion("category", [
 		z.object({
 			...shared,
-			category: z.literal("rental"),
-			make_id: z.string().min(1, t("validation.brandRequired")),
-			model_id: z.string().nullable().optional(),
-			year: z
-				.number({ error: t("validation.yearRequired") })
-				.int(t("validation.valueInvalid"))
-				.min(1970, t("validation.yearTooOld"))
-				.max(CURRENT_YEAR + 1, t("validation.yearInFuture")),
-			engine_cc: z
-				.number()
-				.int(t("validation.valueInvalid"))
-				.min(50, t("validation.valueInvalid"))
-				.max(3000, t("validation.valueInvalid"))
-				.nullable()
-				.optional(),
-			motorcycle_type: z.string().trim().min(1, t("validation.typeRequired")),
-			required_license: z.enum(["A1", "A2", "A"]).nullable().optional(),
-			price_per_day: z
-				.number({ error: t("validation.pricePerDayRequired") })
-				.min(1, t("validation.pricePerDayRequired"))
-				.max(10000, t("validation.valueInvalid")),
-			price_per_week: z
-				.number()
-				.min(1, t("validation.priceInvalid"))
-				.max(50000, t("validation.priceInvalid"))
-				.nullable()
-				.optional(),
-			price_per_weekend: z
-				.number()
-				.min(1, t("validation.priceInvalid"))
-				.max(50000, t("validation.priceInvalid"))
-				.nullable()
-				.optional(),
-			price_description: z
-				.string()
-				.trim()
-				.max(200, t("validation.valueInvalid"))
-				.nullable()
-				.optional(),
-			mileage_limit: z
-				.number()
-				.int(t("validation.valueInvalid"))
-				.min(0, t("validation.valueInvalid"))
-				.max(10000, t("validation.valueInvalid"))
-				.nullable()
-				.optional(),
-		}),
-		z.object({
-			...shared,
 			category: z.literal("sale"),
 			make_id: z.string().min(1, t("validation.brandRequired")),
 			model_id: z
@@ -196,7 +147,6 @@ export function listingFormSchema(t: T = defaultT) {
 }
 
 export type ListingFormData = z.infer<ReturnType<typeof listingFormSchema>>;
-export type RentalFormData = Extract<ListingFormData, { category: "rental" }>;
 export type SaleFormData = Extract<ListingFormData, { category: "sale" }>;
 export type GearFormData = Extract<ListingFormData, { category: "gear" }>;
 export type PartFormData = Extract<ListingFormData, { category: "part" }>;
@@ -242,7 +192,7 @@ export const allBrowseSearchSchema = browseSearchSchema.pick({
 
 export type BrowseSearchParams = z.infer<typeof browseSearchSchema>;
 
-// A city on a sale or rental map selects a panel. The other feeds use it as a search filter.
+// A city on the sale map selects a panel. The other feeds use it as a search filter.
 export const savedListSearchParamsSchema = browseSearchSchema.omit({
 	cursor: true,
 	view: true,
@@ -272,18 +222,6 @@ export function countActiveFilters(search: BrowseSearchParams): number {
 	);
 }
 
-// A rental day price cannot be compared with a sale price, and rentals have no condition.
-export function excludesRentals(category: string, search: BrowseSearchParams): boolean {
-	return (
-		category === "all" &&
-		(search.sort === "price_asc" ||
-			search.sort === "price_desc" ||
-			search.price_min != null ||
-			search.price_max != null ||
-			!!search.condition)
-	);
-}
-
 const FINNISH_PHONE_RE = /^(\+358|0)\d{6,9}$/;
 
 export function validateFinnishPhone(raw: string, errorMsg?: string): string {
@@ -293,48 +231,3 @@ export function validateFinnishPhone(raw: string, errorMsg?: string): string {
 	}
 	return phone;
 }
-
-const isoDate = z.iso.date("Virheellinen päivämäärä");
-
-function todayIsoDate(): string {
-	return new Date().toISOString().slice(0, 10);
-}
-
-export const bookingRequestSchema = z
-	.object({
-		listing_id: z.string().uuid(),
-		start_date: isoDate,
-		end_date: isoDate,
-		message: z.string().trim().min(1, "Viesti on pakollinen").max(500, "Viesti on liian pitkä"),
-	})
-	.refine((d) => d.end_date >= d.start_date, {
-		message: "Loppupäivä ennen aloituspäivää",
-		path: ["end_date"],
-	})
-	.refine((d) => d.start_date >= todayIsoDate(), {
-		message: "Aloituspäivä menneisyydessä",
-		path: ["start_date"],
-	});
-
-export type BookingRequestInput = z.infer<typeof bookingRequestSchema>;
-
-export const bookingIdSchema = z.object({ id: z.string().uuid() });
-
-export const bookingRejectSchema = z.object({
-	id: z.string().uuid(),
-	reason: z.string().trim().max(500).optional(),
-});
-
-export const availabilityUpdateSchema = z.object({
-	listing_id: z.string().uuid(),
-	availability_default: z.enum(["open", "closed"]),
-	exception_dates: z.array(isoDate).max(366),
-});
-
-export type AvailabilityUpdateInput = z.infer<typeof availabilityUpdateSchema>;
-
-export const submitReviewSchema = z.object({
-	booking_id: z.string().uuid(),
-	rating: z.number().int().min(1).max(5),
-	comment: z.string().trim().max(1000).optional(),
-});

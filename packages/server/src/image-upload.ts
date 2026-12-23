@@ -21,9 +21,9 @@ export interface ImageUploadConfig {
 	getSession: (
 		headers: Headers,
 	) => Promise<{ user: { id: string; emailVerified: boolean } } | null>;
-	/** Storage key namespace, e.g. "listings" or "talli". */
+	/** Storage key namespace, e.g. "listings". */
 	keyPrefix: string;
-	/** Rate-limit bucket prefix, e.g. "image-upload" or "talli-image-upload". */
+	/** Rate-limit bucket prefix, e.g. "image-upload". */
 	rateLimitPrefix: string;
 	/** The origin the request's Origin header must match (CSRF). */
 	expectedOrigin: string;

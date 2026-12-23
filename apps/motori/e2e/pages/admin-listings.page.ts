@@ -40,7 +40,7 @@ export class AdminListingsPage {
 	}
 
 	// Empty string selects "All statuses" (drops the param).
-	async filterByStatus(status: "" | "active" | "paused" | "rented" | "removed") {
+	async filterByStatus(status: "" | "active" | "paused" | "removed") {
 		await this.statusFilter.selectOption(status);
 		await this.page.waitForURL((url) => url.searchParams.get("status") === (status || null));
 	}

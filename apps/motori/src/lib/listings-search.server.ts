@@ -6,7 +6,7 @@ import type { Database, ListingImage } from "~/lib/db/schema";
 import { listingSummaryQuery } from "~/lib/listings-owner";
 import type { SearchCategory, SearchResult } from "~/lib/listings-search";
 import { toPrefixTsQuery } from "~/lib/search";
-import { type BrowseSearchParams, excludesRentals } from "~/lib/validators";
+import type { BrowseSearchParams } from "~/lib/validators";
 
 type SearchInput = BrowseSearchParams & { category: SearchCategory };
 
@@ -63,7 +63,7 @@ function bikeFilters(q: CardsQuery, p: SearchInput) {
 	if (p.year_max != null) {
 		q = q.where("card.year", "<=", p.year_max);
 	}
-	if (p.category === "sale" && p.km_max != null) {
+	if (p.km_max != null) {
 		q = q.where("card.km_driven", "<=", p.km_max);
 	}
 	return q;
@@ -83,13 +83,10 @@ function filteredListings(db: Kysely<Database>, p: SearchInput) {
 	if (p.price_max != null) {
 		q = q.where("card.price", "<=", eurosToCents(p.price_max));
 	}
-	if (p.condition && p.category !== "rental") {
+	if (p.condition) {
 		q = q.where("card.condition", "=", p.condition);
 	}
-	if (p.category === "all") {
-		return excludesRentals(p.category, p) ? q.where("card.category", "!=", "rental") : q;
-	}
-	return categoryFilters(q, p);
+	return p.category === "all" ? q : categoryFilters(q, p);
 }
 
 function categoryFilters(q: CardsQuery, p: SearchInput) {
@@ -107,7 +104,7 @@ function categoryFilters(q: CardsQuery, p: SearchInput) {
 			q = q.where("card.size", "=", p.size);
 		}
 	}
-	if (p.category === "sale" || p.category === "rental") {
+	if (p.category === "sale") {
 		return bikeFilters(q, p);
 	}
 	return q;

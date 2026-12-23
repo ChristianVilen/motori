@@ -10,10 +10,9 @@ it("shows the Finnish part category on the detail page", () => {
 		<I18nextProvider i18n={createI18nSync("fi")}>
 			<ListingFacts
 				data={{
-					listing: { year: null, engine_cc: null, required_license: null },
+					listing: { year: null, engine_cc: null },
 					sale: null,
 					gear: null,
-					rental: null,
 					part: {
 						listing_id: "part-1",
 						price: 5000,

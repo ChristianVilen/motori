@@ -1,7 +1,7 @@
 import { checkRateLimit } from "@motori/server/rate-limit";
 import { sql } from "kysely";
 import { db } from "~/lib/db/index";
-import type { Message, MessageKind } from "~/lib/db/schema";
+import type { Message } from "~/lib/db/schema";
 import { sendNewMessageEmail } from "~/lib/email-templates/new-message";
 import { AppError } from "~/lib/errors";
 import { log } from "~/lib/log";
@@ -99,8 +99,6 @@ export async function sendMessageServer(args: {
 	conversationId: string;
 	userId: string;
 	body: string;
-	kind?: MessageKind;
-	bookingId?: string;
 }): Promise<{ messageId: string }> {
 	const rlSend = checkRateLimit(`msg:send:${args.userId}`, 30, 60 * 1000);
 	if (!rlSend.allowed) {
@@ -173,9 +171,7 @@ export async function sendMessageServer(args: {
 			.values({
 				conversation_id: conv.id,
 				sender_id: args.userId,
-				kind: args.kind ?? "text",
 				body: trimmedBody,
-				booking_id: args.bookingId ?? null,
 			})
 			.returningAll()
 			.executeTakeFirstOrThrow();

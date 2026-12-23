@@ -3,18 +3,12 @@ import { formatNumber, useTranslation } from "~/lib/i18n";
 import type { ListingForDisplay } from "~/lib/listings-detail";
 import { formatPower } from "~/lib/power";
 
-type FactSource = Pick<ListingForDisplay, "sale" | "rental" | "gear" | "part"> & {
-	listing: Pick<ListingForDisplay["listing"], "year" | "engine_cc" | "required_license">;
+type FactSource = Pick<ListingForDisplay, "sale" | "gear" | "part"> & {
+	listing: Pick<ListingForDisplay["listing"], "year" | "engine_cc">;
 };
 type Fact = [label: string, value: string | number | null | undefined];
 
-function factRows(
-	{ listing, sale, gear, part, rental }: FactSource,
-	t: TFunction,
-	locale: string,
-): Fact[] {
-	const engine =
-		listing.engine_cc == null ? null : `${formatNumber(listing.engine_cc, locale)} cm³`;
+function factRows({ listing, sale, gear, part }: FactSource, t: TFunction, locale: string): Fact[] {
 	if (sale) {
 		return [
 			[t("form.fields.year"), listing.year],
@@ -22,7 +16,10 @@ function factRows(
 				t("form.fields.kmDriven"),
 				sale.km_driven == null ? null : `${formatNumber(sale.km_driven, locale)} km`,
 			],
-			[t("detail.facts.engine"), engine],
+			[
+				t("detail.facts.engine"),
+				listing.engine_cc == null ? null : `${formatNumber(listing.engine_cc, locale)} cm³`,
+			],
 			[t("detail.facts.power"), sale.power_kw == null ? null : formatPower(sale.power_kw)],
 			[t("filters.condition"), t(`form.conditions.${sale.condition}`)],
 			[t("form.fields.color"), sale.color],
@@ -53,19 +50,6 @@ function factRows(
 			],
 			[t("form.fields.oemNumber"), part.oem_number],
 			[t("filters.condition"), t(`form.conditions.${part.condition}`)],
-		];
-	}
-	if (rental) {
-		return [
-			[t("form.fields.year"), listing.year],
-			[t("detail.facts.engine"), engine],
-			[t("filters.license"), listing.required_license],
-			[
-				t("detail.facts.mileage"),
-				rental.mileage_limit == null
-					? t("detail.facts.unlimited")
-					: t("detail.facts.kmPerDay", { km: formatNumber(rental.mileage_limit, locale) }),
-			],
 		];
 	}
 	return [];
