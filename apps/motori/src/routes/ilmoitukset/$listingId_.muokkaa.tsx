@@ -23,7 +23,7 @@ import type { ListingFormData } from "~/lib/validators";
 import { isValidImageUrl, listingFormSchema } from "~/lib/validators";
 
 const getListingForEditFn = createServerFn({ method: "GET" })
-	.inputValidator((shortId: string) => shortId)
+	.validator((shortId: string) => shortId)
 	.handler(async ({ data: shortId }) => {
 		const result = await getListingForEdit(shortId, await requireUserId());
 		if (!result) {
@@ -34,7 +34,7 @@ const getListingForEditFn = createServerFn({ method: "GET" })
 
 const updateListingFn = createServerFn({ method: "POST" })
 	.middleware(protectedMutation("update-listing", 5, 60))
-	.inputValidator((data: { id: string; form: ListingFormData }) => ({
+	.validator((data: { id: string; form: ListingFormData }) => ({
 		id: data.id,
 		form: listingFormSchema(getValidationT()).parse(data.form),
 	}))

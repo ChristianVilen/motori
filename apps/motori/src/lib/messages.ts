@@ -56,7 +56,7 @@ export interface ConversationListRow {
 
 export const startConversation = createServerFn({ method: "POST" })
 	.middleware([csrfMiddleware()])
-	.inputValidator((d: unknown) => z.object({ listingId: z.string().min(1) }).parse(d))
+	.validator((d: unknown) => z.object({ listingId: z.string().min(1) }).parse(d))
 	.handler(async ({ data }) =>
 		startConversationServer({ listingId: data.listingId, userId: await requireUserId() }),
 	);
@@ -75,20 +75,20 @@ export const getUnreadTotal = createServerFn({ method: "GET" }).handler(async ()
 });
 
 export const getConversation = createServerFn({ method: "GET" })
-	.inputValidator((d: unknown) => z.object({ conversationId: z.string().uuid() }).parse(d))
+	.validator((d: unknown) => z.object({ conversationId: z.string().uuid() }).parse(d))
 	.handler(async ({ data }) =>
 		getConversationServer({ conversationId: data.conversationId, userId: await requireUserId() }),
 	);
 
 export const listMessages = createServerFn({ method: "GET" })
-	.inputValidator((d: unknown) =>
+	.validator((d: unknown) =>
 		z.object({ conversationId: z.string().uuid(), beforeCursor: z.string().optional() }).parse(d),
 	)
 	.handler(async ({ data }) => listMessagesServer({ ...data, userId: await requireUserId() }));
 
 export const sendMessage = createServerFn({ method: "POST" })
 	.middleware([csrfMiddleware()])
-	.inputValidator((d: unknown) =>
+	.validator((d: unknown) =>
 		z
 			.object({
 				conversationId: z.string().uuid(),
@@ -100,21 +100,21 @@ export const sendMessage = createServerFn({ method: "POST" })
 
 export const markRead = createServerFn({ method: "POST" })
 	.middleware([csrfMiddleware()])
-	.inputValidator((d: unknown) => z.object({ conversationId: z.string().uuid() }).parse(d))
+	.validator((d: unknown) => z.object({ conversationId: z.string().uuid() }).parse(d))
 	.handler(async ({ data }) => {
 		await markReadServer({ conversationId: data.conversationId, userId: await requireUserId() });
 	});
 
 export const blockUser = createServerFn({ method: "POST" })
 	.middleware([csrfMiddleware()])
-	.inputValidator((d: unknown) => z.object({ targetUserId: z.string().min(1) }).parse(d))
+	.validator((d: unknown) => z.object({ targetUserId: z.string().min(1) }).parse(d))
 	.handler(async ({ data }) => {
 		await blockUserServer({ userId: await requireUserId(), targetUserId: data.targetUserId });
 	});
 
 export const unblockUser = createServerFn({ method: "POST" })
 	.middleware([csrfMiddleware()])
-	.inputValidator((d: unknown) => z.object({ targetUserId: z.string().min(1) }).parse(d))
+	.validator((d: unknown) => z.object({ targetUserId: z.string().min(1) }).parse(d))
 	.handler(async ({ data }) => {
 		await unblockUserServer({ userId: await requireUserId(), targetUserId: data.targetUserId });
 	});

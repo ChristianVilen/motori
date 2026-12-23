@@ -26,7 +26,7 @@ const ADJACENT_REGIONS: Record<string, string[]> = {
 };
 
 export const getNeighborRegionCount = createServerFn({ method: "GET" })
-	.inputValidator((region: string) => {
+	.validator((region: string) => {
 		if (!(region in ADJACENT_REGIONS)) {
 			throw new Error("Unknown region");
 		}

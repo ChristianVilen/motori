@@ -33,7 +33,7 @@ const categoryDetailInput = z.object({
 });
 
 const getCategoryListing = createServerFn({ method: "GET" })
-	.inputValidator((input: unknown) => categoryDetailInput.parse(input))
+	.validator((input: unknown) => categoryDetailInput.parse(input))
 	.handler(async ({ data }) => {
 		const session = await getSession();
 		const result = await getListingForDisplay(data.shortId);
@@ -47,6 +47,24 @@ const getCategoryListing = createServerFn({ method: "GET" })
 
 		return result;
 	});
+
+function CategoryDetail({ backTo }: { backTo: LinkProps["to"] }): ReactNode {
+	const data = useLoaderData({ strict: false }) as LoaderResult;
+
+	return <ListingDetailShell data={data} session={data.session} backTo={backTo} />;
+}
+
+function CategoryNotFound(): ReactNode {
+	const { t } = useTranslation("listings");
+	return (
+		<div
+			data-testid="listing-not-found"
+			className="flex min-h-screen flex-col items-center justify-center gap-4"
+		>
+			<h1 className="font-heading text-2xl font-bold text-foreground">{t("detail.notFound")}</h1>
+		</div>
+	);
+}
 
 export function defineCategoryDetailRoute(args: DefineCategoryDetailRouteArgs) {
 	const { category, backTo, head } = args;
@@ -62,29 +80,11 @@ export function defineCategoryDetailRoute(args: DefineCategoryDetailRouteArgs) {
 		return { ...result, session };
 	}
 
-	function Component(): ReactNode {
-		const data = useLoaderData({ strict: false }) as LoaderResult;
-
-		return <ListingDetailShell data={data} session={data.session} backTo={backTo} />;
-	}
-
-	function NotFoundComponent(): ReactNode {
-		const { t } = useTranslation("listings");
-		return (
-			<div
-				data-testid="listing-not-found"
-				className="flex min-h-screen flex-col items-center justify-center gap-4"
-			>
-				<h1 className="font-heading text-2xl font-bold text-foreground">{t("detail.notFound")}</h1>
-			</div>
-		);
-	}
-
 	return {
 		loader,
 		head: (ctx: { loaderData?: LoaderResult }) => head(ctx.loaderData),
-		component: Component,
-		notFoundComponent: NotFoundComponent,
+		component: () => <CategoryDetail backTo={backTo} />,
+		notFoundComponent: CategoryNotFound,
 	};
 }
 

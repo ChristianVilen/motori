@@ -27,7 +27,7 @@ export const getMakes = createServerFn({ method: "GET" }).handler(() => {
 });
 
 export const getModels = createServerFn({ method: "GET" })
-	.inputValidator((makeId: string) => makeId)
+	.validator((makeId: string) => makeId)
 	.handler(({ data: makeId }) => {
 		return db
 			.selectFrom("motorcycle_model")
@@ -41,7 +41,7 @@ const MAX_NAME_LENGTH = 100;
 
 export const createMake = createServerFn({ method: "POST" })
 	.middleware(protectedMutation("create-make", 10, 60))
-	.inputValidator((name: string) => name)
+	.validator((name: string) => name)
 	.handler(async ({ data: name }) => {
 		const trimmedName = name.trim();
 		if (trimmedName.length === 0 || trimmedName.length > MAX_NAME_LENGTH) {
@@ -58,7 +58,7 @@ export const createMake = createServerFn({ method: "POST" })
 
 export const createModel = createServerFn({ method: "POST" })
 	.middleware(protectedMutation("create-model", 10, 60))
-	.inputValidator((data: { makeId: string; name: string }) => data)
+	.validator((data: { makeId: string; name: string }) => data)
 	.handler(async ({ data }) => {
 		const trimmedName = data.name.trim();
 		if (trimmedName.length === 0 || trimmedName.length > MAX_NAME_LENGTH) {

@@ -28,21 +28,19 @@ const loadSettings = createServerFn({ method: "GET" }).handler(async () => {
 
 const saveSettings = createServerFn({ method: "POST" })
 	.middleware(csrfOnly())
-	.inputValidator(
-		(data: { displayName: string; city: string; phone: string; showPhone: boolean }) => {
-			const displayName = data.displayName.trim();
-			if (!displayName) {
-				throw new AppError("profile.display_name_required", { field: "displayName" });
-			}
-			const phone = validateFinnishPhone(data.phone);
-			return {
-				displayName,
-				city: data.city.trim(),
-				phone,
-				showPhone: data.showPhone,
-			};
-		},
-	)
+	.validator((data: { displayName: string; city: string; phone: string; showPhone: boolean }) => {
+		const displayName = data.displayName.trim();
+		if (!displayName) {
+			throw new AppError("profile.display_name_required", { field: "displayName" });
+		}
+		const phone = validateFinnishPhone(data.phone);
+		return {
+			displayName,
+			city: data.city.trim(),
+			phone,
+			showPhone: data.showPhone,
+		};
+	})
 	.handler(async ({ data }) => {
 		await updateSettings(await requireUserId(), data);
 	});

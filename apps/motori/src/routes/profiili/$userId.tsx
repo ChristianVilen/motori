@@ -13,7 +13,7 @@ import { getPublicProfile } from "~/lib/profile.server";
 import { getSession } from "~/lib/session";
 
 const getPublicProfileFn = createServerFn({ method: "GET" })
-	.inputValidator((userId: string) => userId)
+	.validator((userId: string) => userId)
 	.handler(async ({ data: userId }) => getPublicProfile(userId));
 
 function NotFoundProfile() {

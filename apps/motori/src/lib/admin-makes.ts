@@ -45,7 +45,7 @@ export const getAdminMakes = createServerFn({ method: "GET" }).handler(async () 
 });
 
 export const getAdminModels = createServerFn({ method: "GET" })
-	.inputValidator((makeId: string | null) => makeId)
+	.validator((makeId: string | null) => makeId)
 	.handler(async ({ data: makeId }) => {
 		await requireAdmin();
 		let query = db
@@ -72,7 +72,7 @@ export const getAdminModels = createServerFn({ method: "GET" })
 
 export const renameMake = createServerFn({ method: "POST" })
 	.middleware(csrfOnly())
-	.inputValidator((data: { id: string; name: string }) => data)
+	.validator((data: { id: string; name: string }) => data)
 	.handler(async ({ data }) => {
 		await requireAdmin();
 		const name = data.name.trim();
@@ -89,7 +89,7 @@ export const renameMake = createServerFn({ method: "POST" })
 
 export const renameModel = createServerFn({ method: "POST" })
 	.middleware(csrfOnly())
-	.inputValidator((data: { id: string; name: string }) => data)
+	.validator((data: { id: string; name: string }) => data)
 	.handler(async ({ data }) => {
 		await requireAdmin();
 		const name = data.name.trim();
@@ -101,7 +101,7 @@ export const renameModel = createServerFn({ method: "POST" })
 
 export const deleteMake = createServerFn({ method: "POST" })
 	.middleware(csrfOnly())
-	.inputValidator((id: string) => id)
+	.validator((id: string) => id)
 	.handler(async ({ data: id }) => {
 		await requireAdmin();
 		const row = await db
@@ -124,7 +124,7 @@ export const deleteMake = createServerFn({ method: "POST" })
 
 export const deleteModel = createServerFn({ method: "POST" })
 	.middleware(csrfOnly())
-	.inputValidator((id: string) => id)
+	.validator((id: string) => id)
 	.handler(async ({ data: id }) => {
 		await requireAdmin();
 		const row = await db
@@ -142,7 +142,7 @@ export const deleteModel = createServerFn({ method: "POST" })
 
 export const mergeMakes = createServerFn({ method: "POST" })
 	.middleware(csrfOnly())
-	.inputValidator((data: { sourceId: string; targetId: string }) => data)
+	.validator((data: { sourceId: string; targetId: string }) => data)
 	.handler(async ({ data }) => {
 		await requireAdmin();
 		if (data.sourceId === data.targetId) {
@@ -166,7 +166,7 @@ export const mergeMakes = createServerFn({ method: "POST" })
 
 export const mergeModels = createServerFn({ method: "POST" })
 	.middleware(csrfOnly())
-	.inputValidator((data: { sourceId: string; targetId: string }) => data)
+	.validator((data: { sourceId: string; targetId: string }) => data)
 	.handler(async ({ data }) => {
 		await requireAdmin();
 		if (data.sourceId === data.targetId) {

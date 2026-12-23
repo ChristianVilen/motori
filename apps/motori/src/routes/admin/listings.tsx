@@ -34,7 +34,7 @@ function applyListingFilters(
 }
 
 const getAdminListings = createServerFn({ method: "GET" })
-	.inputValidator((input: { status?: ListingStatus; search?: string; page?: number }) => {
+	.validator((input: { status?: ListingStatus; search?: string; page?: number }) => {
 		if (input.status && !VALID_STATUSES.includes(input.status)) {
 			throw new Error("Invalid status");
 		}
@@ -81,7 +81,7 @@ const getAdminListings = createServerFn({ method: "GET" })
 
 const updateListingStatuses = createServerFn({ method: "POST" })
 	.middleware(csrfOnly())
-	.inputValidator((input: { ids: string[]; status: ListingStatus }) => {
+	.validator((input: { ids: string[]; status: ListingStatus }) => {
 		if (!VALID_STATUSES.includes(input.status)) {
 			throw new Error("Invalid status");
 		}

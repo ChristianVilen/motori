@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { normalizeListingQuery, type SalePrefill } from "./sale-contract";
 
 export const getContractPrefill = createServerFn({ method: "GET" })
-	.inputValidator((value: unknown) => normalizeListingQuery(value))
+	.validator((value: unknown) => normalizeListingQuery(value))
 	.handler(async ({ data }): Promise<SalePrefill | null> => {
 		if (!data) {
 			return null;
