@@ -2,7 +2,7 @@ import { ConfirmDialog } from "@motori/ui/confirm-dialog";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
-import { Building2, Plus, ShieldBan, ShieldCheck } from "lucide-react";
+import { BarChart3, Building2, Plus, ShieldBan, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { BusinessForm } from "~/components/admin/business-form";
 import { requireAdmin } from "~/lib/admin";
@@ -272,13 +272,22 @@ function UsersPage() {
 												</button>
 											))}
 										{!!user.business && !user.banned && (
-											<Link
-												to="/admin/users/$userId/ilmoitus"
-												params={{ userId: user.id }}
-												className={businessAction}
-											>
-												<Plus size={12} aria-hidden="true" /> Add listing for business
-											</Link>
+											<>
+												<Link
+													to="/admin/users/$userId/ilmoitus"
+													params={{ userId: user.id }}
+													className={businessAction}
+												>
+													<Plus size={12} aria-hidden="true" /> Add listing for business
+												</Link>
+												<Link
+													to="/admin/users/$userId/tilastot"
+													params={{ userId: user.id }}
+													className={businessAction}
+												>
+													<BarChart3 size={12} aria-hidden="true" /> Statistics
+												</Link>
+											</>
 										)}
 										<button
 											type="button"

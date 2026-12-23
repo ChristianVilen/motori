@@ -50,7 +50,7 @@ After schema changes: add a new migration file, run `db:migrate`, then `db:codeg
 
 File-based under `apps/motori/src/routes/`. `routeTree.gen.ts` is generated. Do not edit it by hand; commit changes produced by the route generator. `__root.tsx` owns the HTML shell, fonts, and 404 component. Motori’s shared navigation is in `components/nav/`. The header, tab bar, and sticky action bar heights are defined in `styles/app.css`. Dynamic segments use `$param` (e.g. `listings/$listingId.tsx`); the trailing-underscore variant `$listingId_.edit.tsx` is a sibling route, not nested.
 
-On the account page, check admin access with the same predicate as `requireAdmin`. Auth responses omit the role for regular members. Use `data-page-primary` on a page’s lime action so the header and tab bar show Myy as an outline.
+Call `requireAdmin()` inside every admin server function. The guard on the `/admin` route does not cover a direct call. On the account page, check admin access with the same predicate as `requireAdmin`. Auth responses omit the role for regular members. Use `data-page-primary` on a page’s lime action so the header and tab bar show Myy as an outline.
 
 The home route `/` searches all listing categories. On `/`, `/varusteet`, and `/varaosat`, `city` filters the listing query. On the sale map, `city` selects the Leaflet panel. Map pins count all matching listings, and the selected city’s panel paginates its own results. Load more keeps the visible range in the URL cursor. Read that range and its counts from the same database snapshot so Back and reload preserve the feed. Earlier keyset links remain valid. Motori loads standard tiles directly from `tile.openstreetmap.org` and displays linked OpenStreetMap attribution on the map. Its image CSP allows that host.
 
@@ -135,6 +135,14 @@ The daily cron task `saved-search-alerts` (`lib/saved-search-alerts.server.ts`) 
 `/api/unsubscribe` has no CSRF check or rate limit on purpose: mail providers post to it without an `Origin` header, and the signed token is the only authorization. A GET must never turn alerts off, because mail scanners open links. A new `BETTER_AUTH_SECRET` breaks the links in emails that are already sent. Set `sensitive` in `sendEmail` for every email that contains a token or a code.
 
 The e2e spec runs the job in the test process, with a local server in place of Resend.
+
+### Statistics
+
+The server counts visits and listing views. Do not add an analytics script to the browser: it probably needs consent in Finland, even without cookies. `lib/visits.server.ts` decides what counts as a visit, and `lib/listing-numbers.server.ts` does the same for listing views and phone number views. Owners, admins and bots do not count.
+
+The tables `site_daily_stat` and `listing_daily_stat` hold only daily totals. Never store or log the visitor hash, an IP address or a user agent for statistics. If you change what is counted or kept, update section 9 of `/tietosuoja`. `day` is the calendar day in Finland; compare it in SQL. A new public route is a type error in `visits.server.ts` until you add it to `PAGES`.
+
+Only the owner and admins see `phone_view_count`. Public pages select `listingColumns` (`lib/listings-owner.ts`), so a new `listing` column stays private until you add it there.
 
 ### Bill of sale (`/kauppakirja`)
 

@@ -32,6 +32,16 @@ export class ListingDetailPage {
 		this.sellerLink = page.getByTestId("seller-profile-link");
 	}
 
+	async waitUntilReady() {
+		await this.root.waitFor();
+		await waitForHydration(this.page);
+	}
+
+	async revealPhone(number: string) {
+		await this.page.getByRole("button", { name: "Näytä puhelinnumero" }).click();
+		await this.page.locator(`a[href="tel:${number}"]`).waitFor();
+	}
+
 	sellerWebsiteLink(website: string): Locator {
 		return this.sellerCard.locator(`a[href="${website}"]`);
 	}

@@ -11,7 +11,8 @@ import type { ReactNode } from "react";
 import { ListingDetailShell } from "~/components/listings/listing-detail-shell";
 import type { ListingCategory } from "~/lib/db/schema";
 import { useTranslation } from "~/lib/i18n";
-import { getListingForDisplay, type ListingForDisplay, recordView } from "~/lib/listings-detail";
+import { recordListingView } from "~/lib/listing-numbers.server";
+import { getListingForDisplay, type ListingForDisplay } from "~/lib/listings-detail";
 import { getSession } from "~/lib/session";
 import { z } from "~/lib/zod";
 
@@ -41,9 +42,7 @@ const getCategoryListing = createServerFn({ method: "GET" })
 			return null;
 		}
 
-		const request = getRequest();
-		const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-		recordView(data.shortId, session?.user.id, ip);
+		recordListingView("view", result.listing, session?.user, getRequest());
 
 		return result;
 	});

@@ -78,6 +78,7 @@ export interface Listing {
 	model_id: string | null;
 	motorcycle_type: string | null;
 	owner_id: string;
+	phone_view_count: Generated<number>;
 	postal_code: string | null;
 	region: string;
 	required_license: string | null;
@@ -89,6 +90,13 @@ export interface Listing {
 	updated_at: Generated<Timestamp>;
 	view_count: Generated<number>;
 	year: number | null;
+}
+
+export interface ListingDailyStat {
+	day: Timestamp;
+	listing_id: string;
+	phone_views: Generated<number>;
+	views: Generated<number>;
 }
 
 export interface ListingGear {
@@ -210,6 +218,14 @@ export interface Session {
 	userId: string;
 }
 
+export interface SiteDailyStat {
+	day: Timestamp;
+	kind: string;
+	value: string;
+	visitors: Generated<number>;
+	visits: Generated<number>;
+}
+
 export interface User {
 	banExpires: Timestamp | null;
 	banned: Generated<boolean>;
@@ -245,6 +261,7 @@ export interface DB {
 	conversation: Conversation;
 	favorite: Favorite;
 	listing: Listing;
+	listing_daily_stat: ListingDailyStat;
 	listing_gear: ListingGear;
 	listing_image: ListingImage;
 	listing_part: ListingPart;
@@ -257,6 +274,7 @@ export interface DB {
 	saved_search: SavedSearch;
 	saved_search_alert_send: SavedSearchAlertSend;
 	session: Session;
+	site_daily_stat: SiteDailyStat;
 	user: User;
 	user_block: UserBlock;
 	verification: Verification;

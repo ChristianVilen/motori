@@ -2,11 +2,12 @@ import { DatabaseSync } from "node:sqlite";
 import { Kysely, SqliteDialect } from "kysely";
 import { afterAll, describe, expect, it } from "vitest";
 import type { Database } from "./db/schema";
+import { listingColumns } from "./listings-owner";
 import { searchListingPage } from "./listings-search.server";
 
 const sqlite = new DatabaseSync(":memory:");
 sqlite.exec(`
-	CREATE TABLE listing (id TEXT, category TEXT, status TEXT, created_at TEXT, make_id TEXT, model_id TEXT, owner_id TEXT);
+	CREATE TABLE listing (${listingColumns.map((column) => column.replace("listing.", "")).join(", ")});
 	CREATE TABLE profile (user_id TEXT, account_type TEXT);
 	CREATE TABLE listing_sale (listing_id TEXT, price INTEGER, km_driven INTEGER, condition TEXT);
 	CREATE TABLE listing_gear (listing_id TEXT, price INTEGER, condition TEXT, size TEXT, gear_type TEXT);

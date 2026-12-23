@@ -88,6 +88,10 @@ export class AdminUsersPage {
 		await this.confirmButton.click();
 	}
 
+	statisticsLink(email: string): Locator {
+		return this.row(email).getByRole("link", { name: "Statistics" });
+	}
+
 	addListingLink(email: string): Locator {
 		return this.row(email).getByRole("link", { name: "Add listing for business" });
 	}

@@ -17,12 +17,14 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { ListingNumbersTable } from "~/components/listings/listing-numbers-table";
 import { SellerAvatar } from "~/components/listings/seller-card";
 import { isAdmin } from "~/lib/admin";
 import { signOut } from "~/lib/auth-client";
 import { LISTING_STATUSES, MOTORCYCLE_TYPES, REGIONS, SITE_NAME } from "~/lib/constants";
 import type { Listing, ListingImage } from "~/lib/db/schema";
 import { useTranslation } from "~/lib/i18n";
+import { getOwnerNumbers, type ListingNumbers } from "~/lib/listing-numbers.server";
 import { type ListingStatusChange, setListingStatus } from "~/lib/listings-commands";
 import { getOwnerListings } from "~/lib/listings-owner";
 import { protectedMutation } from "~/lib/middleware";
@@ -34,12 +36,14 @@ import { useEmailVerified } from "~/lib/use-email-verified";
 const getMyListings = createServerFn({ method: "GET" }).handler(async () => {
 	const { user } = await requireSession();
 	const userId = user.id;
-	const [{ listings, images }, profile] = await Promise.all([
-		getOwnerListings(userId),
+	const { listings, images } = await getOwnerListings(userId);
+	// After the listings, so that a listing published in between cannot lack its numbers.
+	const [numbers, profile] = await Promise.all([
+		getOwnerNumbers(userId),
 		getProfileForEdit(userId),
 	]);
 
-	return { listings, images, profile, canManage: isAdmin(user) };
+	return { listings, numbers, images, profile, canManage: isAdmin(user) };
 });
 
 const setListingStatusFn = createServerFn({ method: "POST" })
@@ -75,14 +79,22 @@ const STATUS_STYLES: Record<string, string> = {
 
 interface ListingRowProps {
 	listing: Listing & { makeSlug: string | null; modelName: string | null };
+	numbers: ListingNumbers;
 	firstImage: ListingImage | undefined;
 	onStatusChange: () => void;
 	onDelete: () => void;
 	verified: boolean | null;
 }
 
-function ListingRow({ listing, firstImage, onStatusChange, onDelete, verified }: ListingRowProps) {
-	const { t } = useTranslation(["profile", "contract"]);
+function ListingRow({
+	listing,
+	numbers,
+	firstImage,
+	onStatusChange,
+	onDelete,
+	verified,
+}: ListingRowProps) {
+	const { t, i18n } = useTranslation(["profile", "contract"]);
 	const { t: tAuth } = useTranslation("auth");
 	const typeLabel =
 		MOTORCYCLE_TYPES.find((mt) => mt.value === listing.motorcycle_type)?.label ??
@@ -188,9 +200,22 @@ function ListingRow({ listing, firstImage, onStatusChange, onDelete, verified }:
 					</span>
 				</div>
 
-				<div className="mt-1 text-xs text-muted">
-					{t("dashboard.row.viewCount", { n: listing.view_count })}
-				</div>
+				<ListingNumbersTable
+					numbers={numbers}
+					caption={t("dashboard.row.numbers.caption")}
+					periods={[
+						t("dashboard.row.numbers.week"),
+						t("dashboard.row.numbers.month"),
+						t("dashboard.row.numbers.total"),
+					]}
+					labels={{
+						views: t("dashboard.row.numbers.views"),
+						phoneViews: t("dashboard.row.numbers.phoneViews"),
+						conversations: t("dashboard.row.numbers.conversations"),
+					}}
+					locale={i18n.language}
+					className="mt-2 max-w-sm text-xs"
+				/>
 
 				{/* Actions */}
 				<div className="mt-3 flex flex-wrap gap-2">
@@ -289,7 +314,7 @@ function ListingRow({ listing, firstImage, onStatusChange, onDelete, verified }:
 type FilterTab = "all" | "pyorat" | "tori";
 
 function ProfilePage() {
-	const { listings, images, profile, canManage } = Route.useLoaderData();
+	const { listings, numbers, images, profile, canManage } = Route.useLoaderData();
 	const router = useRouter();
 
 	async function handleSignOut() {
@@ -462,6 +487,7 @@ function ProfilePage() {
 							<ListingRow
 								key={item.id}
 								listing={item}
+								numbers={numbers[item.id]}
 								firstImage={firstImageById.get(item.id)}
 								onStatusChange={refresh}
 								onDelete={() => setDeleteId(item.id)}

@@ -2,7 +2,7 @@ const getDb = async () => (await import("~/lib/db/index")).db;
 
 import { type Kysely, sql } from "kysely";
 import type { Condition } from "~/lib/constants";
-import type { Database, ListingImage } from "~/lib/db/schema";
+import type { Database, Listing, ListingImage } from "~/lib/db/schema";
 
 export type ListingSummary = Awaited<
 	ReturnType<ReturnType<typeof listingSummaryQuery>["execute"]>
@@ -12,6 +12,34 @@ export type OwnerListingsResult = {
 	listings: ListingSummary[];
 	images: ListingImage[];
 };
+
+// Listed one by one, because public pages send these rows to buyers: a new column stays
+// private until someone adds it here.
+export const listingColumns = [
+	"listing.id",
+	"listing.owner_id",
+	"listing.short_id",
+	"listing.category",
+	"listing.title",
+	"listing.make_id",
+	"listing.model_id",
+	"listing.year",
+	"listing.engine_cc",
+	"listing.required_license",
+	"listing.motorcycle_type",
+	"listing.city",
+	"listing.region",
+	"listing.postal_code",
+	"listing.description",
+	"listing.status",
+	"listing.view_count",
+	"listing.expires_at",
+	"listing.expiry_notified_at",
+	"listing.search_vector",
+	"listing.reviewed_at",
+	"listing.created_at",
+	"listing.updated_at",
+] as const satisfies `listing.${keyof Listing}`[];
 
 /** Shared base for card/row collections: listing + make/model labels + cross-category price/facts + business flag. */
 export function listingSummaryQuery(db: Kysely<Database>) {
@@ -23,7 +51,7 @@ export function listingSummaryQuery(db: Kysely<Database>) {
 		.leftJoin("listing_gear", "listing_gear.listing_id", "listing.id")
 		.leftJoin("listing_part", "listing_part.listing_id", "listing.id")
 		.leftJoin("profile as owner_profile", "owner_profile.user_id", "listing.owner_id")
-		.selectAll("listing")
+		.select(listingColumns)
 		.select([
 			"motorcycle_make.slug as makeSlug",
 			"motorcycle_model.name as modelName",

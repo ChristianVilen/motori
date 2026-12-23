@@ -16,7 +16,15 @@ export default {
 		emptyState: "Sinulla ei ole vielä ilmoituksia.",
 		createFirst: "Luo ensimmäinen ilmoitus",
 		row: {
-			viewCount: "{{n}} näyttökertaa",
+			numbers: {
+				caption: "Ilmoituksen luvut",
+				week: "7 pv",
+				month: "30 pv",
+				total: "Yhteensä",
+				views: "Näytöt",
+				phoneViews: "Numeron katselut",
+				conversations: "Keskustelut",
+			},
 			edit: "Muokkaa",
 			pause: "Aseta tauolle",
 			activate: "Aktivoi",

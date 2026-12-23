@@ -23,6 +23,11 @@ export class DashboardPage {
 		);
 	}
 
+	/** The numbers of one listing for 7 days, 30 days and in total. */
+	listingNumbers(listingId: string, name: string): Locator {
+		return this.listingRow(listingId).getByRole("row", { name }).getByRole("cell");
+	}
+
 	async openEdit(listingId: string) {
 		await this.listingRow(listingId).getByTestId("dashboard-listing-edit").click();
 		await this.page.waitForURL(/\/muokkaa/, { timeout: 10000 });

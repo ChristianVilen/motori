@@ -3,6 +3,7 @@ import { requireAdmin } from "~/lib/admin";
 import { businessFormSchema } from "~/lib/business";
 import { AppError } from "~/lib/errors";
 import { getValidationT } from "~/lib/i18n/validation";
+import { getOwnerNumbers, sumNumbers } from "~/lib/listing-numbers.server";
 import { createListing } from "~/lib/listings-commands";
 import { log } from "~/lib/log";
 import { EVENTS } from "~/lib/log/events";
@@ -37,6 +38,17 @@ export const getBusinessFn = createServerFn({ method: "GET" })
 	.handler(async ({ data: userId }) => {
 		await requireAdmin();
 		return getActiveBusiness(userId);
+	});
+
+/** The numbers of all listings of the business together, also sold, expired and removed ones. */
+export const getBusinessNumbersFn = createServerFn({ method: "GET" })
+	.validator(userIdSchema)
+	.handler(async ({ data: userId }) => {
+		await requireAdmin();
+		const business = await getActiveBusiness(userId);
+		return business
+			? { business, numbers: sumNumbers(Object.values(await getOwnerNumbers(userId))) }
+			: null;
 	});
 
 export const createBusinessListingFn = createServerFn({ method: "POST" })

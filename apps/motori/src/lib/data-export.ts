@@ -35,6 +35,7 @@ export const exportMyData = createServerFn({ method: "POST" })
 					"description",
 					"status",
 					"view_count",
+					"phone_view_count",
 					"created_at",
 					"updated_at",
 				])

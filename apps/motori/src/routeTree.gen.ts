@@ -53,6 +53,7 @@ import { Route as ToriItemIdSlugRouteImport } from './routes/tori/$itemId_.$slug
 import { Route as VaraosatListingIdSlugRouteImport } from './routes/varaosat/$listingId_.$slug'
 import { Route as VarusteetListingIdSlugRouteImport } from './routes/varusteet/$listingId_.$slug'
 import { Route as AdminUsersUserIdIlmoitusRouteImport } from './routes/admin/users_.$userId.ilmoitus'
+import { Route as AdminUsersUserIdTilastotRouteImport } from './routes/admin/users_.$userId.tilastot'
 import { Route as ApiMessagesStreamConversationIdRouteImport } from './routes/api/messages/stream.$conversationId'
 import { Route as PyoratMyyntiListingIdSlugRouteImport } from './routes/pyorat/myynti/$listingId_.$slug'
 
@@ -279,6 +280,12 @@ const AdminUsersUserIdIlmoitusRoute =
     path: '/users/$userId/ilmoitus',
     getParentRoute: () => AdminRouteRoute,
   } as any)
+const AdminUsersUserIdTilastotRoute =
+  AdminUsersUserIdTilastotRouteImport.update({
+    id: '/users_/$userId/tilastot',
+    path: '/users/$userId/tilastot',
+    getParentRoute: () => AdminRouteRoute,
+  } as any)
 const ApiMessagesStreamConversationIdRoute =
   ApiMessagesStreamConversationIdRouteImport.update({
     id: '/api/messages/stream/$conversationId',
@@ -337,6 +344,7 @@ export interface FileRoutesByFullPath {
   '/varusteet/$listingId/$slug': typeof VarusteetListingIdSlugRoute
   '/pyorat/myynti/': typeof PyoratMyyntiIndexRoute
   '/admin/users/$userId/ilmoitus': typeof AdminUsersUserIdIlmoitusRoute
+  '/admin/users/$userId/tilastot': typeof AdminUsersUserIdTilastotRoute
   '/api/messages/stream/$conversationId': typeof ApiMessagesStreamConversationIdRoute
   '/pyorat/myynti/$listingId/$slug': typeof PyoratMyyntiListingIdSlugRoute
 }
@@ -384,6 +392,7 @@ export interface FileRoutesByTo {
   '/varusteet/$listingId/$slug': typeof VarusteetListingIdSlugRoute
   '/pyorat/myynti': typeof PyoratMyyntiIndexRoute
   '/admin/users/$userId/ilmoitus': typeof AdminUsersUserIdIlmoitusRoute
+  '/admin/users/$userId/tilastot': typeof AdminUsersUserIdTilastotRoute
   '/api/messages/stream/$conversationId': typeof ApiMessagesStreamConversationIdRoute
   '/pyorat/myynti/$listingId/$slug': typeof PyoratMyyntiListingIdSlugRoute
 }
@@ -433,6 +442,7 @@ export interface FileRoutesById {
   '/varusteet/$listingId_/$slug': typeof VarusteetListingIdSlugRoute
   '/pyorat/myynti/': typeof PyoratMyyntiIndexRoute
   '/admin/users_/$userId/ilmoitus': typeof AdminUsersUserIdIlmoitusRoute
+  '/admin/users_/$userId/tilastot': typeof AdminUsersUserIdTilastotRoute
   '/api/messages/stream/$conversationId': typeof ApiMessagesStreamConversationIdRoute
   '/pyorat/myynti/$listingId_/$slug': typeof PyoratMyyntiListingIdSlugRoute
 }
@@ -483,6 +493,7 @@ export interface FileRouteTypes {
     | '/varusteet/$listingId/$slug'
     | '/pyorat/myynti/'
     | '/admin/users/$userId/ilmoitus'
+    | '/admin/users/$userId/tilastot'
     | '/api/messages/stream/$conversationId'
     | '/pyorat/myynti/$listingId/$slug'
   fileRoutesByTo: FileRoutesByTo
@@ -530,6 +541,7 @@ export interface FileRouteTypes {
     | '/varusteet/$listingId/$slug'
     | '/pyorat/myynti'
     | '/admin/users/$userId/ilmoitus'
+    | '/admin/users/$userId/tilastot'
     | '/api/messages/stream/$conversationId'
     | '/pyorat/myynti/$listingId/$slug'
   id:
@@ -578,6 +590,7 @@ export interface FileRouteTypes {
     | '/varusteet/$listingId_/$slug'
     | '/pyorat/myynti/'
     | '/admin/users_/$userId/ilmoitus'
+    | '/admin/users_/$userId/tilastot'
     | '/api/messages/stream/$conversationId'
     | '/pyorat/myynti/$listingId_/$slug'
   fileRoutesById: FileRoutesById
@@ -934,6 +947,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminUsersUserIdIlmoitusRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/admin/users_/$userId/tilastot': {
+      id: '/admin/users_/$userId/tilastot'
+      path: '/users/$userId/tilastot'
+      fullPath: '/admin/users/$userId/tilastot'
+      preLoaderRoute: typeof AdminUsersUserIdTilastotRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
     '/api/messages/stream/$conversationId': {
       id: '/api/messages/stream/$conversationId'
       path: '/api/messages/stream/$conversationId'
@@ -958,6 +978,7 @@ interface AdminRouteRouteChildren {
   AdminUsersRoute: typeof AdminUsersRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminUsersUserIdIlmoitusRoute: typeof AdminUsersUserIdIlmoitusRoute
+  AdminUsersUserIdTilastotRoute: typeof AdminUsersUserIdTilastotRoute
 }
 
 const AdminRouteRouteChildren: AdminRouteRouteChildren = {
@@ -967,6 +988,7 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminUsersRoute: AdminUsersRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminUsersUserIdIlmoitusRoute: AdminUsersUserIdIlmoitusRoute,
+  AdminUsersUserIdTilastotRoute: AdminUsersUserIdTilastotRoute,
 }
 
 const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(

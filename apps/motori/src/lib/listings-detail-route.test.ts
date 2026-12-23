@@ -13,10 +13,8 @@ vi.mock("@tanstack/react-start", () => ({
 }));
 vi.mock("@tanstack/react-start/server", () => ({ getRequest: () => null }));
 vi.mock("~/components/listings/listing-detail-shell", () => ({ ListingDetailShell: () => null }));
-vi.mock("~/lib/listings-detail", () => ({
-	getListingForDisplay: vi.fn(),
-	recordView: vi.fn(),
-}));
+vi.mock("~/lib/listings-detail", () => ({ getListingForDisplay: vi.fn() }));
+vi.mock("~/lib/listing-numbers.server", () => ({ recordListingView: vi.fn() }));
 vi.mock("~/lib/session", () => ({ getSession: vi.fn() }));
 vi.mock("~/lib/i18n", () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
 

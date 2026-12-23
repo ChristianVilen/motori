@@ -85,8 +85,8 @@ function Tietosuoja() {
 							oikeutettu etu)
 						</li>
 						<li>
-							<strong>Palvelun kehittäminen</strong> – käyttötilastot (oikeusperusta: oikeutettu
-							etu)
+							<strong>Palvelun kehittäminen</strong> – käyttötilastot, jotka kuvataan kohdassa 9
+							(oikeusperusta: oikeutettu etu)
 						</li>
 					</ul>
 				</div>
@@ -195,8 +195,32 @@ function Tietosuoja() {
 			</section>
 
 			<section className="mt-8 border-t border-border pt-5">
+				<h2 className="font-heading text-xl font-semibold text-foreground">9. Käyttötilastot</h2>
+				<div className="mt-3 space-y-3 text-sm text-foreground">
+					<p>
+						Laskemme palvelimella, kuinka monta käyntiä sivustolla on päivässä, miltä sivustolta tai
+						mistä kampanjasta kävijät tulevat ja minkä sivun he avaavat ensin. Laskemme myös, kuinka
+						monta kertaa ilmoitusta ja sen puhelinnumeroa on katsottu ja kuinka monta keskustelua
+						siitä on aloitettu. Ilmoittaja näkee oman ilmoituksensa luvut, mutta ei sitä, kuka
+						ilmoitusta on katsonut.
+					</p>
+					<p>
+						Tallennamme vain päivittäiset yhteismäärät, enintään kahden vuoden ajan. Ilmoituksen
+						kokonaismäärät säilyvät niin kauan kuin ilmoitus. Emme käytä tilastointiin evästeitä
+						emmekä selaimessa toimivaa seurantaohjelmaa.
+					</p>
+					<p>
+						Jotta sama kävijä ei tule lasketuksi monta kertaa, palvelin muodostaa IP-osoitteesta ja
+						selaimen tiedoista tunnisteen. Se on vain palvelimen muistissa ja vaihtuu päivittäin.
+						Ilmoituksen katseluissa palvelin muistaa IP-osoitteen tai käyttäjätunnuksen minuutin
+						ajan. Näitä tietoja ei tallenneta tilastoihin.
+					</p>
+				</div>
+			</section>
+
+			<section className="mt-8 border-t border-border pt-5">
 				<h2 className="font-heading text-xl font-semibold text-foreground">
-					9. Muutokset tietosuojaselosteeseen
+					10. Muutokset tietosuojaselosteeseen
 				</h2>
 				<p className="mt-3 text-sm text-foreground">
 					Voimme päivittää tätä tietosuojaselostetta. Merkittävistä muutoksista ilmoitetaan

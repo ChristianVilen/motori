@@ -80,6 +80,7 @@ export interface ListingTable {
 	description: string;
 	status: Generated<"active" | "paused" | "sold" | "removed" | "expired">;
 	view_count: Generated<number>;
+	phone_view_count: Generated<number>;
 	expires_at: ColumnType<Date, Date | undefined, Date> | null;
 	expiry_notified_at: ColumnType<Date, Date | undefined, Date> | null;
 	search_vector: Generated<string>; // tsvector, maintained by trigger
@@ -88,9 +89,28 @@ export interface ListingTable {
 	updated_at: ColumnType<Date, Date | undefined, Date>;
 }
 
-export type Listing = Selectable<ListingTable>;
+/** The columns that a public page may send. Only the owner and admins see phone_view_count. */
+export type Listing = Omit<Selectable<ListingTable>, "phone_view_count">;
 export type NewListing = Insertable<ListingTable>;
 export type ListingUpdate = Updateable<ListingTable>;
+
+// `day` in the statistics tables is the calendar day in Finland. pg reads a date as a local
+// JS Date, so write and compare the day in SQL only.
+export interface ListingDailyStatTable {
+	listing_id: string;
+	day: ColumnType<Date, never, never>;
+	views: Generated<number>;
+	phone_views: Generated<number>;
+}
+
+// One row for each value of each kind. Nothing here is about one person.
+export interface SiteDailyStatTable {
+	day: ColumnType<Date, never, never>;
+	kind: "total" | "source" | "page" | "campaign";
+	value: string;
+	visits: Generated<number>;
+	visitors: Generated<number>; // counted only for the kind "total"
+}
 
 // Which admin added a listing for a business. A table of its own, so that a
 // selectAll("listing") on a public page can never send the admin's id.
@@ -246,6 +266,8 @@ export interface Database {
 	motorcycle_model: MotorcycleModelTable;
 	listing: ListingTable;
 	admin_added_listing: AdminAddedListingTable;
+	listing_daily_stat: ListingDailyStatTable;
+	site_daily_stat: SiteDailyStatTable;
 	listing_image: ListingImageTable;
 	listing_sale: ListingSaleTable;
 	listing_gear: ListingGearTable;

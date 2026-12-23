@@ -1,6 +1,6 @@
 import { rateLimitMiddleware } from "@motori/server/rate-limit";
 import { createServerFn } from "@tanstack/react-start";
-import { setResponseHeader } from "@tanstack/react-start/server";
+import { getRequest, setResponseHeader } from "@tanstack/react-start/server";
 import type { Kysely } from "kysely";
 import { sql } from "kysely";
 import { type BusinessDetails, toBusinessDetails } from "~/lib/business";
@@ -12,6 +12,9 @@ import type {
 	ListingPart,
 	ListingSale,
 } from "~/lib/db/schema";
+import { recordListingView } from "~/lib/listing-numbers.server";
+import { listingColumns } from "~/lib/listings-owner";
+import { getSession } from "~/lib/session";
 import { z } from "~/lib/zod";
 
 const getDb = async () => (await import("~/lib/db/index")).db;
@@ -112,7 +115,7 @@ export async function getListingForDisplay(shortId: string): Promise<ListingForD
 		.selectFrom("listing")
 		.leftJoin("motorcycle_make", "motorcycle_make.id", "listing.make_id")
 		.leftJoin("motorcycle_model", "motorcycle_model.id", "listing.model_id")
-		.selectAll("listing")
+		.select(listingColumns)
 		.select([
 			"motorcycle_make.name as makeName",
 			"motorcycle_make.slug as makeSlug",
@@ -174,12 +177,20 @@ export const revealListingPhone = createServerFn({ method: "GET" })
 		const contact = await db
 			.selectFrom("listing")
 			.innerJoin("profile", "profile.user_id", "listing.owner_id")
-			.select("profile.phone")
+			.select(["profile.phone", "listing.id", "listing.owner_id"])
 			.where("listing.id", "=", id)
 			.where("listing.status", "=", "active")
 			.where("profile.show_phone", "=", true)
 			.executeTakeFirst();
-		return contact?.phone?.trim() || null;
+		const phone = contact?.phone?.trim() || null;
+		if (contact && phone) {
+			const request = getRequest();
+			// Not awaited: the buyer gets the number even when the count fails.
+			void getSession()
+				.then((session) => recordListingView("phone", contact, session?.user, request))
+				.catch(() => {});
+		}
+		return phone;
 	});
 
 export type ListingForEdit = {
@@ -201,7 +212,7 @@ export async function getListingForEdit(
 		.selectFrom("listing")
 		.leftJoin("motorcycle_make", "motorcycle_make.id", "listing.make_id")
 		.leftJoin("motorcycle_model", "motorcycle_model.id", "listing.model_id")
-		.selectAll("listing")
+		.select(listingColumns)
 		.select(["motorcycle_make.slug as makeSlug", "motorcycle_model.name as modelName"])
 		.where("listing.short_id", "=", shortId)
 		.where("listing.owner_id", "=", ownerId)
@@ -220,26 +231,4 @@ export async function getListingForEdit(
 		makeSlug: makeSlug ?? null,
 		modelName: modelName ?? null,
 	};
-}
-
-const VIEW_DEDUP_MAX = 10_000;
-const viewedRecently = new Set<string>();
-
-export function recordView(shortId: string, viewerId: string | undefined, ip: string): void {
-	const dedupKey = viewerId ? `view:${shortId}:${viewerId}` : `view:${shortId}:${ip}`;
-	if (viewedRecently.has(dedupKey)) {
-		return;
-	}
-	if (viewedRecently.size < VIEW_DEDUP_MAX) {
-		viewedRecently.add(dedupKey);
-		setTimeout(() => viewedRecently.delete(dedupKey), 60_000);
-	}
-	void getDb().then((db) =>
-		db
-			.updateTable("listing")
-			.set({ view_count: sql`view_count + 1` })
-			.where("short_id", "=", shortId)
-			.execute()
-			.catch(() => {}),
-	);
 }

@@ -260,7 +260,7 @@ just cron-install
 
 Schedules in `infra/cron/motori.crontab`:
 - hourly: `expire-listings`
-- 03:30–03:40 UTC daily: `purge-sessions`, `notify-expiry`, `purge-removed-listing-images`
+- 03:30–03:50 UTC daily: `purge-sessions`, `notify-expiry`, `purge-removed-listing-images`, `purge-old-statistics`
 - 05:00 UTC daily: `saved-search-alerts`
 
 A deploy does not install the crontab. After changing task names in `apps/motori/src/routes/api/cron.ts`, re-run `just cron-install` from your laptop so the crontab matches the deployed code.

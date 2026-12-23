@@ -5,6 +5,7 @@ import { purgeRemovedListingImages } from "~/lib/listing-images.server";
 import { log } from "~/lib/log";
 import { sendListingExpiryWarnings } from "~/lib/notifications";
 import { sendSavedSearchAlerts } from "~/lib/saved-search-alerts.server";
+import { purgeOldStatistics } from "~/lib/statistics.server";
 
 const TASKS: Record<string, CronTask> = {
 	"purge-sessions": async () => {
@@ -31,6 +32,11 @@ const TASKS: Record<string, CronTask> = {
 		const result = await purgeRemovedListingImages();
 		log.info("cron: removed listing images purged", result);
 		return result;
+	},
+	"purge-old-statistics": async () => {
+		const deleted = await purgeOldStatistics();
+		log.info("cron: old statistics purged", deleted);
+		return deleted;
 	},
 	"expire-listings": async () => {
 		const { db } = await import("~/lib/db/index");

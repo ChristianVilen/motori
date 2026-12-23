@@ -16,7 +16,15 @@ export default {
 		emptyState: "You don't have any listings yet.",
 		createFirst: "Create your first listing",
 		row: {
-			viewCount: "{{n}} views",
+			numbers: {
+				caption: "Numbers for the listing",
+				week: "7 days",
+				month: "30 days",
+				total: "Total",
+				views: "Views",
+				phoneViews: "Phone number views",
+				conversations: "Conversations",
+			},
 			edit: "Edit",
 			pause: "Pause",
 			activate: "Activate",
