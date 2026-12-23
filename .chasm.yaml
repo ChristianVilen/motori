@@ -1,0 +1,28 @@
+worktree:
+  main_branch: main
+  base_branch: main
+
+  files:
+    copy:
+      - apps/motori/.env
+    symlink:
+      - .claude/settings.local.json
+
+  hooks:
+    post_create:
+      - mise trust
+      - pnpm install --frozen-lockfile
+    pre_merge:
+      - pnpm lint
+      - pnpm typecheck
+      - pnpm test
+    pre_remove:
+      # Removes only this worktree's own containers and dev data. Without Docker there is nothing to remove.
+      - docker compose down -v || true
+
+  panes:
+    - kind: agent
+      focus: true
+    - kind: terminal
+      split: right
+      percent: 40
