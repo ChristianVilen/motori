@@ -6,7 +6,6 @@ agent: codex
 files:
   copy:
     - apps/motori/.env
-    - apps/talli/.env
   symlink:
     - .claude/settings.local.json
 

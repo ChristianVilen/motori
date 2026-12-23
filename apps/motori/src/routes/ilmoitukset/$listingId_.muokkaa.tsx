@@ -1,13 +1,10 @@
 // src/routes/ilmoitukset/$listingId_.muokkaa.tsx
 // Trailing underscore on $listingId_ opts out of $listingId_.$slug.tsx as parent layout.
 
-import { Button } from "@motori/ui/button";
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { ArrowLeft } from "lucide-react";
-import { useState } from "react";
 import { toast } from "sonner";
-import { AvailabilityCalendar } from "~/components/listings/availability-calendar";
 import { ListingForm } from "~/components/listings/listing-form";
 import { categoryDetailPath } from "~/lib/category-routes";
 import { centsToEuros } from "~/lib/currency";
@@ -16,14 +13,14 @@ import { AppError } from "~/lib/errors";
 import { useTranslation } from "~/lib/i18n";
 import { getValidationT } from "~/lib/i18n/validation";
 import { updateListing } from "~/lib/listings-commands";
-import { getListingAvailability, getListingForEdit } from "~/lib/listings-detail";
+import { getListingForEdit } from "~/lib/listings-detail";
 import { log } from "~/lib/log";
 import { EVENTS } from "~/lib/log/events";
 import { protectedMutation } from "~/lib/middleware";
 import { requireSessionOrRedirect, requireUserId } from "~/lib/session";
 import { computeListingSlug } from "~/lib/slug";
 import type { ListingFormData } from "~/lib/validators";
-import { availabilityUpdateSchema, isValidImageUrl, listingFormSchema } from "~/lib/validators";
+import { isValidImageUrl, listingFormSchema } from "~/lib/validators";
 
 const getListingForEditFn = createServerFn({ method: "GET" })
 	.inputValidator((shortId: string) => shortId)
@@ -32,12 +29,7 @@ const getListingForEditFn = createServerFn({ method: "GET" })
 		if (!result) {
 			throw new AppError("listing.forbidden");
 		}
-
-		const availability =
-			result.listing.category === "rental"
-				? await getListingAvailability({ data: result.listing.id })
-				: { availability_default: "open" as const, exception_dates: [], booked_dates: [] };
-		return { ...result, availability };
+		return result;
 	});
 
 const updateListingFn = createServerFn({ method: "POST" })
@@ -65,53 +57,6 @@ const updateListingFn = createServerFn({ method: "POST" })
 		});
 	});
 
-const updateAvailability = createServerFn({ method: "POST" })
-	.middleware(protectedMutation("update-availability", 20, 60))
-	.inputValidator((data: unknown) => availabilityUpdateSchema.parse(data))
-	.handler(async ({ data }) => {
-		const userId = await requireUserId();
-		const { db } = await import("~/lib/db/index");
-		const listing = await db
-			.selectFrom("listing")
-			.select(["owner_id"])
-			.where("id", "=", data.listing_id)
-			.executeTakeFirst();
-
-		if (!listing || listing.owner_id !== userId) {
-			throw new AppError("listing.forbidden");
-		}
-
-		await db.transaction().execute(async (trx) => {
-			// Ownership already verified above — listing_rental has no owner_id column
-			const availResult = await trx
-				.updateTable("listing_rental")
-				.set({ availability_default: data.availability_default })
-				.where("listing_id", "=", data.listing_id)
-				.executeTakeFirst();
-
-			if (availResult.numUpdatedRows === 0n) {
-				throw new AppError("listing.forbidden");
-			}
-
-			await trx
-				.deleteFrom("listing_availability_exception")
-				.where("listing_id", "=", data.listing_id)
-				.execute();
-
-			if (data.exception_dates.length > 0) {
-				await trx
-					.insertInto("listing_availability_exception")
-					.values(
-						data.exception_dates.map((date) => ({
-							listing_id: data.listing_id,
-							date,
-						})),
-					)
-					.execute();
-			}
-		});
-	});
-
 export const Route = createFileRoute("/ilmoitukset/$listingId_/muokkaa")({
 	loader: async ({ params, location }) => {
 		await requireSessionOrRedirect(location.pathname);
@@ -135,87 +80,10 @@ export const Route = createFileRoute("/ilmoitukset/$listingId_/muokkaa")({
 	},
 });
 
-function AvailabilityEditor(props: {
-	listingId: string;
-	initialDefault: "open" | "closed";
-	initialExceptions: string[];
-	bookedDates: string[];
-}) {
-	const { t } = useTranslation("listings");
-	const [defaultMode, setDefaultMode] = useState(props.initialDefault);
-	const [exceptions, setExceptions] = useState(props.initialExceptions);
-	const [saving, setSaving] = useState(false);
-
-	function toggle(date: string) {
-		setExceptions((prev) =>
-			prev.includes(date) ? prev.filter((d) => d !== date) : [...prev, date].sort(),
-		);
-	}
-
-	async function handleSave() {
-		setSaving(true);
-		try {
-			await updateAvailability({
-				data: {
-					listing_id: props.listingId,
-					availability_default: defaultMode,
-					exception_dates: exceptions,
-				},
-			});
-			toast.success(t("availability.saved"));
-		} finally {
-			setSaving(false);
-		}
-	}
-
-	return (
-		<section
-			className="mt-8 rounded-lg border border-border bg-card p-4"
-			data-testid="availability-editor"
-		>
-			<h2 className="font-semibold">{t("availability.formTitle")}</h2>
-			<div className="mt-3 flex gap-4 text-sm">
-				<label className="flex items-center gap-2">
-					<input
-						type="radio"
-						name="availability-default"
-						checked={defaultMode === "open"}
-						onChange={() => setDefaultMode("open")}
-					/>
-					{t("availability.defaultOpen")}
-				</label>
-				<label className="flex items-center gap-2">
-					<input
-						type="radio"
-						name="availability-default"
-						checked={defaultMode === "closed"}
-						onChange={() => setDefaultMode("closed")}
-					/>
-					{t("availability.defaultClosed")}
-				</label>
-			</div>
-			<p className="mt-2 text-xs text-muted">{t("availability.hint")}</p>
-			<div className="mt-4">
-				<AvailabilityCalendar
-					availabilityDefault={defaultMode}
-					exceptionDates={exceptions}
-					bookedDates={props.bookedDates}
-					mode="toggle-exceptions"
-					onToggleException={toggle}
-				/>
-			</div>
-			<Button className="mt-4" onClick={handleSave} disabled={saving}>
-				{t("availability.saveButton")}
-			</Button>
-		</section>
-	);
-}
-
 // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: form component with conditional fields
 function EditListingPage() {
 	const { t } = useTranslation("listings");
-	const { listing, rental, sale, gear, part, images, makeSlug, modelName, availability } =
-		Route.useLoaderData();
+	const { listing, sale, gear, part, images, makeSlug, modelName } = Route.useLoaderData();
 	const navigate = useNavigate();
 
 	const sharedInitial = {
@@ -227,23 +95,7 @@ function EditListingPage() {
 	};
 
 	let initialValues: Partial<ListingFormData>;
-	if (listing.category === "rental") {
-		initialValues = {
-			...sharedInitial,
-			category: "rental",
-			make_id: listing.make_id ?? undefined,
-			model_id: listing.model_id ?? null,
-			year: listing.year ?? undefined,
-			engine_cc: listing.engine_cc,
-			motorcycle_type: listing.motorcycle_type ?? undefined,
-			required_license: listing.required_license,
-			price_per_day: centsToEuros(rental?.price_per_day ?? 0),
-			price_per_week: rental?.price_per_week ? centsToEuros(rental.price_per_week) : null,
-			price_per_weekend: rental?.price_per_weekend ? centsToEuros(rental.price_per_weekend) : null,
-			price_description: rental?.price_description ?? "",
-			mileage_limit: rental?.mileage_limit,
-		} as Partial<ListingFormData>;
-	} else if (listing.category === "sale") {
+	if (listing.category === "sale") {
 		initialValues = {
 			...sharedInitial,
 			category: "sale",
@@ -326,14 +178,6 @@ function EditListingPage() {
 					onSubmit={handleSubmit}
 					submitLabel={t("edit.submitLabel")}
 				/>
-				{listing.category === "rental" && (
-					<AvailabilityEditor
-						listingId={listing.id}
-						initialDefault={availability.availability_default}
-						initialExceptions={availability.exception_dates}
-						bookedDates={availability.booked_dates}
-					/>
-				)}
 			</div>
 		</div>
 	);

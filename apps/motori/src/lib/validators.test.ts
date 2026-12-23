@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-	bookingRequestSchema,
 	browseSearchSchema,
 	countActiveFilters,
 	listingFormSchema,
@@ -9,41 +8,6 @@ import {
 } from "./validators";
 
 describe("listingFormSchema", () => {
-	it("requires make_id", () => {
-		const result = listingFormSchema().safeParse({
-			category: "rental",
-			title: "Testi pyörä jolla on pitkä nimi",
-			make_id: "",
-			year: 2020,
-			motorcycle_type: "naked",
-			price_per_day: 50,
-			city: "Helsinki",
-			region: "uusimaa",
-			description: "Tämä on kuvaus joka on tarpeeksi pitkä validointia varten",
-		});
-		expect(result.success).toBe(false);
-		if (!result.success) {
-			expect(result.error.issues.some((i) => i.path.includes("make_id"))).toBe(true);
-		}
-	});
-
-	it("accepts null model_id", () => {
-		const result = listingFormSchema().safeParse({
-			category: "rental",
-			title: "Testi pyörä jolla on pitkä nimi",
-			make_id: "some-uuid",
-			model_id: null,
-			year: 2020,
-			motorcycle_type: "naked",
-			price_per_day: 50,
-			city: "Helsinki",
-			region: "uusimaa",
-			description: "Tämä on kuvaus joka on tarpeeksi pitkä validointia varten",
-			images: validImages,
-		});
-		expect(result.success).toBe(true);
-	});
-
 	const validImages = [{ url: "https://storage.example.com/a.webp", thumbnail_url: null }];
 
 	const validSale = {
@@ -64,6 +28,14 @@ describe("listingFormSchema", () => {
 
 	it("accepts a valid sale listing", () => {
 		expect(listingFormSchema().safeParse(validSale).success).toBe(true);
+	});
+
+	it("requires make_id", () => {
+		const result = listingFormSchema().safeParse({ ...validSale, make_id: "" });
+		expect(result.success).toBe(false);
+		if (!result.success) {
+			expect(result.error.issues.some((i) => i.path.includes("make_id"))).toBe(true);
+		}
 	});
 
 	it("requires km_driven for sale", () => {
@@ -245,43 +217,9 @@ describe("listingFormSchema", () => {
 		);
 	});
 
-	const validRental = {
-		category: "rental",
-		images: validImages,
-		title: "Testi pyörä jolla on pitkä nimi",
-		make_id: "some-uuid",
-		year: 2020,
-		motorcycle_type: "naked",
-		price_per_day: 50,
-		city: "Helsinki",
-		region: "uusimaa",
-		description: "Tämä on kuvaus joka on tarpeeksi pitkä validointia varten",
-	};
-
-	it("reports invalid optional rental prices in Finnish", () => {
-		expect(firstMessageFor({ ...validRental, price_per_week: 0 }, "price_per_week")).toBe(
-			"Virheellinen hinta",
-		);
-		expect(firstMessageFor({ ...validRental, price_per_weekend: 0 }, "price_per_weekend")).toBe(
-			"Virheellinen hinta",
-		);
-	});
-
-	it("reports missing price_per_day in Finnish", () => {
-		expect(firstMessageFor({ ...validRental, price_per_day: "" }, "price_per_day")).toBe(
-			"Päivähinta on pakollinen",
-		);
-		expect(firstMessageFor({ ...validRental, price_per_day: undefined }, "price_per_day")).toBe(
-			"Päivähinta on pakollinen",
-		);
-		expect(firstMessageFor({ ...validRental, price_per_day: 20000 }, "price_per_day")).toBe(
-			"Virheellinen arvo",
-		);
-	});
-
 	it("reports missing year in Finnish", () => {
 		expect(firstMessageFor({ ...validSale, year: "" }, "year")).toBe("Vuosimalli on pakollinen");
-		expect(firstMessageFor({ ...validRental, year: undefined }, "year")).toBe(
+		expect(firstMessageFor({ ...validSale, year: undefined }, "year")).toBe(
 			"Vuosimalli on pakollinen",
 		);
 	});
@@ -298,9 +236,6 @@ describe("listingFormSchema", () => {
 			"Virheellinen arvo",
 		);
 		expect(firstMessageFor({ ...validSale, power_kw: 501 }, "power_kw")).toBe("Virheellinen arvo");
-		expect(firstMessageFor({ ...validRental, mileage_limit: 20000 }, "mileage_limit")).toBe(
-			"Virheellinen arvo",
-		);
 	});
 });
 
@@ -431,47 +366,5 @@ describe("countActiveFilters", () => {
 
 	it("does not count undefined optional fields", () => {
 		expect(countActiveFilters({ region: undefined, type: undefined })).toBe(0);
-	});
-});
-
-describe("bookingRequestSchema", () => {
-	const validInput = {
-		listing_id: "550e8400-e29b-41d4-a716-446655440000",
-		start_date: "2027-06-01",
-		end_date: "2027-06-03",
-		message: "Haluaisin vuokrata pyörän",
-	};
-
-	it("accepts valid input", () => {
-		expect(bookingRequestSchema.safeParse(validInput).success).toBe(true);
-	});
-
-	it("rejects invalid UUID", () => {
-		const result = bookingRequestSchema.safeParse({ ...validInput, listing_id: "not-a-uuid" });
-		expect(result.success).toBe(false);
-	});
-
-	it("rejects end_date before start_date", () => {
-		const result = bookingRequestSchema.safeParse({
-			...validInput,
-			start_date: "2027-06-05",
-			end_date: "2027-06-03",
-		});
-		expect(result.success).toBe(false);
-	});
-
-	it("rejects empty message", () => {
-		const result = bookingRequestSchema.safeParse({ ...validInput, message: "" });
-		expect(result.success).toBe(false);
-	});
-
-	it("rejects message over 500 chars", () => {
-		const result = bookingRequestSchema.safeParse({ ...validInput, message: "x".repeat(501) });
-		expect(result.success).toBe(false);
-	});
-
-	it("rejects invalid date format", () => {
-		const result = bookingRequestSchema.safeParse({ ...validInput, start_date: "not-a-date" });
-		expect(result.success).toBe(false);
 	});
 });

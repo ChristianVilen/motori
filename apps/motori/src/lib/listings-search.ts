@@ -5,7 +5,7 @@ import type { ListingSummary } from "~/lib/listings-owner";
 import { browseSearchSchema } from "~/lib/validators";
 import { z } from "~/lib/zod";
 
-const categorySchema = z.enum(["all", "sale", "rental", "gear", "part"]);
+const categorySchema = z.enum(["all", "sale", "gear", "part"]);
 export type SearchCategory = ListingCategory | "all";
 export type ListingWithImages = ListingSummary & { images: ListingImage[] };
 export interface SearchResult {

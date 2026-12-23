@@ -112,8 +112,8 @@ function StatsPage() {
 				<StatCard label="Active listings" value={stats.listingsByStatus.active ?? 0} />
 			</div>
 			<h2 className="mt-8 mb-4 text-lg font-semibold text-foreground">Listings by status</h2>
-			<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-				{["active", "paused", "rented", "removed"].map((status) => (
+			<div className="grid gap-4 sm:grid-cols-3">
+				{["active", "paused", "removed"].map((status) => (
 					<StatCard
 						key={status}
 						label={status.charAt(0).toUpperCase() + status.slice(1)}

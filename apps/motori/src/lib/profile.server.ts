@@ -7,7 +7,6 @@ import { sql } from "kysely";
 import { db } from "~/lib/db/index";
 import type { Profile } from "~/lib/db/schema";
 import { getOwnerActiveListings } from "~/lib/listings-owner";
-import { computeReviewSummary, getReviewsForUser } from "~/lib/reviews.server";
 
 export type ProfileEditView = Pick<Profile, "display_name" | "city" | "phone" | "show_phone">;
 
@@ -41,12 +40,9 @@ export async function getPublicProfile(userId: string) {
 		return null;
 	}
 
-	const [{ listings, images }, reviews] = await Promise.all([
-		getOwnerActiveListings(userId),
-		getReviewsForUser(userId),
-	]);
+	const { listings, images } = await getOwnerActiveListings(userId);
 
-	return { profile, listings, images, reviews, reviewSummary: computeReviewSummary(reviews) };
+	return { profile, listings, images };
 }
 
 /**

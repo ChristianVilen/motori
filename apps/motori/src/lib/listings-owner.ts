@@ -22,14 +22,11 @@ export function listingSummaryQuery(db: Kysely<Database>) {
 		.leftJoin("listing_sale", "listing_sale.listing_id", "listing.id")
 		.leftJoin("listing_gear", "listing_gear.listing_id", "listing.id")
 		.leftJoin("listing_part", "listing_part.listing_id", "listing.id")
-		.leftJoin("listing_rental", "listing_rental.listing_id", "listing.id")
 		.selectAll("listing")
 		.select([
 			"motorcycle_make.slug as makeSlug",
 			"motorcycle_model.name as modelName",
-			sql<
-				number | null
-			>`coalesce(listing_sale.price, listing_gear.price, listing_part.price, listing_rental.price_per_day)`.as(
+			sql<number | null>`coalesce(listing_sale.price, listing_gear.price, listing_part.price)`.as(
 				"price",
 			),
 			"listing_sale.km_driven",

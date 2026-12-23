@@ -1,7 +1,6 @@
 export default {
 	nav: {
 		myListings: "Omat ilmoitukset",
-		bookings: "Varaukset",
 		mainMenu: "Päävalikko",
 		messages: "Viestit",
 		signIn: "Kirjaudu",
@@ -65,7 +64,6 @@ export default {
 		terms: "Käyttöehdot",
 		privacy: "Tietosuoja",
 		sale: "Pyörät myyntiin",
-		rental: "Vuokraus",
 		gear: "Varusteet",
 		parts: "Varaosat",
 	},
@@ -78,7 +76,6 @@ export default {
 		yearTooOld: "Vuosimalli liian vanha",
 		yearInFuture: "Vuosimalli ei voi olla tulevaisuudessa",
 		typeRequired: "Valitse tyyppi",
-		pricePerDayRequired: "Päivähinta on pakollinen",
 		priceRequired: "Hinta on pakollinen",
 		priceInvalid: "Virheellinen hinta",
 		yearRequired: "Vuosimalli on pakollinen",

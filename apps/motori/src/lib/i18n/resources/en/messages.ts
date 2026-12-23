@@ -11,5 +11,4 @@ export default {
 		logLabel: "Conversation",
 		readOnly: "This conversation is read-only (the listing has been removed).",
 	},
-	openConversation: "Open conversation",
 } as const;

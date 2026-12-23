@@ -156,18 +156,6 @@ function MessageBubble({
 	mine: boolean;
 	index: number;
 }) {
-	if (message.kind === "booking_request") {
-		return (
-			<div
-				className="flex justify-center my-3 animate-in fade-in slide-in-from-bottom-2 duration-300"
-				style={{ animationDelay: `${Math.min(index * 30, 300)}ms`, animationFillMode: "both" }}
-			>
-				<div className="bg-muted-light text-muted text-xs rounded-full px-4 py-1.5 max-w-sm text-center">
-					{message.body}
-				</div>
-			</div>
-		);
-	}
 	return (
 		<div
 			className={`flex animate-in fade-in duration-200 ${mine ? "justify-end slide-in-from-right-2" : "justify-start slide-in-from-left-2"}`}

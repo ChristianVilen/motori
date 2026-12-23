@@ -3,7 +3,7 @@ import "@testing-library/jest-dom/vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Listing } from "~/lib/db/schema";
-import { NonRentalSidebar } from "./non-rental-sidebar";
+import { ListingSidebar } from "./listing-sidebar";
 
 vi.mock("~/lib/i18n", () => ({
 	formatEur: (cents: number) => `${(cents / 100).toFixed(0)} €`,
@@ -57,9 +57,9 @@ const baseListing: Listing = {
 	search_vector: "",
 };
 
-function renderSidebar(overrides: Partial<Parameters<typeof NonRentalSidebar>[0]> = {}) {
+function renderSidebar(overrides: Partial<Parameters<typeof ListingSidebar>[0]> = {}) {
 	return render(
-		<NonRentalSidebar
+		<ListingSidebar
 			price={10000}
 			listing={baseListing}
 			isOwner={false}
@@ -69,7 +69,7 @@ function renderSidebar(overrides: Partial<Parameters<typeof NonRentalSidebar>[0]
 	);
 }
 
-describe("NonRentalSidebar seller CTA", () => {
+describe("ListingSidebar seller CTA", () => {
 	it("shows the login link when logged out, listing active, not owner", () => {
 		renderSidebar();
 

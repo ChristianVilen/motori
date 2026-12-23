@@ -102,8 +102,8 @@ describe("imageObjectsToDelete", () => {
 		const rejected: Record<string, string> = {
 			"another user's key (local)": "/api/uploads/listings/u2/a.webp",
 			"another user's key (R2)": `${R2}/listings/u2/a.webp`,
-			"talli key": `${R2}/talli/u1/a.webp`,
-			"talli key (local)": "/api/uploads/talli/u1/a.webp",
+			"foreign prefix key": `${R2}/other/u1/a.webp`,
+			"foreign prefix key (local)": "/api/uploads/other/u1/a.webp",
 			"foreign host": "https://evil.example.test/listings/u1/a.webp",
 			"traversal in name": `${R2}/listings/u1/..a.webp`,
 			"traversal segment": "/api/uploads/listings/u1/../u2/a.webp",

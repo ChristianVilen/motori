@@ -25,11 +25,11 @@ test.describe("Listings browse", () => {
 		await expect(listings.regionLabel).toHaveText("Uusimaa");
 	});
 
-	test("category chip keeps the query when switching from gear to rentals", async ({ page }) => {
+	test("category chip keeps the query when switching categories", async ({ page }) => {
 		const listings = new ListingsPage(page);
 		await listings.gotoGear({ q: "x" });
-		await listings.categoryChip("rental").click();
-		await expect(page).toHaveURL("/pyorat/vuokraus?q=x");
+		await listings.categoryChip("sale").click();
+		await expect(page).toHaveURL("/pyorat/myynti?q=x");
 	});
 
 	test("empty search shows empty state", async ({ page }) => {
@@ -55,7 +55,7 @@ test.describe("Listings browse", () => {
 		await expect(seeded).toContainText(SEEDED_LISTING_TITLE);
 		await seeded.click();
 		await expect(page).toHaveURL(
-			new RegExp(`/pyorat/vuokraus/${SEEDED_LISTING_ID}/${SEEDED_LISTING_SLUG}$`),
+			new RegExp(`/pyorat/myynti/${SEEDED_LISTING_ID}/${SEEDED_LISTING_SLUG}$`),
 		);
 	});
 });
@@ -154,26 +154,16 @@ test.describe("Listing detail", () => {
 		const detail = new ListingDetailPage(authenticatedPage);
 		await detail.goto(SEEDED_LISTING_ID, SEEDED_LISTING_SLUG);
 		await expect(detail.title).toHaveText(SEEDED_LISTING_TITLE);
-		await expect(detail.priceInfo).toBeVisible();
-		await expect(detail.pricePerDay).toContainText("55 €");
+		await expect(detail.priceInfo).toContainText(/5\s500\s€/);
 		await expect(detail.locationInfo).toContainText("Helsinki");
 	});
 
-	test("booking form is visible for authenticated non-owner", async ({
+	test("contact button is visible for authenticated non-owner", async ({
 		authenticatedViewerPage,
-	}, testInfo) => {
+	}) => {
 		const detail = new ListingDetailPage(authenticatedViewerPage);
 		await detail.goto(SEEDED_LISTING_ID, SEEDED_LISTING_SLUG);
-
-		await expect(detail.bookingSection).toBeVisible();
-		if (testInfo.project.name === "mobile") {
-			await detail.selectFirstTwoDays();
-			await detail.mobileBookButton.click();
-			await expect(detail.bookingDialog).toBeVisible();
-			await expect(detail.message).toBeVisible();
-		} else {
-			await expect(detail.bookingSection).toBeVisible();
-		}
+		await expect(detail.messageSellerButton).toBeVisible();
 	});
 
 	test("shows 404 for nonexistent listing", async ({ page }) => {
@@ -238,7 +228,7 @@ test.describe("Map view", () => {
 		const firstCard = listings.mapCityPanel.getByTestId("listing-card").first();
 		await firstCard.scrollIntoViewIfNeeded();
 		await firstCard.click();
-		await page.waitForURL(/\/pyorat\/vuokraus\/.+\/.+/);
+		await page.waitForURL(/\/pyorat\/myynti\/.+\/.+/);
 		// 3. Go back — should return to map view with Helsinki selected
 		await page.goBack();
 		await expect(page).toHaveURL(/view=map/);

@@ -4,7 +4,6 @@ import type { ListingCategory } from "~/lib/db/schema";
 
 export const CATEGORY_BROWSE_PATH: Record<ListingCategory, string> = {
 	sale: "/pyorat/myynti",
-	rental: "/pyorat/vuokraus",
 	gear: "/varusteet",
 	part: "/varaosat",
 };

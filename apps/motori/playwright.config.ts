@@ -30,7 +30,7 @@ export default defineConfig({
 		},
 	],
 	webServer: {
-		env: { PORT: port, BETTER_AUTH_URL: BASE_URL, APP_ORIGIN: BASE_URL },
+		env: { PORT: port, BETTER_AUTH_URL: BASE_URL },
 		command: process.env.CI
 			? "DISABLE_EMAIL_VERIFICATION=true DISABLE_AUTH_RATE_LIMIT=true pnpm start"
 			: "DISABLE_EMAIL_VERIFICATION=true DISABLE_AUTH_RATE_LIMIT=true pnpm build && DISABLE_EMAIL_VERIFICATION=true DISABLE_AUTH_RATE_LIMIT=true pnpm start",

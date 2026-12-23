@@ -49,6 +49,8 @@ export const SEEDED_LISTING_TITLE = "E2E Seed Honda CB500F 2022";
 export const CONTRACT_LISTING_ID = "e2esale1";
 export const CONTRACT_LISTING_UUID = "44444444-4444-4444-8444-444444444444";
 export const CONTRACT_LISTING_SLUG = "honda-e2e-cb500f-helsinki";
+export const GEAR_LISTING_ID = "e2egear1";
+export const GEAR_LISTING_UUID = "55555555-5555-4555-8555-555555555555";
 
 export default async function globalSetup() {
 	if (!process.env.DATABASE_URL) {
@@ -90,6 +92,36 @@ export default async function globalSetup() {
 	const makeId = await seedListings(userId);
 	await seedAdminListings(userId, makeId);
 	await seedContractListing(userId, makeId);
+	await seedGearListing(userId);
+}
+
+async function seedGearListing(ownerId: string) {
+	const { db } = await import("../src/lib/db/index");
+	await db.deleteFrom("listing").where("id", "=", GEAR_LISTING_UUID).execute();
+	await db
+		.insertInto("listing")
+		.values({
+			id: GEAR_LISTING_UUID,
+			short_id: GEAR_LISTING_ID,
+			owner_id: ownerId,
+			title: "E2E Seed Shoei NXR2",
+			category: "gear",
+			city: "Helsinki",
+			region: "uusimaa",
+			postal_code: null,
+			description: "Dedicated gear fixture.",
+			expires_at: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000),
+		})
+		.execute();
+	await db
+		.insertInto("listing_gear")
+		.values({
+			listing_id: GEAR_LISTING_UUID,
+			gear_type: "helmet",
+			condition: "good",
+			price: 22000,
+		})
+		.execute();
 }
 
 async function seedContractListing(ownerId: string, makeId: string) {
@@ -256,7 +288,7 @@ async function seedListings(ownerId: string) {
 			short_id: SEEDED_LISTING_ID,
 			owner_id: ownerId,
 			title: SEEDED_LISTING_TITLE,
-			category: "rental",
+			category: "sale",
 			make_id: e2eMake.id,
 			model_id: null,
 			year: 2022,
@@ -275,13 +307,12 @@ async function seedListings(ownerId: string) {
 		.execute();
 
 	await db
-		.insertInto("listing_rental")
+		.insertInto("listing_sale")
 		.values({
 			listing_id: SEEDED_LISTING_UUID,
-			price_per_day: 5500,
-			price_per_week: 30000,
-			price_description: null,
-			mileage_limit: 200,
+			price: 550000,
+			condition: "good",
+			km_driven: 12000,
 		})
 		.execute();
 
@@ -305,7 +336,7 @@ async function seedAdminListings(ownerId: string, makeId: string) {
 				short_id: target.short_id,
 				owner_id: ownerId,
 				title: target.title,
-				category: "rental",
+				category: "sale",
 				make_id: makeId,
 				model_id: null,
 				year: 2023,
@@ -323,13 +354,12 @@ async function seedAdminListings(ownerId: string, makeId: string) {
 			})
 			.execute();
 		await db
-			.insertInto("listing_rental")
+			.insertInto("listing_sale")
 			.values({
 				listing_id: target.id,
-				price_per_day: 4500,
-				price_per_week: 25000,
-				price_description: null,
-				mileage_limit: 200,
+				price: 450000,
+				condition: "good",
+				km_driven: 8000,
 			})
 			.execute();
 	}

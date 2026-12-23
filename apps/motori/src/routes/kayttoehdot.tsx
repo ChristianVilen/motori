@@ -12,7 +12,7 @@ function Kayttoehdot() {
 	return (
 		<article className="mx-auto max-w-3xl px-4 py-10">
 			<h1 className="font-heading text-3xl font-bold text-foreground">Käyttöehdot</h1>
-			<p className="mt-2 text-sm text-muted">Päivitetty viimeksi: 19.4.2025</p>
+			<p className="mt-2 text-sm text-muted">Päivitetty viimeksi: 23.12.2026</p>
 
 			<p className="mt-6 text-sm text-foreground">
 				Rekisteröitymällä Motori-palveluun tai julkaisemalla ilmoituksen hyväksyt nämä käyttöehdot.
@@ -23,27 +23,26 @@ function Kayttoehdot() {
 				<h2 className="font-heading text-xl font-semibold text-foreground">1. Määritelmät</h2>
 				<ul className="mt-3 space-y-2 text-sm text-foreground">
 					<li>
-						<strong>Palvelu</strong> – Motori-verkkosivusto (motori.fi), joka toimii moottoripyörien
-						vuokrausilmoitusten alustana.
+						<strong>Palvelu</strong> – Motori-verkkosivusto (motori.fi), joka toimii
+						moottoripyörien, ajovarusteiden ja varaosien myynti-ilmoitusten alustana.
 					</li>
 					<li>
 						<strong>Käyttäjä</strong> – kaikki palveluun rekisteröityneet tai sitä selailevat
 						henkilöt.
 					</li>
 					<li>
-						<strong>Vuokralleantaja</strong> – käyttäjä, joka julkaisee moottoripyörän
-						vuokrausilmoituksen.
+						<strong>Myyjä</strong> – käyttäjä, joka julkaisee myynti-ilmoituksen.
 					</li>
 					<li>
-						<strong>Vuokraaja</strong> – käyttäjä, joka ottaa yhteyttä vuokralleantajaan vuokrauksen
-						sopimiseksi.
+						<strong>Ostaja</strong> – käyttäjä, joka ottaa yhteyttä myyjään kaupan sopimiseksi.
 					</li>
 					<li>
-						<strong>Ilmoitus</strong> – vuokralleantajan julkaisema moottoripyörän vuokraustarjous.
+						<strong>Ilmoitus</strong> – myyjän julkaisema myyntitarjous moottoripyörästä,
+						ajovarusteesta tai varaosasta.
 					</li>
 					<li>
-						<strong>Sopimus</strong> – vuokralleantajan ja vuokraajan välinen vuokrasopimus, johon
-						Motori ei ole osapuolena.
+						<strong>Sopimus</strong> – myyjän ja ostajan välinen kauppasopimus, johon Motori ei ole
+						osapuolena.
 					</li>
 				</ul>
 			</section>
@@ -52,12 +51,12 @@ function Kayttoehdot() {
 				<h2 className="font-heading text-xl font-semibold text-foreground">2. Yleiset ehdot</h2>
 				<div className="mt-3 space-y-3 text-sm text-foreground">
 					<p>
-						Motori on ilmoitusalusta, joka mahdollistaa yksityishenkilöiden välisen moottoripyörien
-						vuokrauksen. Motori ei ole osapuolena käyttäjien välisissä sopimuksissa eikä vastaa
-						niiden täytäntöönpanosta.
+						Motori on ilmoitusalusta, jolla käyttäjät voivat ostaa ja myydä moottoripyöriä,
+						ajovarusteita ja varaosia. Motori ei ole osapuolena käyttäjien välisissä sopimuksissa
+						eikä vastaa niiden täytäntöönpanosta.
 					</p>
 					<p>
-						Käyttäjät julkaisevat ilmoituksia ja sopivat vuokrauksista keskenään omalla vastuullaan.
+						Käyttäjät julkaisevat ilmoituksia ja sopivat kaupoista keskenään omalla vastuullaan.
 						Motori toimii ainoastaan teknisenä alustana.
 					</p>
 					<p>
@@ -79,8 +78,8 @@ function Kayttoehdot() {
 							julkaistessaan
 						</li>
 						<li>
-							julkaisemaan ilmoituksia ainoastaan ajoneuvoista, joiden vuokraukseen hänellä on
-							oikeus
+							julkaisemaan ilmoituksia ainoastaan ajoneuvoista ja tavaroista, joiden myyntiin
+							hänellä on oikeus
 						</li>
 						<li>noudattamaan Suomen lakia palvelua käyttäessään</li>
 						<li>olemaan käyttämättä palvelua laittomiin tarkoituksiin tai petokseen</li>
@@ -95,8 +94,8 @@ function Kayttoehdot() {
 				<h2 className="font-heading text-xl font-semibold text-foreground">4. Vastuunrajoitus</h2>
 				<div className="mt-3 space-y-3 text-sm text-foreground">
 					<p>
-						Motori ei vastaa käyttäjien välisistä sopimuksista, ajoneuvojen kunnosta,
-						vakuutusasioista eikä vuokrauksen aikana mahdollisesti aiheutuvista vahingoista.
+						Motori ei vastaa käyttäjien välisistä sopimuksista, myytävien ajoneuvojen ja tavaroiden
+						kunnosta, vakuutusasioista eikä kaupoista mahdollisesti aiheutuvista vahingoista.
 						Käyttäjät vastaavat näistä itse.
 					</p>
 					<p>

@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { gearSection } from "./section-gear";
 import { partSection } from "./section-part";
-import { rentalSection } from "./section-rental";
 import { saleSection } from "./section-sale";
 import type { MotorcyclePayload, SharedPayload } from "./types";
 
@@ -23,40 +22,12 @@ const moto: MotorcyclePayload = {
 	required_license: "A2",
 };
 
-describe("rentalSection", () => {
-	it("defaults are empty when initial is missing or wrong category", () => {
-		expect(rentalSection.defaultValues(undefined).price_per_day).toBe("");
-		expect(rentalSection.defaultValues({ category: "sale", price: 1 } as never).price_per_day).toBe(
-			"",
-		);
-	});
-
-	it("hydrates defaults from a rental initial value", () => {
-		const v = rentalSection.defaultValues({
-			category: "rental",
-			price_per_day: 50,
-			mileage_limit: 200,
-		} as never);
-		expect(v.price_per_day).toBe(50);
-		expect(v.mileage_limit).toBe(200);
-	});
-
-	it("toPayload produces the rental discriminated branch", () => {
-		const value = rentalSection.defaultValues({
-			category: "rental",
-			price_per_day: 50,
-		} as never);
-		const payload = rentalSection.toPayload(shared, value, moto);
-		expect(payload.category).toBe("rental");
-		expect(payload.title).toBe("T");
-		expect(payload.price_per_day).toBe(50);
-		expect(payload.make_id).toBe("m1");
-		expect(payload.year).toBe(2020);
-		expect(payload.images).toEqual([]);
-	});
-});
-
 describe("saleSection", () => {
+	it("defaults are empty when initial is missing or wrong category", () => {
+		expect(saleSection.defaultValues(undefined).sale_price).toBe("");
+		expect(saleSection.defaultValues({ category: "gear", price: 1 } as never).sale_price).toBe("");
+	});
+
 	it("hydrates defaults and toPayload preserves discriminated branch", () => {
 		const v = saleSection.defaultValues({
 			category: "sale",
@@ -67,6 +38,9 @@ describe("saleSection", () => {
 		} as never);
 		const payload = saleSection.toPayload(shared, v, moto);
 		expect(payload.category).toBe("sale");
+		expect(payload.title).toBe("T");
+		expect(payload.year).toBe(2020);
+		expect(payload.images).toEqual([]);
 		expect(payload.price).toBe(800000);
 		expect(payload.condition).toBe("good");
 		expect(payload.km_driven).toBe(12000);
@@ -95,7 +69,7 @@ describe("saleSection", () => {
 
 describe("gearSection", () => {
 	it("ignores initial values from the wrong category", () => {
-		const v = gearSection.defaultValues({ category: "rental", make_id: "m1" } as never);
+		const v = gearSection.defaultValues({ category: "sale", make_id: "m1" } as never);
 		expect(v.gear_gear_type).toBe("");
 		expect(v.gear_price).toBe("");
 	});
@@ -152,12 +126,7 @@ describe("partSection", () => {
 
 describe("section field keys are unique across sections", () => {
 	it("no field key collisions between any sections", () => {
-		const all = [
-			...rentalSection.fieldKeys,
-			...saleSection.fieldKeys,
-			...gearSection.fieldKeys,
-			...partSection.fieldKeys,
-		];
+		const all = [...saleSection.fieldKeys, ...gearSection.fieldKeys, ...partSection.fieldKeys];
 		expect(new Set(all).size).toBe(all.length);
 	});
 });

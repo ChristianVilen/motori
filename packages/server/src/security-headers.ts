@@ -5,42 +5,26 @@ const storagePublicUrl = process.env.STORAGE_PUBLIC_URL ?? "";
 const isProd = process.env.NODE_ENV === "production";
 
 export interface SecurityHeadersOptions {
-	/** Adds 'wasm-unsafe-eval' to script-src — needed by talli's scanner (OpenCV.js WASM). */
-	allowWasm?: boolean;
-	/** Extra origins for connect-src — talli's sign-out fetch goes cross-origin to motori. */
-	connectSrc?: string[];
 	imgSrc?: string[];
 }
 
-function buildCsp(
-	nonce: string | undefined,
-	allowWasm: boolean,
-	connectSrc: string[],
-	imgSrc: string,
-): string {
+function buildCsp(nonce: string | undefined, imgSrc: string): string {
 	// In dev, Vite injects HMR/refresh inline scripts without nonces, so we fall
-	// back to 'unsafe-inline' + 'unsafe-eval' (Zod v4 uses new Function at runtime;
-	// 'unsafe-eval' also permits WASM). In prod, every inline <script> must carry
-	// the request nonce.
-	const scriptSrc = isProd
-		? `'self' 'nonce-${nonce}'${allowWasm ? " 'wasm-unsafe-eval'" : ""}`
-		: "'self' 'unsafe-inline' 'unsafe-eval'";
+	// back to 'unsafe-inline' + 'unsafe-eval' (Zod v4 uses new Function at runtime).
+	// In prod, every inline <script> must carry the request nonce.
+	const scriptSrc = isProd ? `'self' 'nonce-${nonce}'` : "'self' 'unsafe-inline' 'unsafe-eval'";
 	return [
 		"default-src 'self'",
 		`script-src ${scriptSrc}`,
 		"style-src 'self' 'unsafe-inline'",
 		"font-src 'self' data:",
 		`img-src ${imgSrc}`,
-		`connect-src ${["'self'", ...connectSrc].join(" ")}`,
+		"connect-src 'self'",
 		"frame-ancestors 'none'",
 	].join("; ");
 }
 
-export function createSecurityHeadersMiddleware({
-	allowWasm = false,
-	connectSrc = [],
-	imgSrc = [],
-}: SecurityHeadersOptions = {}) {
+export function createSecurityHeadersMiddleware({ imgSrc = [] }: SecurityHeadersOptions = {}) {
 	const imageSources = ["'self'", "blob:", "data:", storagePublicUrl, ...imgSrc]
 		.filter(Boolean)
 		.join(" ");
@@ -57,7 +41,7 @@ export function createSecurityHeadersMiddleware({
 		h.set("X-Frame-Options", "DENY");
 		h.set("Referrer-Policy", "strict-origin-when-cross-origin");
 		h.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
-		h.set("Content-Security-Policy", buildCsp(nonce, allowWasm, connectSrc, imageSources));
+		h.set("Content-Security-Policy", buildCsp(nonce, imageSources));
 		if (isProd) {
 			h.set("Strict-Transport-Security", "max-age=63072000; includeSubDomains; preload");
 		}

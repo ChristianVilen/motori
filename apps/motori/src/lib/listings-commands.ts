@@ -1,27 +1,21 @@
 import { LISTING_EXPIRY_DAYS } from "~/lib/constants";
 import { eurosToCents } from "~/lib/currency";
-import type { GearType, ListingCategory } from "~/lib/db/schema";
+import type { GearType } from "~/lib/db/schema";
 import { AppError } from "~/lib/errors";
 import { generateShortId } from "~/lib/slug";
-import type {
-	GearFormData,
-	ListingFormData,
-	PartFormData,
-	RentalFormData,
-	SaleFormData,
-} from "~/lib/validators";
+import type { GearFormData, ListingFormData, PartFormData, SaleFormData } from "~/lib/validators";
 
 const getDb = async () => (await import("~/lib/db/index")).db;
 
 // Listing columns editable by both create and update. Bike fields are nulled for
 // gear/part. Create layers id/owner/timestamps on top; update adds updated_at.
-// `bike` is an aliased condition so TS narrows data.make_id etc. to the bike variants.
+// `bike` is an aliased condition so TS narrows data.make_id etc. to the sale variant.
 function editableListingColumns(data: ListingFormData) {
-	const bike = data.category === "sale" || data.category === "rental";
+	const bike = data.category === "sale";
 	return {
 		title: data.title,
 		make_id: bike ? data.make_id : null,
-		model_id: bike ? (data.model_id ?? null) : null,
+		model_id: bike ? data.model_id : null,
 		year: bike ? data.year : null,
 		engine_cc: bike ? (data.engine_cc ?? null) : null,
 		required_license: bike ? (data.required_license ?? null) : null,
@@ -35,13 +29,6 @@ function editableListingColumns(data: ListingFormData) {
 
 // Child-table column values shared by create (insert) and update (set).
 // Callers add listing_id for inserts; updates match on it in the where clause.
-const rentalValues = (data: RentalFormData) => ({
-	price_per_day: eurosToCents(data.price_per_day),
-	price_per_week: data.price_per_week ? eurosToCents(data.price_per_week) : null,
-	price_per_weekend: data.price_per_weekend ? eurosToCents(data.price_per_weekend) : null,
-	price_description: data.price_description ?? null,
-	mileage_limit: data.mileage_limit ?? null,
-});
 const saleValues = (data: SaleFormData) => ({
 	price: eurosToCents(data.price),
 	condition: data.condition,
@@ -85,7 +72,7 @@ export async function createListing(
 	const id = crypto.randomUUID();
 	const shortId = generateShortId();
 	const expiresAt = new Date(Date.now() + LISTING_EXPIRY_DAYS * 24 * 60 * 60 * 1000);
-	const bike = data.category === "sale" || data.category === "rental";
+	const bike = data.category === "sale";
 
 	await db.transaction().execute(async (trx) => {
 		await trx
@@ -102,12 +89,7 @@ export async function createListing(
 			})
 			.execute();
 
-		if (data.category === "rental") {
-			await trx
-				.insertInto("listing_rental")
-				.values({ listing_id: id, ...rentalValues(data) })
-				.execute();
-		} else if (data.category === "sale") {
+		if (data.category === "sale") {
 			await trx
 				.insertInto("listing_sale")
 				.values({ listing_id: id, ...saleValues(data) })
@@ -148,7 +130,7 @@ export async function createListing(
 					.where("id", "=", data.make_id)
 					.executeTakeFirst()
 			: Promise.resolve(null),
-		bike && data.model_id
+		bike
 			? db
 					.selectFrom("motorcycle_model")
 					.select(["name"])
@@ -207,13 +189,7 @@ export async function updateListing(
 			.where("listing_id", "=", id)
 			.execute();
 
-		if (data.category === "rental") {
-			await trx
-				.updateTable("listing_rental")
-				.set(rentalValues(data))
-				.where("listing_id", "=", id)
-				.execute();
-		} else if (data.category === "sale") {
+		if (data.category === "sale") {
 			await trx
 				.updateTable("listing_sale")
 				.set(saleValues(data))
@@ -270,10 +246,9 @@ const ALLOWED_STATUS_CHANGES: readonly ListingStatusChange[] = [
 ];
 
 // Pure seam for status transitions: runtime whitelist (TS enums are erased, so
-// crafted requests must be caught here), sold is a sale/gear/part concept only,
-// and re-activation resets the expiry clock so nothing comes back live stale.
+// crafted requests must be caught here), and re-activation resets the expiry
+// clock so nothing comes back live stale.
 export function buildStatusUpdate(
-	category: ListingCategory,
 	status: ListingStatusChange,
 	now: Date,
 ): {
@@ -283,9 +258,6 @@ export function buildStatusUpdate(
 	expiry_notified_at?: null;
 } {
 	if (!ALLOWED_STATUS_CHANGES.includes(status)) {
-		throw new AppError("listing.invalidStatus");
-	}
-	if (status === "sold" && category === "rental") {
 		throw new AppError("listing.invalidStatus");
 	}
 	if (status === "active") {
@@ -307,7 +279,7 @@ export async function setListingStatus(
 	const db = await getDb();
 	const listing = await db
 		.selectFrom("listing")
-		.select(["owner_id", "category"])
+		.select("owner_id")
 		.where("id", "=", id)
 		.executeTakeFirst();
 
@@ -317,7 +289,7 @@ export async function setListingStatus(
 
 	const result = await db
 		.updateTable("listing")
-		.set(buildStatusUpdate(listing.category, status, new Date()))
+		.set(buildStatusUpdate(status, new Date()))
 		.where("id", "=", id)
 		.where("owner_id", "=", ownerId)
 		.executeTakeFirst();

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { executeQueue, resetDbMock, whereCalls } from "~/test/kysely-mock";
+import { executeQueue, resetDbMock } from "~/test/kysely-mock";
 
 vi.mock("~/lib/db/index", async () => (await import("~/test/kysely-mock")).dbModuleMock());
 
@@ -58,13 +58,5 @@ describe("sendListingExpiryWarnings", () => {
 		const args = sendEmail.mock.calls[0][0] as { html: string; text: string };
 		expect(args.html).toContain(`${SITE_URL}/omat`);
 		expect(args.text).toContain(`${SITE_URL}/omat`);
-	});
-
-	it("only warns sale, gear, and part listings — rental never expires", async () => {
-		executeQueue.push([]);
-
-		await sendListingExpiryWarnings();
-
-		expect(whereCalls).toContainEqual(["listing.category", "in", ["sale", "gear", "part"]]);
 	});
 });

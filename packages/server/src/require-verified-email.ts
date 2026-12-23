@@ -11,9 +11,8 @@ export interface RequireVerifiedEmailOpts {
 
 /**
  * Function middleware that rejects unauthenticated (401) or unverified (403)
- * callers. Each app supplies its own `getSession` and error factory (motori uses
- * i18n codes, talli uses Finnish strings); the status-code/verification logic is
- * shared so it can't drift.
+ * callers. The app supplies its own `getSession` and error factory; the
+ * status-code/verification logic is shared.
  */
 export function createRequireVerifiedEmail(opts: RequireVerifiedEmailOpts) {
 	return createMiddleware({ type: "function" }).server(async ({ next }) => {

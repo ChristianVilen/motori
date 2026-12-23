@@ -6,7 +6,7 @@ import { formatEur, useTranslation } from "~/lib/i18n";
 import { revealListingPhone } from "~/lib/listings-detail";
 import { MessageSellerButton } from "./message-seller-button";
 
-interface NonRentalSidebarProps {
+interface ListingSidebarProps {
 	price: number | undefined;
 	listing: Listing;
 	isOwner: boolean;
@@ -19,7 +19,7 @@ const primary =
 const outline =
 	"inline-flex min-h-11 items-center justify-center rounded-full border border-foreground bg-card px-4 text-sm font-semibold hover:bg-muted-light";
 
-export function OwnerActions({ listingShortId }: { listingShortId: string }) {
+function OwnerActions({ listingShortId }: { listingShortId: string }) {
 	const { t } = useTranslation("listings");
 	return (
 		<div className="mt-5 flex flex-wrap gap-2 min-[900px]:mt-0">
@@ -38,13 +38,13 @@ export function OwnerActions({ listingShortId }: { listingShortId: string }) {
 	);
 }
 
-export function NonRentalSidebar({
+export function ListingSidebar({
 	listing,
 	isOwner,
 	ownerPhoneVisible,
 	price,
 	currentUserId,
-}: NonRentalSidebarProps) {
+}: ListingSidebarProps) {
 	const { t, i18n } = useTranslation("listings");
 	const pathname = useRouterState({ select: (s) => s.location.pathname });
 	const [phone, setPhone] = useState<string | null>(null);

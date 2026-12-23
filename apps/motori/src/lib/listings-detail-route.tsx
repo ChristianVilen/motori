@@ -1,5 +1,4 @@
-// Factory for the three non-rental category detail routes (sale, gear, part).
-// Rental has its own route file (booking form + mobile bar).
+// Factory for the category detail routes (sale, gear, part).
 //
 // The factory holds the duplicated server fn + loader + component + notFoundComponent.
 // Each route file owns its createFileRoute path (the codegen reads the literal
@@ -10,30 +9,27 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import type { ReactNode } from "react";
 import { ListingDetailShell } from "~/components/listings/listing-detail-shell";
+import type { ListingCategory } from "~/lib/db/schema";
 import { useTranslation } from "~/lib/i18n";
 import { getListingForDisplay, type ListingForDisplay, recordView } from "~/lib/listings-detail";
-import { getReviewSummaryForUser } from "~/lib/reviews.server";
 import { getSession } from "~/lib/session";
 import { z } from "~/lib/zod";
 
-type ReviewSummary = { averageRating: number | null; reviewCount: number };
-
 type LoaderResult = ListingForDisplay & {
-	ownerReviewSummary: ReviewSummary;
 	session: { user: { id: string; email: string } } | null;
 };
 
 type HeadInput = LoaderResult;
 
-interface DefineCategoryDetailRouteArgs<C extends "sale" | "gear" | "part"> {
-	category: C;
+interface DefineCategoryDetailRouteArgs {
+	category: ListingCategory;
 	backTo: LinkProps["to"];
 	head: (loaderData: HeadInput | undefined) => Record<string, unknown>;
 }
 
 const categoryDetailInput = z.object({
 	shortId: z.string().min(1).max(20),
-	category: z.enum(["sale", "rental", "gear", "part"]),
+	category: z.enum(["sale", "gear", "part"]),
 });
 
 const getCategoryListing = createServerFn({ method: "GET" })
@@ -49,13 +45,10 @@ const getCategoryListing = createServerFn({ method: "GET" })
 		const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
 		recordView(data.shortId, session?.user.id, ip);
 
-		const ownerReviewSummary = await getReviewSummaryForUser(result.listing.owner_id);
-		return { ...result, ownerReviewSummary };
+		return result;
 	});
 
-export function defineCategoryDetailRoute<C extends "sale" | "gear" | "part">(
-	args: DefineCategoryDetailRouteArgs<C>,
-) {
+export function defineCategoryDetailRoute(args: DefineCategoryDetailRouteArgs) {
 	const { category, backTo, head } = args;
 
 	async function loader({ params }: { params: { listingId: string } }): Promise<LoaderResult> {
@@ -78,7 +71,10 @@ export function defineCategoryDetailRoute<C extends "sale" | "gear" | "part">(
 	function NotFoundComponent(): ReactNode {
 		const { t } = useTranslation("listings");
 		return (
-			<div className="flex min-h-screen flex-col items-center justify-center gap-4">
+			<div
+				data-testid="listing-not-found"
+				className="flex min-h-screen flex-col items-center justify-center gap-4"
+			>
 				<h1 className="font-heading text-2xl font-bold text-foreground">{t("detail.notFound")}</h1>
 			</div>
 		);

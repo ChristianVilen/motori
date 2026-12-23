@@ -3,14 +3,12 @@ import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import type { Kysely } from "kysely";
 import { sql } from "kysely";
-import { expandDateRange } from "~/lib/bookings";
 import type {
 	Database,
 	Listing,
 	ListingGear,
 	ListingImage,
 	ListingPart,
-	ListingRental,
 	ListingSale,
 } from "~/lib/db/schema";
 import { z } from "~/lib/zod";
@@ -24,7 +22,6 @@ export type ListingPartWithCompat = ListingPart & {
 
 export type ListingForDisplay = {
 	listing: Listing;
-	rental: ListingRental | null;
 	sale: ListingSale | null;
 	gear: ListingGear | null;
 	part: ListingPartWithCompat | null;
@@ -40,7 +37,6 @@ export type ListingForDisplay = {
 
 type ListingChildren = {
 	images: ListingImage[];
-	rental: ListingRental | null;
 	sale: ListingSale | null;
 	gear: ListingGear | null;
 	part: ListingPartWithCompat | null;
@@ -50,27 +46,18 @@ const orNull = <T>(p: Promise<T | undefined>): Promise<T | null> => p.then((row)
 
 // Images plus the single populated child table for this listing's category.
 // Only the matching child query fires; the others resolve to null without a round-trip.
-// (selectFrom needs a literal table name to type the row, so the four cases stay inline.)
+// (selectFrom needs a literal table name to type the row, so the three cases stay inline.)
 async function fetchListingChildren(
 	db: Kysely<Database>,
 	listing: { id: string; category: string },
 ): Promise<ListingChildren> {
-	const [images, rental, sale, gear, part] = await Promise.all([
+	const [images, sale, gear, part] = await Promise.all([
 		db
 			.selectFrom("listing_image")
 			.selectAll()
 			.where("listing_id", "=", listing.id)
 			.orderBy("order", "asc")
 			.execute(),
-		listing.category === "rental"
-			? orNull(
-					db
-						.selectFrom("listing_rental")
-						.selectAll()
-						.where("listing_id", "=", listing.id)
-						.executeTakeFirst(),
-				)
-			: null,
 		listing.category === "sale"
 			? orNull(
 					db
@@ -113,7 +100,7 @@ async function fetchListingChildren(
 				)
 			: null,
 	]);
-	return { images, rental, sale, gear, part };
+	return { images, sale, gear, part };
 }
 
 export async function getListingForDisplay(shortId: string): Promise<ListingForDisplay | null> {
@@ -181,7 +168,6 @@ export const revealListingPhone = createServerFn({ method: "GET" })
 			.select("profile.phone")
 			.where("listing.id", "=", id)
 			.where("listing.status", "=", "active")
-			.where("listing.category", "!=", "rental")
 			.where("profile.show_phone", "=", true)
 			.executeTakeFirst();
 		return contact?.phone?.trim() || null;
@@ -189,7 +175,6 @@ export const revealListingPhone = createServerFn({ method: "GET" })
 
 export type ListingForEdit = {
 	listing: Listing;
-	rental: ListingRental | null;
 	sale: ListingSale | null;
 	gear: ListingGear | null;
 	part: ListingPart | null;
@@ -227,48 +212,6 @@ export async function getListingForEdit(
 		modelName: modelName ?? null,
 	};
 }
-
-export const getListingAvailability = createServerFn({ method: "GET" })
-	.inputValidator((listingId: string) => listingId)
-	.handler(async ({ data: listingId }) => {
-		const db = await getDb();
-		const [listing, exceptions, confirmed] = await Promise.all([
-			db
-				.selectFrom("listing_rental")
-				.select(["availability_default"])
-				.where("listing_id", "=", listingId)
-				.executeTakeFirst(),
-			db
-				.selectFrom("listing_availability_exception")
-				.select([sql<string>`to_char(date, 'YYYY-MM-DD')`.as("date")])
-				.where("listing_id", "=", listingId)
-				.execute(),
-			db
-				.selectFrom("booking")
-				.select([
-					sql<string>`to_char(start_date, 'YYYY-MM-DD')`.as("start_date"),
-					sql<string>`to_char(end_date, 'YYYY-MM-DD')`.as("end_date"),
-				])
-				.where("listing_id", "=", listingId)
-				.where("status", "=", "confirmed")
-				.execute(),
-		]);
-
-		if (!listing) {
-			return { availability_default: "open", exception_dates: [], booked_dates: [] };
-		}
-
-		const bookedDates: string[] = [];
-		for (const row of confirmed) {
-			bookedDates.push(...expandDateRange(row.start_date, row.end_date));
-		}
-
-		return {
-			availability_default: listing.availability_default,
-			exception_dates: exceptions.map((e) => e.date),
-			booked_dates: bookedDates,
-		};
-	});
 
 const VIEW_DEDUP_MAX = 10_000;
 const viewedRecently = new Set<string>();

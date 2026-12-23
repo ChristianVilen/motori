@@ -5,7 +5,7 @@ import { waitForHydration } from "../helpers";
 
 const PAGES = [
 	{ name: "Home", path: "/" },
-	{ name: "Browse listings", path: "/pyorat/vuokraus" },
+	{ name: "Browse listings", path: "/pyorat/myynti" },
 	{ name: "Login", path: "/kirjaudu" },
 	{ name: "Register", path: "/rekisteroidy" },
 	{ name: "Forgot password", path: "/unohdin-salasanan" },
@@ -33,7 +33,7 @@ for (const { name, path } of PAGES) {
 	});
 }
 
-for (const cat of ["sale", "gear", "part", "rental"] as const) {
+for (const cat of ["sale", "gear", "part"] as const) {
 	test(`Listing form (${cat}) with validation errors has no critical a11y violations`, async ({
 		authenticatedPage: page,
 	}) => {

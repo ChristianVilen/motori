@@ -11,7 +11,7 @@ import { csrfOnly } from "~/lib/middleware";
 const PAGE_SIZE = 25;
 const MAX_BULK_IDS = 100;
 
-const VALID_STATUSES = ["active", "paused", "rented", "removed"] as const;
+const VALID_STATUSES = ["active", "paused", "removed"] as const;
 type ListingStatus = (typeof VALID_STATUSES)[number];
 
 function escapeLike(value: string) {
@@ -170,7 +170,6 @@ function ListingsPage() {
 					<option value="">All statuses</option>
 					<option value="active">Active</option>
 					<option value="paused">Paused</option>
-					<option value="rented">Rented</option>
 					<option value="removed">Removed</option>
 				</select>
 				<form
@@ -311,7 +310,6 @@ function StatusBadge({ status }: { status: string }) {
 	const colors: Record<string, string> = {
 		active: "bg-success/10 text-success",
 		paused: "bg-muted-light text-foreground",
-		rented: "bg-muted-light text-foreground",
 		removed: "bg-destructive/10 text-destructive",
 	};
 	return (

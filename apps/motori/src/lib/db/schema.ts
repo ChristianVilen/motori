@@ -58,7 +58,7 @@ export interface MotorcycleModelTable {
 export type MotorcycleMake = Selectable<MotorcycleMakeTable>;
 export type MotorcycleModel = Selectable<MotorcycleModelTable>;
 
-export type ListingCategory = "sale" | "rental" | "gear" | "part";
+export type ListingCategory = "sale" | "gear" | "part";
 
 export interface ListingTable {
 	id: string;
@@ -76,7 +76,7 @@ export interface ListingTable {
 	region: string;
 	postal_code: string | null;
 	description: string;
-	status: Generated<"active" | "paused" | "sold" | "rented" | "removed" | "expired">;
+	status: Generated<"active" | "paused" | "sold" | "removed" | "expired">;
 	view_count: Generated<number>;
 	expires_at: ColumnType<Date, Date | undefined, Date> | null;
 	expiry_notified_at: ColumnType<Date, Date | undefined, Date> | null;
@@ -100,20 +100,6 @@ export interface ListingImageTable {
 
 export type ListingImage = Selectable<ListingImageTable>;
 export type NewListingImage = Insertable<ListingImageTable>;
-
-export interface ListingRentalTable {
-	listing_id: string;
-	price_per_day: number; // EUR cents
-	price_per_week: number | null;
-	price_per_weekend: number | null;
-	price_description: string | null;
-	mileage_limit: number | null;
-	availability_default: Generated<"open" | "closed">;
-}
-
-export type ListingRental = Selectable<ListingRentalTable>;
-export type NewListingRental = Insertable<ListingRentalTable>;
-export type ListingRentalUpdate = Updateable<ListingRentalTable>;
 
 export interface ListingSaleTable {
 	listing_id: string;
@@ -195,54 +181,6 @@ export interface ReportTable {
 export type Report = Selectable<ReportTable>;
 export type NewReport = Insertable<ReportTable>;
 
-export type BookingStatus = "pending" | "confirmed" | "rejected" | "expired" | "cancelled";
-
-export interface BookingTable {
-	id: Generated<string>;
-	short_id: string;
-	listing_id: string;
-	renter_user_id: string;
-	// `date` columns: pg returns Date by default. We use string YYYY-MM-DD on the wire
-	// for clarity (no TZ confusion). When selecting, cast with `sql<string>` (see bookings.ts).
-	start_date: string;
-	end_date: string;
-	message: string | null;
-	conversation_id: string | null;
-	status: Generated<BookingStatus>;
-	rejection_reason: string | null;
-	responded_at: ColumnType<Date, Date | undefined, Date> | null;
-	created_at: ColumnType<Date, Date | undefined, Date>;
-	updated_at: ColumnType<Date, Date | undefined, Date>;
-}
-
-export type Booking = Selectable<BookingTable>;
-export type NewBooking = Insertable<BookingTable>;
-export type BookingUpdate = Updateable<BookingTable>;
-
-export interface ListingAvailabilityExceptionTable {
-	listing_id: string;
-	date: string; // YYYY-MM-DD, see note on BookingTable
-	created_at: ColumnType<Date, Date | undefined, Date>;
-}
-
-export type ListingAvailabilityException = Selectable<ListingAvailabilityExceptionTable>;
-export type NewListingAvailabilityException = Insertable<ListingAvailabilityExceptionTable>;
-
-export interface ReviewTable {
-	id: Generated<string>;
-	booking_id: string;
-	reviewer_id: string;
-	target_user_id: string;
-	rating: number;
-	comment: string | null;
-	created_at: ColumnType<Date, Date | undefined, never>;
-}
-
-export type Review = Selectable<ReviewTable>;
-export type NewReview = Insertable<ReviewTable>;
-
-export type MessageKind = "text" | "booking_request";
-
 export interface ConversationTable {
 	id: Generated<string>;
 	listing_id: string;
@@ -262,9 +200,7 @@ export interface MessageTable {
 	id: Generated<string>;
 	conversation_id: string;
 	sender_id: string;
-	kind: Generated<MessageKind>;
 	body: string;
-	booking_id: string | null;
 	created_at: ColumnType<Date, Date | undefined, Date>;
 }
 
@@ -292,16 +228,12 @@ export interface Database {
 	motorcycle_model: MotorcycleModelTable;
 	listing: ListingTable;
 	listing_image: ListingImageTable;
-	listing_rental: ListingRentalTable;
 	listing_sale: ListingSaleTable;
 	listing_gear: ListingGearTable;
 	listing_part: ListingPartTable;
 	favorite: FavoriteTable;
 	saved_search: SavedSearchTable;
 	report: ReportTable;
-	booking: BookingTable;
-	listing_availability_exception: ListingAvailabilityExceptionTable;
-	review: ReviewTable;
 	conversation: ConversationTable;
 	message: MessageTable;
 	user_block: UserBlockTable;

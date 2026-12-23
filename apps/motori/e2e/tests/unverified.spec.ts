@@ -74,8 +74,8 @@ test.describe("Unverified user flow", () => {
 	});
 
 	test("unverified user can still browse listings", async () => {
-		await page.goto("/pyorat/vuokraus");
+		await page.goto("/pyorat/myynti");
 		await waitForHydration(page);
-		await expect(page).toHaveURL(/\/pyorat\/vuokraus/);
+		await expect(page).toHaveURL(/\/pyorat\/myynti/);
 	});
 });

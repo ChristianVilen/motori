@@ -9,9 +9,9 @@
 	"scripts": {
 		"dev": "bash scripts/dev.sh",
 		"dev:down": "docker compose down",
-		"build": "pnpm --filter ${DEPLOY_APP:-motori} build",
-		"start": "pnpm --filter ${DEPLOY_APP:-motori} start",
-		"db:migrate": "pnpm --filter ${DEPLOY_APP:-motori} db:migrate",
+		"build": "pnpm --filter motori build",
+		"start": "pnpm --filter motori start",
+		"db:migrate": "pnpm --filter motori db:migrate",
 		"db:seed": "pnpm --filter motori db:seed",
 		"db:codegen": "pnpm --filter motori db:codegen",
 		"notify:expiry": "pnpm --filter motori notify:expiry",
@@ -24,8 +24,7 @@
 		"format:fix": "biome format --write .",
 		"test": "pnpm -r test",
 		"test:e2e": "pnpm --filter motori test:e2e",
-		"test:e2e:ui": "pnpm --filter motori test:e2e:ui",
-		"test:e2e:talli": "pnpm --filter talli test:e2e"
+		"test:e2e:ui": "pnpm --filter motori test:e2e:ui"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.5.15"

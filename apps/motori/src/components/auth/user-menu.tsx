@@ -4,7 +4,6 @@ import { useTranslation } from "~/lib/i18n";
 
 const links = [
 	{ to: "/omat", key: "nav.myListings", id: "nav-dashboard" },
-	{ to: "/omat/varaukset", key: "nav.bookings", id: "nav-bookings" },
 	{ to: "/omat/haut", key: "nav.savedSearches", id: "nav-saved-searches" },
 	{ to: "/profiili/asetukset", key: "nav.settings", id: "nav-settings" },
 ] as const;

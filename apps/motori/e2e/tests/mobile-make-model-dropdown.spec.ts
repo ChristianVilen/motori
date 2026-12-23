@@ -4,7 +4,7 @@ import { waitForHydration } from "../helpers";
 test.beforeEach(async ({ authenticatedPage: page }) => {
 	await page.goto("/ilmoitukset/uusi");
 	await waitForHydration(page);
-	await page.getByTestId("category-tile-rental").click();
+	await page.getByTestId("category-tile-sale").click();
 });
 
 test("make and model text fields stay at 16px on a phone", async ({ authenticatedPage: page }) => {

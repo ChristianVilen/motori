@@ -1,4 +1,4 @@
-// Shared motorcycle fields rendered for sale + rental categories.
+// Motorcycle fields rendered for the sale category.
 // Owns: title, make/model, year, engine_cc, motorcycle_type, required_license.
 
 import { Input } from "@motori/ui/input";
@@ -13,15 +13,9 @@ interface MotorcycleFieldsProps {
 	form: any;
 	initialMakeId: string | null;
 	initialModelId: string | null;
-	modelRequired?: boolean;
 }
 
-export function MotorcycleFields({
-	form,
-	initialMakeId,
-	initialModelId,
-	modelRequired,
-}: MotorcycleFieldsProps) {
+export function MotorcycleFields({ form, initialMakeId, initialModelId }: MotorcycleFieldsProps) {
 	const { t } = useTranslation("listings");
 
 	return (
@@ -49,7 +43,7 @@ export function MotorcycleFields({
 									onModelChange={(id) => modelField.handleChange(id)}
 									makeError={makeField.state.meta.errors[0]}
 									modelError={modelField.state.meta.errors[0]}
-									modelRequired={modelRequired}
+									modelRequired
 								/>
 							)}
 						</form.Field>

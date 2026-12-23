@@ -5,7 +5,6 @@ import type { Database, ListingCategory } from "~/lib/db/schema";
 // and listings-commands (insert/update) so the category→table dispatch lives
 // in one place instead of being re-spelled in each module.
 export const CATEGORY_CHILD_TABLE = {
-	rental: "listing_rental",
 	sale: "listing_sale",
 	gear: "listing_gear",
 	part: "listing_part",

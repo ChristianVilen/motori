@@ -10,7 +10,7 @@ export interface SharedPayload {
 	images: { url: string; thumbnail_url?: string | null }[];
 }
 
-/** Motorcycle fields shared between rental and sale categories. */
+/** Motorcycle fields, owned by the shell and used by the sale category. */
 export interface MotorcyclePayload {
 	make_id: string;
 	model_id: string | null;

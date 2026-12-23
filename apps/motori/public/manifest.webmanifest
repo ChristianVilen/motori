@@ -1,7 +1,7 @@
 {
 	"name": "Motori",
 	"short_name": "Motori",
-	"description": "Vuokraa moottoripyörä — tai ilmoita omasi vuokralle.",
+	"description": "Osta ja myy moottoripyöriä, ajovarusteita ja varaosia.",
 	"start_url": "/",
 	"scope": "/",
 	"display": "standalone",

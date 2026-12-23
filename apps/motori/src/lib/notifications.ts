@@ -25,7 +25,6 @@ export async function sendListingExpiryWarnings(daysAhead = 7): Promise<number> 
 				"profile.language",
 			])
 			.where("listing.status", "=", "active")
-			.where("listing.category", "in", ["sale", "gear", "part"])
 			.where("listing.expires_at", "is not", null)
 			.where("listing.expires_at", "<=", sql<Date>`now() + make_interval(days => ${daysAhead})`)
 			.where("listing.expires_at", ">", sql<Date>`now()`)

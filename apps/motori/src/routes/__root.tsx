@@ -58,7 +58,7 @@ export const Route = createRootRoute({
 			{
 				name: "description",
 				content:
-					"Osta, myy ja vuokraa moottoripyöriä, varusteita ja osia. Suomalainen motoristien yhteisö.",
+					"Osta ja myy moottoripyöriä, ajovarusteita ja varaosia. Suomalainen motoristien kauppapaikka.",
 			},
 			{
 				name: "theme-color",
@@ -69,7 +69,7 @@ export const Route = createRootRoute({
 			{ property: "og:title", content: `${SITE_NAME} — Motoristien oma yhteisö` },
 			{
 				property: "og:description",
-				content: "Suomalainen moottoripyörien vuokrausilmoitukset.",
+				content: "Osta ja myy moottoripyöriä, ajovarusteita ja varaosia.",
 			},
 			{ property: "og:locale", content: "fi_FI" },
 			{ name: "twitter:card", content: "summary_large_image" },
@@ -275,13 +275,6 @@ function RootDocument({
 										className="hover:text-foreground"
 									>
 										{t("footer.sale")}
-									</Link>
-									<Link
-										to="/pyorat/vuokraus"
-										data-testid="nav-pyorat-vuokraus"
-										className="hover:text-foreground"
-									>
-										{t("footer.rental")}
 									</Link>
 									<Link
 										to="/varusteet"

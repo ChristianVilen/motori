@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Creates Motori's four EU-jurisdiction R2 buckets, connects images.motori.fi to
+# Creates Motori's three EU-jurisdiction R2 buckets, connects images.motori.fi to
 # motori-images and sets the 30-day expiry on motori-backups. Safe to re-run:
 # existing buckets, the domain and the lifecycle rule are skipped. The 14-day
 # bucket lock is opt-in (R2_APPLY_LOCK=1) and is added each time the flag is set:
@@ -20,7 +20,7 @@ export CLOUDFLARE_ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID:-${CF_ACCOUNT_ID:?set CF_A
 
 WRANGLER="pnpm dlx wrangler@4.131.2"
 J=eu
-BUCKETS=(motori-images motori-docs motori-backups motori-observability)
+BUCKETS=(motori-images motori-backups motori-observability)
 
 for b in "${BUCKETS[@]}"; do
   if $WRANGLER r2 bucket info "$b" --jurisdiction $J >/dev/null 2>&1; then

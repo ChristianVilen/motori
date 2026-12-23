@@ -30,20 +30,22 @@ test.describe("Listing lifecycle", () => {
 		await form.fill({
 			title: LISTING_TITLE,
 			make: "Honda",
+			model: "CB500F",
 			year: 2021,
 			motorcycleType: "Naked",
-			pricePerDay: 45,
+			condition: "Hyvä",
+			kmDriven: 12000,
+			price: 5900,
 			city: "Helsinki",
-			region: "Uusimaa",
 			description: "E2E lifecycle test listing — luotu automaattisesti e2e-testillä.",
 		});
 		await form.submitButton.click();
-		await page.waitForURL((url) => /\/pyorat\/vuokraus\/[^/]+\/[^/]+$/.test(url.pathname), {
+		await page.waitForURL((url) => /\/pyorat\/myynti\/[^/]+\/[^/]+$/.test(url.pathname), {
 			timeout: 15000,
 		});
 		await waitForHydration(page);
 
-		const match = page.url().match(/\/pyorat\/vuokraus\/([^/]+)\/[^/]+$/);
+		const match = page.url().match(/\/pyorat\/myynti\/([^/]+)\/[^/]+$/);
 		if (!match) {
 			throw new Error("Could not extract listing short_id from URL");
 		}
@@ -85,7 +87,7 @@ test.describe("Listing lifecycle", () => {
 		const form = new ListingFormPage(page);
 		await form.titleInput.fill(LISTING_TITLE_EDITED);
 		await form.submitButton.click();
-		await page.waitForURL(/\/pyorat\/vuokraus\/[^/]+\/[^/]+$/, { timeout: 15000 });
+		await page.waitForURL(/\/pyorat\/myynti\/[^/]+\/[^/]+$/, { timeout: 15000 });
 		await waitForHydration(page);
 
 		const detail = new ListingDetailPage(page);
