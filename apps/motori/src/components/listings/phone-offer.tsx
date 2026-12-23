@@ -26,7 +26,7 @@ function isValidPhone(phone: string): boolean {
 }
 
 export function PhoneOffer() {
-	const { t } = useTranslation("listings");
+	const { t } = useTranslation(["listings", "errors"]);
 	const navigate = useNavigate();
 	const router = useRouter();
 	const offered = useRouterState({ select: (s) => s.location.state.offerPhone === true });

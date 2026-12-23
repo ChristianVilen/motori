@@ -39,7 +39,7 @@ export function BrowsePage({
 	filterBlocks,
 	children,
 }: BrowsePageProps) {
-	const { t } = useTranslation("listings");
+	const { t } = useTranslation(["listings", "home"]);
 	const navigate = useNavigate();
 
 	const { session } = useRouteContext({ from: "__root__" });

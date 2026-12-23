@@ -19,7 +19,8 @@ export { isValidImageUrl } from "@motori/server/image-url";
 export type { Condition, GearTypeValue } from "~/lib/constants";
 export { CONDITIONS, GEAR_TYPES };
 
-type T = (key: string) => string;
+export type ValidationKey = `validation.${keyof typeof fiCommon.validation}`;
+type T = (key: ValidationKey) => string;
 
 const defaultT: T = (key) => {
 	const k = key.replace("validation.", "") as keyof typeof fiCommon.validation;

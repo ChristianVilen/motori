@@ -144,7 +144,6 @@ export default {
 		negotiable: "Hinta joustaa",
 		soldBanner: "Tämä ilmoitus on merkitty myydyksi.",
 		expiredBanner: "Tämä ilmoitus on vanhentunut.",
-		contactSeller: "Ota yhteyttä",
 		messageSeller: "Lähetä viesti",
 		loginToContact: "Kirjaudu ottaaksesi yhteyttä",
 		share: "Jaa",
@@ -266,7 +265,6 @@ export default {
 		},
 		submit: {
 			saving: "Tallennetaan...",
-			genericError: "Jokin meni pieleen. Yritä uudelleen.",
 			checkFields: "Tarkista merkityt kentät.",
 		},
 	},

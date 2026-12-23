@@ -95,8 +95,7 @@ test.describe("Listing lifecycle", () => {
 		await dashboard.goto();
 		await expect(dashboard.listingRow(listingId)).toBeVisible();
 
-		page.once("dialog", (dialog) => dialog.accept());
-		await dashboard.deleteButton(listingId).click();
+		await dashboard.deleteListing(listingId);
 
 		await expect(dashboard.listingRow(listingId)).not.toBeVisible({ timeout: 10000 });
 	});

@@ -32,4 +32,9 @@ export class DashboardPage {
 	deleteButton(listingId: string): Locator {
 		return this.listingRow(listingId).locator('[data-testid="dashboard-listing-delete"]');
 	}
+
+	async deleteListing(listingId: string) {
+		await this.deleteButton(listingId).click();
+		await this.page.getByTestId("confirm-dialog-confirm").click();
+	}
 }

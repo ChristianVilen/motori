@@ -11,11 +11,18 @@ type FactSource = Pick<ListingForDisplay, "sale" | "gear" | "part"> & {
 };
 type Fact = [label: string, value: string | number | null | undefined];
 
-function conditionFact(item: { condition: ListingCondition | null }, t: TFunction): Fact {
+function conditionFact(
+	item: { condition: ListingCondition | null },
+	t: TFunction<"listings">,
+): Fact {
 	return [t("filters.condition"), item.condition && t(`form.conditions.${item.condition}`)];
 }
 
-function factRows({ listing, sale, gear, part }: FactSource, t: TFunction, locale: string): Fact[] {
+function factRows(
+	{ listing, sale, gear, part }: FactSource,
+	t: TFunction<"listings">,
+	locale: string,
+): Fact[] {
 	if (sale) {
 		return [
 			[t("form.fields.year"), listing.year],

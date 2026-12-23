@@ -15,6 +15,7 @@ interface SaveSearchButtonProps {
 
 export function SaveSearchButton({ category, search, enabled }: SaveSearchButtonProps) {
 	const { t } = useTranslation("listings");
+	const { t: tErrors } = useTranslation("errors");
 	const { loggedIn, requireLogin } = useLoginPrompt();
 
 	async function handleClick() {
@@ -26,7 +27,7 @@ export function SaveSearchButton({ category, search, enabled }: SaveSearchButton
 			await saveSearchFn({ data: { category, params: search } });
 			toast.success(t("browse.saveSearchSaved"));
 		} catch (err) {
-			handleAppError(err, t);
+			handleAppError(err, tErrors);
 		}
 	}
 

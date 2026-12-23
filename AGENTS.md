@@ -29,6 +29,7 @@ Always use `pnpm` (not npm/bun — lockfile is pnpm-lock.yaml).
 - `pnpm typecheck` — fans out to every workspace package via `pnpm -r typecheck`
 - `pnpm lint` / `pnpm lint:fix` — Biome, run repo-wide from the root (tabs, 100-col, strict rules incl. `noExplicitAny`, `noConsole` warn, `noNonNullAssertion`)
 - `pnpm test` — fans out to every workspace package via `pnpm -r test` (Vitest). Run a single file inside the app: `pnpm --filter motori test -- path/to/file.test.ts`
+- `node scripts/check-i18n-keys.mjs` — lists translation keys that are unused or are in only one of `fi` and `en`. It is not in CI. It reads the source as text, so search for a key before you remove it.
 - `pnpm test:e2e` / `pnpm test:e2e:ui` — dispatches to the `motori` app's Playwright config. For a local run, Playwright builds and starts the production server with `DISABLE_EMAIL_VERIFICATION=true`, or reuses a running server. Use `MOTORI_E2E_PORT=3011 pnpm test:e2e` for local checks. When serving an existing build, build it with `BETTER_AUTH_URL=http://localhost:3011` and serve it on port 3011. Restart a reused server between runs: it caches makes for 5 minutes, and the e2e setup recreates them.
 
 ### Database

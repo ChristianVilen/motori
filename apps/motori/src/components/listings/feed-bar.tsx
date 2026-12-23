@@ -34,7 +34,7 @@ export function FeedBar({
 	filterCount: number;
 	onFilter: () => void;
 }) {
-	const { t } = useTranslation("listings");
+	const { t } = useTranslation(["listings", "common"]);
 	const navigate = useNavigate();
 	const { current, options } = getSortState(search, category === "all" ? "newest" : "relevance");
 	const menu = useDropdownMenu(options.length);

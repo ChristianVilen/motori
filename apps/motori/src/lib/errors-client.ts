@@ -1,4 +1,4 @@
-import type { TFunction } from "i18next";
+import type { ParseKeys, TFunction } from "i18next";
 import { toast } from "sonner";
 
 interface ParsedAppError {
@@ -31,15 +31,16 @@ export function parseAppError(error: unknown): ParsedAppError | null {
  */
 export function handleAppError(
 	error: unknown,
-	t: TFunction,
+	t: TFunction<"errors">,
 ): { message: string; field: string } | null {
 	const parsed = parseAppError(error);
 	if (!parsed) {
-		toast.error(t("errors:generic"));
+		toast.error(t("generic"));
 		return null;
 	}
 
-	const key = `errors:${parsed.code}`;
+	// The code comes from the server, so the compiler cannot check it.
+	const key = parsed.code as ParseKeys<"errors">;
 	const message = t(key, parsed.context ?? {});
 
 	if (parsed.field) {

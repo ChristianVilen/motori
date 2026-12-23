@@ -148,7 +148,6 @@ export default {
 		negotiable: "Negotiable",
 		soldBanner: "This listing has been marked as sold.",
 		expiredBanner: "This listing has expired.",
-		contactSeller: "Contact seller",
 		messageSeller: "Message seller",
 		loginToContact: "Sign in to contact the seller",
 		share: "Share",
@@ -270,7 +269,6 @@ export default {
 		},
 		submit: {
 			saving: "Saving...",
-			genericError: "Something went wrong. Please try again.",
 			checkFields: "Check the highlighted fields.",
 		},
 	},

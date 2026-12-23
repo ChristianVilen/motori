@@ -2,6 +2,7 @@
 // User dashboard — my listings with quick actions
 
 import { Button, buttonVariants } from "@motori/ui/button";
+import { ConfirmDialog } from "@motori/ui/confirm-dialog";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import {
@@ -76,11 +77,12 @@ interface ListingRowProps {
 	listing: Listing & { makeSlug: string | null; modelName: string | null };
 	firstImage: ListingImage | undefined;
 	onStatusChange: () => void;
+	onDelete: () => void;
 	verified: boolean | null;
 }
 
-function ListingRow({ listing, firstImage, onStatusChange, verified }: ListingRowProps) {
-	const { t } = useTranslation("profile");
+function ListingRow({ listing, firstImage, onStatusChange, onDelete, verified }: ListingRowProps) {
+	const { t } = useTranslation(["profile", "contract"]);
 	const { t: tAuth } = useTranslation("auth");
 	const typeLabel =
 		MOTORCYCLE_TYPES.find((mt) => mt.value === listing.motorcycle_type)?.label ??
@@ -89,7 +91,10 @@ function ListingRow({ listing, firstImage, onStatusChange, verified }: ListingRo
 	const statusLabel = LISTING_STATUSES[listing.status];
 	const statusStyle = STATUS_STYLES[listing.status] ?? "bg-muted-light text-muted";
 
-	async function changeStatus(status: ListingStatusChange, toastKey: string) {
+	async function changeStatus(
+		status: ListingStatusChange,
+		toastKey: `dashboard.row.toast${"Paused" | "Activated" | "Sold" | "Renewed"}`,
+	) {
 		await setListingStatusFn({ data: { id: listing.id, status } });
 		toast.success(t(toastKey));
 		onStatusChange();
@@ -111,13 +116,6 @@ function ListingRow({ listing, firstImage, onStatusChange, verified }: ListingRo
 	// doubles as renew for a still-active listing.
 	function handleRenew() {
 		return changeStatus("active", "dashboard.row.toastRenewed");
-	}
-
-	async function handleDelete() {
-		if (!window.confirm(t("dashboard.row.confirmDelete"))) {
-			return;
-		}
-		await changeStatus("removed", "dashboard.row.toastDeleted");
 	}
 
 	const slug = computeListingSlug(listing.makeSlug, listing.modelName, listing.city);
@@ -275,7 +273,7 @@ function ListingRow({ listing, firstImage, onStatusChange, verified }: ListingRo
 						variant="outline"
 						size="sm"
 						className="h-7 px-2 text-xs text-destructive hover:border-destructive hover:text-destructive"
-						onClick={handleDelete}
+						onClick={onDelete}
 						disabled={!verified}
 						title={!verified ? tAuth("unverifiedTooltip") : undefined}
 						data-testid="dashboard-listing-delete"
@@ -298,12 +296,23 @@ function ProfilePage() {
 		await signOut();
 		router.navigate({ to: "/" });
 	}
-	const { t } = useTranslation("profile");
+	const { t } = useTranslation(["profile", "common"]);
 	const verified = useEmailVerified();
 	const [filter, setFilter] = useState<FilterTab>("all");
+	const [deleteId, setDeleteId] = useState<string | null>(null);
 
 	function refresh() {
 		router.invalidate();
+	}
+
+	async function handleDelete() {
+		if (!deleteId) {
+			return;
+		}
+		setDeleteId(null);
+		await setListingStatusFn({ data: { id: deleteId, status: "removed" } });
+		toast.success(t("dashboard.row.toastDeleted"));
+		refresh();
 	}
 
 	const firstImageById = new Map<string, ListingImage>();
@@ -455,11 +464,21 @@ function ProfilePage() {
 								listing={item}
 								firstImage={firstImageById.get(item.id)}
 								onStatusChange={refresh}
+								onDelete={() => setDeleteId(item.id)}
 								verified={verified}
 							/>
 						))}
 					</div>
 				)}
+				<ConfirmDialog
+					open={deleteId !== null}
+					title={t("dashboard.row.confirmDelete")}
+					confirmLabel={t("dashboard.row.delete")}
+					cancelLabel={t("common:actions.cancel")}
+					destructive
+					onConfirm={handleDelete}
+					onCancel={() => setDeleteId(null)}
+				/>
 			</div>
 		</div>
 	);

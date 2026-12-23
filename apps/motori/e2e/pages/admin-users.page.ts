@@ -14,6 +14,7 @@ export class AdminUsersPage {
 	readonly businessCity: Locator;
 	readonly businessWebsite: Locator;
 	readonly saveBusinessButton: Locator;
+	readonly confirmButton: Locator;
 
 	constructor(page: Page) {
 		this.page = page;
@@ -28,6 +29,7 @@ export class AdminUsersPage {
 		this.businessCity = this.businessForm.getByLabel("City");
 		this.businessWebsite = this.businessForm.getByLabel("Website");
 		this.saveBusinessButton = this.businessForm.getByRole("button", { name: "Save" });
+		this.confirmButton = page.getByTestId("confirm-dialog-confirm");
 	}
 
 	async goto() {
@@ -57,15 +59,14 @@ export class AdminUsersPage {
 		return this.row(email).getByRole("button", { name: "Unban", exact: true });
 	}
 
-	// Both actions go through a window.confirm dialog.
 	async ban(email: string) {
-		this.page.once("dialog", (dialog) => dialog.accept());
 		await this.banButton(email).click();
+		await this.confirmButton.click();
 	}
 
 	async unban(email: string) {
-		this.page.once("dialog", (dialog) => dialog.accept());
 		await this.unbanButton(email).click();
+		await this.confirmButton.click();
 	}
 
 	async openBusinessForm(email: string) {
@@ -83,8 +84,8 @@ export class AdminUsersPage {
 	}
 
 	async turnOffBusiness(email: string) {
-		this.page.once("dialog", (dialog) => dialog.accept());
 		await this.row(email).getByRole("button", { name: "Turn off business" }).click();
+		await this.confirmButton.click();
 	}
 
 	addListingLink(email: string): Locator {

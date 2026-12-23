@@ -28,7 +28,8 @@ export const Route = createFileRoute("/omat/haut")({
 
 function SavedSearchesPage() {
 	const { savedSearches, makes } = Route.useLoaderData();
-	const { t } = useTranslation("profile");
+	const { t } = useTranslation(["profile", "listings"]);
+	const { t: tErrors } = useTranslation("errors");
 	const router = useRouter();
 	const savingAlerts = useRef(false);
 
@@ -46,7 +47,7 @@ function SavedSearchesPage() {
 			await setSavedSearchAlertsFn({ data: { id, enabled } });
 			await router.invalidate();
 		} catch (err) {
-			handleAppError(err, t);
+			handleAppError(err, tErrors);
 			// The change can be saved even if the answer was lost. Reload only when the server
 			// answers, because a failed loader would replace the whole page with an error.
 			await getSavedSearchesFn().then(

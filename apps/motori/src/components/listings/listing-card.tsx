@@ -26,7 +26,7 @@ interface ListingCardProps {
 	sizes?: string;
 }
 
-function facts(listing: CardListing, t: TFunction, locale: string) {
+function facts(listing: CardListing, t: TFunction<"listings">, locale: string) {
 	const condition = listing.condition ? t(`form.conditions.${listing.condition}`) : null;
 	switch (listing.category) {
 		case "sale":

@@ -52,7 +52,7 @@ export const Route = createFileRoute("/profiili/$userId")({
 });
 
 function PublicProfilePage() {
-	const { t, i18n } = useTranslation("profile");
+	const { t, i18n } = useTranslation(["profile", "listings"]);
 	const { profile, business, listings, images, session } = Route.useLoaderData();
 	const isOwnProfile = session?.user.id === profile.user_id;
 	const imagesByListing = new Map<string, ListingImage[]>();

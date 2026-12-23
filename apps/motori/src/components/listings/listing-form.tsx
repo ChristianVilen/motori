@@ -163,6 +163,7 @@ export function ListingForm(props: ListingFormProps) {
 	const { initialValues, onSubmit, submitLabel, onDraftChange } = props;
 	const { t } = useTranslation("listings");
 	const { t: tCommon } = useTranslation("common");
+	const { t: tErrors } = useTranslation("errors");
 
 	const [category, setCategory] = useState<ListingCategory>(
 		props.lockedCategory ?? props.initialCategory ?? "sale",
@@ -282,7 +283,7 @@ export function ListingForm(props: ListingFormProps) {
 				// below surfaces it as a generic error.
 				await onSubmit(schema.parse(buildFormPayload(form.state.values, category, allImages)));
 			} catch (err) {
-				const fieldError = handleAppError(err, t);
+				const fieldError = handleAppError(err, tErrors);
 				if (fieldError) {
 					setSubmitError(fieldError.message);
 				}

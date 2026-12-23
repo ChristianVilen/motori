@@ -1,3 +1,4 @@
+import { ConfirmDialog } from "@motori/ui/confirm-dialog";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
@@ -92,45 +93,62 @@ export const Route = createFileRoute("/admin/users")({
 	component: UsersPage,
 });
 
+interface PendingAction {
+	title: string;
+	confirmLabel: string;
+	destructive: boolean;
+	run: () => Promise<unknown>;
+}
+
 function UsersPage() {
 	const data = Route.useLoaderData();
 	const { search, page } = Route.useSearch();
 	const navigate = useNavigate({ from: "/admin/users" });
 	const [searchInput, setSearchInput] = useState(search ?? "");
 	const [editing, setEditing] = useState<(typeof data.users)[number] | null>(null);
+	const [pending, setPending] = useState<PendingAction | null>(null);
 
 	function updateSearch(params: Record<string, unknown>) {
 		navigate({ search: (prev) => ({ ...prev, ...params, page: 1 }) });
 	}
 
-	async function handleBan(userId: string) {
-		if (
-			!window.confirm("Are you sure you want to ban this user? All their sessions will be revoked.")
-		) {
-			return;
-		}
-		await banUser({ data: { userId } });
-		navigate({ search: (prev) => ({ ...prev }) });
+	function handleBan(userId: string) {
+		setPending({
+			title: "Are you sure you want to ban this user? All their sessions will be revoked.",
+			confirmLabel: "Ban",
+			destructive: true,
+			run: () => banUser({ data: { userId } }),
+		});
 	}
 
-	async function handleUnban(userId: string) {
-		if (!window.confirm("Are you sure you want to unban this user?")) {
-			return;
-		}
-		await unbanUser({ data: { userId } });
-		navigate({ search: (prev) => ({ ...prev }) });
+	function handleUnban(userId: string) {
+		setPending({
+			title: "Are you sure you want to unban this user?",
+			confirmLabel: "Unban",
+			destructive: false,
+			run: () => unbanUser({ data: { userId } }),
+		});
 	}
 
-	async function handleRemoveBusiness(userId: string) {
-		if (
-			!window.confirm(
+	function handleRemoveBusiness(userId: string) {
+		setPending({
+			title:
 				"Turn this into a private account? The business name, Y-tunnus and website are deleted.",
-			)
-		) {
+			confirmLabel: "Turn off business",
+			destructive: true,
+			run: async () => {
+				await removeBusinessFn({ data: { userId } });
+				setEditing((current) => (current?.id === userId ? null : current));
+			},
+		});
+	}
+
+	async function confirmPending() {
+		if (!pending) {
 			return;
 		}
-		await removeBusinessFn({ data: { userId } });
-		setEditing((current) => (current?.id === userId ? null : current));
+		setPending(null);
+		await pending.run();
 		navigate({ search: (prev) => ({ ...prev }) });
 	}
 
@@ -293,6 +311,16 @@ function UsersPage() {
 					</tbody>
 				</table>
 			</div>
+
+			<ConfirmDialog
+				open={pending !== null}
+				title={pending?.title ?? ""}
+				confirmLabel={pending?.confirmLabel ?? ""}
+				cancelLabel="Cancel"
+				destructive={pending?.destructive}
+				onConfirm={confirmPending}
+				onCancel={() => setPending(null)}
+			/>
 
 			{/* Pagination */}
 			{data.totalPages > 1 && (

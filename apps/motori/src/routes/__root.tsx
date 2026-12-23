@@ -189,7 +189,7 @@ function RootDocument({
 	const router = useRouter();
 	const [loginOpen, setLoginOpen] = useState(false);
 	const [searchOpen, setSearchOpen] = useState(false);
-	const { t, i18n } = useTranslation("common");
+	const { t, i18n } = useTranslation(["common", "contract"]);
 	const currentLang = (i18n.language ?? locale) as SupportedLocale;
 	const { data: clientSession } = useSession();
 	const session = clientSession ?? serverSession;

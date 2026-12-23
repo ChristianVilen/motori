@@ -54,7 +54,7 @@ export function ConfirmDialog({
 					onCancel();
 				}
 			}}
-			className="m-auto w-full max-w-sm rounded-lg border border-border bg-background p-0 text-foreground backdrop:bg-black/50"
+			className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-lg border border-border bg-background p-0 text-foreground backdrop:bg-black/50"
 		>
 			<div className="p-6">
 				<p className="text-sm font-medium">{title}</p>

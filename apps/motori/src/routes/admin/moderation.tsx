@@ -1,3 +1,4 @@
+import { ConfirmDialog } from "@motori/ui/confirm-dialog";
 import { createFileRoute, getRouteApi, useNavigate, useRouter } from "@tanstack/react-router";
 import { CheckCircle, ExternalLink, Trash2, XCircle } from "lucide-react";
 import { useState } from "react";
@@ -111,13 +112,19 @@ function NewListingsTab({
 	onPageChange: (p: number) => void;
 }) {
 	const router = useRouter();
+	const [removeId, setRemoveId] = useState<string | null>(null);
 
 	async function handleReview(listingId: string, action: "approve" | "remove") {
-		if (action === "remove" && !window.confirm("Remove this listing?")) {
-			return;
-		}
 		await reviewListing({ data: { listingId, action } });
 		router.invalidate();
+	}
+
+	function confirmRemove() {
+		if (!removeId) {
+			return;
+		}
+		setRemoveId(null);
+		return handleReview(removeId, "remove");
 	}
 
 	return (
@@ -163,7 +170,7 @@ function NewListingsTab({
 										</button>
 										<button
 											type="button"
-											onClick={() => handleReview(listing.id, "remove")}
+											onClick={() => setRemoveId(listing.id)}
 											className="flex items-center gap-1 rounded bg-destructive px-2 py-1 text-xs text-white hover:bg-destructive/90"
 										>
 											<Trash2 size={12} /> Remove
@@ -187,6 +194,15 @@ function NewListingsTab({
 				totalPages={data.totalPages}
 				total={data.total}
 				onChange={onPageChange}
+			/>
+			<ConfirmDialog
+				open={removeId !== null}
+				title="Remove this listing?"
+				confirmLabel="Remove"
+				cancelLabel="Cancel"
+				destructive
+				onConfirm={confirmRemove}
+				onCancel={() => setRemoveId(null)}
 			/>
 		</>
 	);

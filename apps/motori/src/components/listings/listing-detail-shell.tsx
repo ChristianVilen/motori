@@ -21,7 +21,7 @@ export interface ListingDetailShellProps {
 }
 
 export function ListingDetailShell({ data, session, backTo }: ListingDetailShellProps) {
-	const { t } = useTranslation("listings");
+	const { t } = useTranslation(["listings", "contract"]);
 	const router = useRouter();
 	const canGoBack = useCanGoBack();
 	const { listing, images } = data;

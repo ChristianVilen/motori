@@ -1,124 +1,147 @@
 #!/usr/bin/env node
 /**
- * Detect unused i18n keys by comparing resource files against source code usage.
+ * Report unused i18n keys, and keys that are in only one of fi and en.
+ * Exits with code 1 if it finds any.
  *
  * Usage:
- *   node scripts/check-i18n-keys.mjs [--fix]
+ *   node scripts/check-i18n-keys.mjs
  *
- * Exits with code 1 if unused keys are found (useful in CI).
- * With --fix, prints the keys that should be removed (does not auto-delete).
+ * It reads the source as text, so check each reported key before you remove it.
  */
 
-import { execSync } from "node:child_process";
-import { readFileSync, readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import { registerHooks } from "node:module";
 import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const RESOURCES_DIR = join(ROOT, "src/lib/i18n/resources/fi");
-const SRC_DIR = join(ROOT, "src");
 
-// Namespaces that are only used server-side (emails) — skip source scanning for these
-const SERVER_ONLY_NAMESPACES = new Set(["email"]);
+// Node imports the resource files, and they use the app's "~/" alias.
+registerHooks({
+	resolve(specifier, context, nextResolve) {
+		const file = specifier.startsWith("~/")
+			? pathToFileURL(join(ROOT, "apps/motori/src", `${specifier.slice(2)}.ts`)).href
+			: specifier;
+		return nextResolve(file, context);
+	},
+});
 
-// Keys known to be used dynamically (template literals) — whitelist patterns
-const DYNAMIC_KEY_PATTERNS = [
-	/^form\.conditions\./,
-	/^form\.categories\./,
-	/^register\.strength/,
-	/^categories\.(sale|gear|parts)\.(label|desc)$/,
-];
+const RESOURCES_DIR = join(ROOT, "apps/motori/src/lib/i18n/resources");
+// The server package throws error codes that are keys of the errors namespace.
+const SOURCE_DIRS = ["apps/motori/src", "packages/server/src"].map((dir) => join(ROOT, dir));
 
-/** Flatten a nested object into dot-separated keys */
+// validators.ts reads fiCommon.validation[key] for any key, so it says nothing about use.
+const IGNORE_DIRECT_READS = "lib/validators.ts";
+
+const namespaces = readdirSync(join(RESOURCES_DIR, "fi")).map((file) => file.replace(".ts", ""));
+
 function flattenKeys(obj, prefix = "") {
-	const keys = [];
-	for (const [k, v] of Object.entries(obj)) {
-		const path = prefix ? `${prefix}.${k}` : k;
-		if (v && typeof v === "object" && !Array.isArray(v)) {
-			keys.push(...flattenKeys(v, path));
-		} else {
-			keys.push(path);
+	return Object.entries(obj).flatMap(([name, value]) => {
+		const path = prefix ? `${prefix}.${name}` : name;
+		return typeof value === "object" ? flattenKeys(value, path) : [path];
+	});
+}
+
+async function loadKeys(lang, ns) {
+	const resource = await import(join(RESOURCES_DIR, lang, `${ns}.ts`));
+	return flattenKeys(resource.default);
+}
+
+const sources = SOURCE_DIRS.flatMap((dir) =>
+	readdirSync(dir, { recursive: true })
+		.filter((file) => /\.tsx?$/.test(file) && !/\.(test|gen)\.|i18n\/resources\//.test(file))
+		.map((file) => ({ file, text: readFileSync(join(dir, file), "utf-8") })),
+);
+
+/** The namespaces a file names. A file that names none can hand its keys to any of them. */
+function namespacesIn(text) {
+	const found = new Set();
+	const calls = text.matchAll(/(?:useTranslation\(|TFunction<|getFixedT\()([^)>]*)/g);
+	for (const [, args] of calls) {
+		const named = namespaces.filter((ns) => args.includes(`"${ns}"`));
+		for (const ns of named.length > 0 ? named : ["common"]) {
+			found.add(ns);
 		}
 	}
-	return keys;
+	if (text.includes("getEmailT")) {
+		found.add("email");
+	}
+	return found.size > 0 ? found : new Set(namespaces);
 }
 
-/** Load a resource file and extract all keys */
-function loadResourceKeys(filePath) {
-	const content = readFileSync(filePath, "utf-8");
-	// Strip `export default` and `as const;` to get a JS object
-	const cleaned = content
-		.replace(/^export default\s*/, "return ")
-		.replace(/\s*as const;\s*$/, ";");
-	// biome-ignore lint: eval is fine for a dev script
-	const fn = new Function(cleaned);
-	const obj = fn();
-	return flattenKeys(obj);
-}
+const literals = new Map(namespaces.map((ns) => [ns, new Set()]));
+const patterns = [];
+const directReads = [];
 
-/** Search source files for usage of a key within a namespace */
-function findUsagesInSource(namespace, key) {
-	// Check if key matches a dynamic pattern
-	for (const pattern of DYNAMIC_KEY_PATTERNS) {
-		if (pattern.test(key)) return true;
+for (const { file, text } of sources) {
+	const own = namespacesIn(text).add("errors");
+
+	for (const [, , literal] of text.matchAll(/(["'`])([\w.:-]+)\1/g)) {
+		const [prefix, rest] = literal.split(":");
+		if (rest !== undefined) {
+			literals.get(prefix)?.add(rest);
+			continue;
+		}
+		for (const ns of own) {
+			literals.get(ns).add(literal);
+		}
 	}
 
-	// Escape special regex chars in the key
-	const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+	for (const [, template] of text.matchAll(/\bt[A-Z]?\w*\(\s*`([^`]*\$\{[^`]*)`/g)) {
+		const [prefix, rest] = template.includes(":") ? template.split(":") : [null, template];
+		const parts = rest.split(/\$\{[^}]*\}/);
+		if (parts.join("").includes(".")) {
+			const escaped = parts.map((part) => part.replaceAll(".", "\\."));
+			patterns.push({
+				namespaces: prefix ? new Set([prefix]) : own,
+				regex: new RegExp(`^${escaped.join("[^.]+")}$`),
+			});
+		}
+	}
 
-	// Search for the key as a string literal in source
-	// Patterns: t("key"), t('key'), t(`key`), tNs("key")
-	try {
-		const result = execSync(
-			`grep -rl "${escaped}" "${SRC_DIR}" --include="*.tsx" --include="*.ts" 2>/dev/null | grep -v "resources/" | grep -v "node_modules" | grep -v ".gen." | head -1`,
-			{ encoding: "utf-8" },
-		).trim();
-		return result.length > 0;
-	} catch {
-		return false;
+	if (file === IGNORE_DIRECT_READS) {
+		continue;
+	}
+	// For example `fiContract.sections[group]`, which uses everything under `sections`.
+	const imports = text.matchAll(/import (\w+) from "[^"]*i18n\/resources\/\w+\/(\w+)"/g);
+	for (const [, name, ns] of imports) {
+		for (const [, path] of text.matchAll(new RegExp(`\\b${name}((?:\\.\\w+)+)`, "g"))) {
+			directReads.push({ ns, path: path.slice(1) });
+		}
 	}
 }
 
-// Main
-const namespaces = readdirSync(RESOURCES_DIR)
-	.filter((f) => f.endsWith(".ts"))
-	.map((f) => f.replace(".ts", ""));
+function isUsed(ns, key) {
+	const base = key.replace(/_(zero|one|two|few|many|other)$/, "");
+	return (
+		literals.get(ns).has(base) ||
+		patterns.some((p) => p.namespaces.has(ns) && p.regex.test(base)) ||
+		directReads.some((r) => r.ns === ns && (key === r.path || key.startsWith(`${r.path}.`)))
+	);
+}
 
-let totalUnused = 0;
-const results = {};
+const problems = [];
 
 for (const ns of namespaces) {
-	if (SERVER_ONLY_NAMESPACES.has(ns)) continue;
-
-	const filePath = join(RESOURCES_DIR, `${ns}.ts`);
-	const keys = loadResourceKeys(filePath);
-	const unused = [];
-
-	for (const key of keys) {
-		if (!findUsagesInSource(ns, key)) {
-			unused.push(key);
+	const fi = await loadKeys("fi", ns);
+	const en = await loadKeys("en", ns);
+	for (const key of fi.filter((k) => !en.includes(k))) {
+		problems.push(`only in fi: ${ns}:${key}`);
+	}
+	for (const key of en.filter((k) => !fi.includes(k))) {
+		problems.push(`only in en: ${ns}:${key}`);
+	}
+	for (const key of new Set([...fi, ...en])) {
+		if (!isUsed(ns, key)) {
+			problems.push(`unused: ${ns}:${key}`);
 		}
 	}
-
-	if (unused.length > 0) {
-		results[ns] = unused;
-		totalUnused += unused.length;
-	}
 }
 
-// Output
-if (totalUnused === 0) {
-	console.log("✓ All i18n keys are used.");
-	process.exit(0);
+if (problems.length === 0) {
+	console.log("✓ All i18n keys are used and are in both fi and en.");
+} else {
+	console.log(problems.join("\n"));
+	console.log(`\n${problems.length} problem(s).`);
+	process.exitCode = 1;
 }
-
-console.log(`\n⚠ Found ${totalUnused} potentially unused i18n key(s):\n`);
-for (const [ns, keys] of Object.entries(results)) {
-	console.log(`  [${ns}] (${keys.length} keys)`);
-	for (const key of keys) {
-		console.log(`    - ${key}`);
-	}
-	console.log();
-}
-
-console.log("Note: Some keys may be used dynamically. Check DYNAMIC_KEY_PATTERNS in this script.");
-process.exit(1);
