@@ -118,6 +118,15 @@ export default {
 	detail: {
 		revealPhone: "Näytä puhelinnumero",
 		phoneUnavailable: "Puhelinnumeroa ei voitu näyttää.",
+		phoneOffer: {
+			heading: "Haluatko lisätä puhelinnumeron?",
+			body: "Ostaja näkee numeron, kun hän painaa Näytä puhelinnumero. Voit poistaa numeron asetuksista.",
+			label: "Puhelinnumero",
+			save: "Lisää numero",
+			dismiss: "Ei kiitos",
+			invalid: "Tarkista puhelinnumero",
+			saved: "Puhelinnumero lisätty",
+		},
 		facts: {
 			engine: "Kuutiotilavuus",
 			power: "Teho",
@@ -149,9 +158,13 @@ export default {
 	},
 	create: {
 		pageTitle: "Uusi ilmoitus",
-		pageSubtitle: "Täytä tiedot ja julkaise ilmoituksesi",
+		pageSubtitle: "Kuvat ja perustiedot riittävät. Voit täydentää ilmoitusta myöhemmin.",
 		submitLabel: "Julkaise ilmoitus",
+		confirmLabel: "Vahvista ja julkaise",
 		published: "Ilmoitus julkaistu",
+		draftSaved: "Luonnos tallentuu tähän selaimeen 14 päiväksi.",
+		draftClear: "Tyhjennä",
+		draftClearConfirm: "Tyhjennetäänkö lomake? Kuvat ja tiedot poistetaan.",
 	},
 	edit: {
 		pageTitle: "Muokkaa ilmoitusta",
@@ -163,14 +176,23 @@ export default {
 	},
 	form: {
 		sections: {
-			motorcycle: "Moottoripyörä",
-			location: "Sijainti",
-			description: "Kuvaus",
 			images: "Kuvat",
 			category: "Ilmoitustyyppi",
-			saleDetails: "Myyntitiedot",
-			gearDetails: "Varuste",
-			partDetails: "Varaosa",
+			details: "Tiedot",
+			moreDetails: "Lisää tietoja",
+			account: "Yhteystiedot",
+		},
+		account: {
+			intro: "Julkaise ilman salasanaa: vahvistat ilmoituksen sähköpostiin tulevalla koodilla.",
+			unverified: "Vahvista osoitteesi {{email}} koodilla, jonka lähetämme sinulle.",
+			name: "Näyttönimi",
+			nameHint: "Näkyy ostajille ilmoituksessa",
+			email: "Sähköposti",
+			emailHint: "Ei näy ilmoituksessa",
+			confirmed: "Sähköposti on vahvistettu.",
+			nameRequired: "Kirjoita nimi, joka näkyy ostajille",
+			emailInvalid: "Tarkista sähköpostiosoite",
+			termsRequired: "Hyväksy käyttöehdot jatkaaksesi",
 		},
 		categories: {
 			sale: "Myynti",
@@ -187,6 +209,11 @@ export default {
 		fields: {
 			title: "Otsikko",
 			titleHint: "Kuvaava otsikko houkuttelee enemmän yhteydenottoja",
+			titleGeneratedHint: "Teemme otsikon merkistä, mallista ja vuodesta. Voit muuttaa sitä.",
+			notChosen: "Ei valittu",
+			filterHintSale:
+				"Jos jätät tyypin tai kunnon pois, ilmoitus ei näy ostajille, jotka rajaavat hakua niillä.",
+			filterHint: "Jos jätät kunnon pois, ilmoitus ei näy ostajille, jotka rajaavat hakua sillä.",
 			year: "Vuosimalli",
 			engineCc: "Moottorin tilavuus (cc)",
 			type: "Tyyppi",
@@ -194,12 +221,9 @@ export default {
 			requiredLicense: "Vaadittu ajokortti",
 			city: "Kaupunki",
 			cityPlaceholder: "Hae kuntaa...",
-			region: "Maakunta",
-			regionPlaceholder: "Valitse maakunta",
 			postalCode: "Postinumero",
 			description: "Kuvaus",
 			descriptionCharCount: "{{n}}/5000 merkkiä",
-			descriptionMinHint: "vähintään 20 merkkiä",
 			salePrice: "Myyntihinta (€)",
 			kmDriven: "Kilometrit",
 			negotiable: "Hinta joustaa",
@@ -234,6 +258,7 @@ export default {
 			moveRightAriaLabel: "Siirrä oikealle",
 			errorInvalidType: "Vain JPEG, PNG ja WebP tiedostot ovat sallittuja",
 			errorFileTooLarge: "Kuvan maksimikoko on 10 MB",
+			errorUnreadable: "Kuvaa ei voitu lukea. Yritä uudelleen.",
 			uploading: "Ladataan kuvaa {{current}}/{{total}}...",
 		},
 		submit: {

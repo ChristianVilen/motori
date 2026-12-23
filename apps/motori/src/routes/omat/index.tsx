@@ -299,7 +299,6 @@ function ProfilePage() {
 		router.navigate({ to: "/" });
 	}
 	const { t } = useTranslation("profile");
-	const { t: tAuth } = useTranslation("auth");
 	const verified = useEmailVerified();
 	const [filter, setFilter] = useState<FilterTab>("all");
 
@@ -436,31 +435,19 @@ function ProfilePage() {
 				{allItems.length === 0 ? (
 					<div className="flex flex-col items-center gap-4 rounded-lg border border-dashed border-border py-16 text-center">
 						<p className="text-muted">{t("dashboard.emptyState")}</p>
-						{verified ? (
-							<Link to="/ilmoitukset/uusi" className={buttonVariants()}>
-								{t("dashboard.createFirst")}
-							</Link>
-						) : (
-							<Button disabled title={tAuth("unverifiedTooltip")}>
-								{t("dashboard.createFirst")}
-							</Button>
-						)}
+						<Link to="/ilmoitukset/uusi" className={buttonVariants()}>
+							{t("dashboard.createFirst")}
+						</Link>
 					</div>
 				) : (
 					<div className="space-y-3">
 						<div className="flex justify-end">
-							{verified ? (
-								<Link
-									to="/ilmoitukset/uusi"
-									className={buttonVariants({ variant: "outline", size: "sm" })}
-								>
-									{t("dashboard.newListing")}
-								</Link>
-							) : (
-								<Button variant="outline" size="sm" disabled title={tAuth("unverifiedTooltip")}>
-									{t("dashboard.newListing")}
-								</Button>
-							)}
+							<Link
+								to="/ilmoitukset/uusi"
+								className={buttonVariants({ variant: "outline", size: "sm" })}
+							>
+								{t("dashboard.newListing")}
+							</Link>
 						</div>
 						{filtered.map((item) => (
 							<ListingRow

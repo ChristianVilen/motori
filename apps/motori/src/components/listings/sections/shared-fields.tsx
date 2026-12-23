@@ -29,6 +29,9 @@ export function errorProps(id: string, errors: unknown[]) {
 	} as const;
 }
 
+/** Radix Select reserves "" for "show the placeholder", so the empty choice needs its own value. */
+export const NOT_CHOSEN = "none";
+
 const CONDITION_KEYS = ["new", "excellent", "good", "fair", "poor"] as const;
 
 interface ConditionSelectProps {
@@ -41,13 +44,14 @@ export function ConditionSelect({ value, onChange, errors }: ConditionSelectProp
 	return (
 		<div>
 			<label htmlFor="condition-select" className="mb-1 block text-sm font-medium text-foreground">
-				{t("form.fields.condition")} <span className="text-destructive">*</span>
+				{t("form.fields.condition")}
 			</label>
-			<Select value={value} onValueChange={onChange}>
+			<Select value={value} onValueChange={(v) => onChange(v === NOT_CHOSEN ? "" : v)}>
 				<SelectTrigger id="condition-select" {...errorProps("condition-select", errors)}>
 					<SelectValue placeholder={t("form.fields.conditionPlaceholder")} />
 				</SelectTrigger>
 				<SelectContent>
+					<SelectItem value={NOT_CHOSEN}>{t("form.fields.notChosen")}</SelectItem>
 					{CONDITION_KEYS.map((key) => (
 						<SelectItem key={key} value={key}>
 							{t(`form.conditions.${key}`)}
@@ -63,8 +67,10 @@ export function ConditionSelect({ value, onChange, errors }: ConditionSelectProp
 interface TitleFieldProps {
 	// biome-ignore lint/suspicious/noExplicitAny: tanstack-form prop
 	form: any;
+	/** The sale form fills the title in, so the seller does not have to. */
+	generated?: boolean;
 }
-export function TitleField({ form }: TitleFieldProps) {
+export function TitleField({ form, generated = false }: TitleFieldProps) {
 	const { t } = useTranslation("listings");
 	return (
 		<form.Field name="title">
@@ -75,7 +81,8 @@ export function TitleField({ form }: TitleFieldProps) {
 			}) => (
 				<div>
 					<label htmlFor="title" className="mb-1 block text-sm font-medium text-foreground">
-						{t("form.fields.title")} <span className="text-destructive">*</span>
+						{t("form.fields.title")}
+						{!generated && <span className="text-destructive"> *</span>}
 					</label>
 					<Input
 						id="title"
@@ -84,7 +91,9 @@ export function TitleField({ form }: TitleFieldProps) {
 						onBlur={field.handleBlur}
 						onChange={(e) => field.handleChange(e.target.value)}
 					/>
-					<p className="mt-1 text-xs text-muted">{t("form.fields.titleHint")}</p>
+					<p className="mt-1 text-xs text-muted">
+						{t(generated ? "form.fields.titleGeneratedHint" : "form.fields.titleHint")}
+					</p>
 					<FieldError id="title" errors={field.state.meta.errors} />
 				</div>
 			)}

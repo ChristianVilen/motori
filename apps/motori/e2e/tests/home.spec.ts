@@ -35,8 +35,7 @@ test.describe("Home page", () => {
 
 		await home.addListingCta.click();
 
-		// Unauthenticated users get redirected to login
-		await expect(page).toHaveURL(/\/kirjaudu|\/ilmoitukset\/uusi/, {
+		await expect(page).toHaveURL(/\/ilmoitukset\/uusi/, {
 			timeout: 10000,
 		});
 	});

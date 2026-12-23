@@ -26,17 +26,29 @@ export function provisionalImages(items: ImageItem[]): ListingImageInput[] {
 	);
 }
 
-export function useImageUpload(initialImages: ListingImageInput[]) {
+export function existingImage(img: ListingImageInput): ImageItem {
+	return {
+		key: newKey(),
+		kind: "existing",
+		url: img.url,
+		thumbnailUrl: img.thumbnail_url ?? null,
+	};
+}
+
+export function pendingImage(file: File): Promise<ImageItem> {
+	return new Promise((resolve, reject) => {
+		const reader = new FileReader();
+		reader.onload = () =>
+			resolve({ key: newKey(), kind: "pending", file, preview: reader.result as string });
+		reader.onerror = () => reject(reader.error);
+		reader.readAsDataURL(file);
+	});
+}
+
+export function useImageUpload(initialItems: ImageItem[]) {
 	const { t } = useTranslation("listings");
 
-	const [items, setItems] = useState<ImageItem[]>(() =>
-		initialImages.map((img) => ({
-			key: newKey(),
-			kind: "existing" as const,
-			url: img.url,
-			thumbnailUrl: img.thumbnail_url ?? null,
-		})),
-	);
+	const [items, setItems] = useState(initialItems);
 	const [imageError, setImageError] = useState<string | null>(null);
 	const [uploadProgress, setUploadProgress] = useState<string | null>(null);
 
@@ -61,15 +73,10 @@ export function useImageUpload(initialImages: ListingImageInput[]) {
 			}
 			valid.push(file);
 		}
-		for (const file of valid) {
-			const reader = new FileReader();
-			const key = newKey();
-			reader.onload = (ev) => {
-				const preview = ev.target?.result as string;
-				setItems((prev) => [...prev, { key, kind: "pending", file, preview }]);
-			};
-			reader.readAsDataURL(file);
-		}
+		Promise.all(valid.map(pendingImage)).then(
+			(added) => setItems((prev) => [...prev, ...added].slice(0, MAX_IMAGES)),
+			() => setImageError(t("form.images.errorUnreadable")),
+		);
 	}
 
 	function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {

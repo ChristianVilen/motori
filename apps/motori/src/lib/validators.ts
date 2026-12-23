@@ -8,6 +8,7 @@ import {
 	LICENSE_CLASSES,
 	MOTORCYCLE_TYPES,
 	PART_CATEGORIES,
+	TITLE_MAX_LENGTH,
 } from "~/lib/constants";
 import fiCommon from "~/lib/i18n/resources/fi/common";
 import { MUNICIPALITY_NAME_SET } from "~/lib/municipalities";
@@ -48,7 +49,7 @@ function sharedFields(t: T) {
 			.string()
 			.trim()
 			.min(5, t("validation.titleTooShort"))
-			.max(100, t("validation.titleTooLong")),
+			.max(TITLE_MAX_LENGTH, t("validation.titleTooLong")),
 		city: z
 			.string()
 			.trim()
@@ -56,11 +57,11 @@ function sharedFields(t: T) {
 			.refine((v) => MUNICIPALITY_NAME_SET.has(v), t("validation.cityInvalid")),
 		region: z.string().trim().min(1, t("validation.regionRequired")),
 		postal_code: z.string().trim().max(10).nullable().optional(),
-		description: z
-			.string()
-			.trim()
-			.min(20, t("validation.descriptionTooShort"))
-			.max(5000, t("validation.valueInvalid")),
+		description: z.string().trim().max(5000, t("validation.valueInvalid")).default(""),
+		condition: z
+			.enum(CONDITIONS, { error: t("validation.valueInvalid") })
+			.nullable()
+			.default(null),
 		// No .default([]) — it would short-circuit .min(1) for requests that omit
 		// the field entirely, letting a crafted POST create a zero-image listing.
 		images: z.array(listingImageSchema(t)).min(1, t("validation.imagesRequired")).max(8),
@@ -97,9 +98,13 @@ export function listingFormSchema(t: T = defaultT) {
 				.max(3000, t("validation.valueInvalid"))
 				.nullable()
 				.optional(),
-			motorcycle_type: z.string().trim().min(1, t("validation.typeRequired")),
+			motorcycle_type: z
+				.string()
+				.trim()
+				.min(1, t("validation.valueInvalid"))
+				.nullable()
+				.default(null),
 			required_license: z.enum(["A1", "A2", "A"]).nullable().optional(),
-			condition: z.enum(CONDITIONS, { error: t("validation.conditionRequired") }),
 			km_driven: z
 				.number({ error: t("validation.kmRequired") })
 				.int(t("validation.valueInvalid"))
@@ -130,7 +135,6 @@ export function listingFormSchema(t: T = defaultT) {
 			gear_type: z.enum(GEAR_TYPES, { error: t("validation.typeRequired") }),
 			size: z.enum(GEAR_SIZES).nullable().optional(),
 			brand: z.string().trim().max(50).nullable().optional(),
-			condition: z.enum(CONDITIONS, { error: t("validation.conditionRequired") }),
 			price: priceSchema(t, 100_000),
 		}),
 		z.object({
@@ -140,7 +144,6 @@ export function listingFormSchema(t: T = defaultT) {
 			compatible_make_id: z.string().nullable().optional(),
 			compatible_model_id: z.string().nullable().optional(),
 			oem_number: z.string().trim().max(50).nullable().optional(),
-			condition: z.enum(CONDITIONS, { error: t("validation.conditionRequired") }),
 			price: priceSchema(t, 100_000),
 		}),
 	]);

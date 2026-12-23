@@ -5,6 +5,12 @@ export default {
 		body: "Vahvista sähköpostiosoitteesi tästä linkistä:",
 		expiry: "Linkki vanhenee 24 tunnissa.",
 	},
+	signInCode: {
+		subject: "Kirjautumiskoodisi — Motori",
+		greeting: "Hei,",
+		body: "Tässä on kertakäyttöinen koodisi Motoriin:",
+		expiry: "Koodi vanhenee 10 minuutissa. Jos et pyytänyt koodia, voit ohittaa tämän viestin.",
+	},
 	listingExpiry: {
 		subject: "Ilmoituksesi vanhenee pian — Motori",
 		greeting: "Hei {{name}},",

@@ -1,6 +1,8 @@
 import { ChevronDown, Plus } from "lucide-react";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
-import { createMake, createModel, getMakes, getModels } from "~/lib/makes";
+import { getMakes, getModels } from "~/lib/makes";
+import { pendingId, pendingName } from "~/lib/pending-names";
+import { slugify } from "~/lib/slug";
 import { errorProps, FieldError } from "./sections/shared-fields";
 
 interface Make {
@@ -13,11 +15,21 @@ interface Model {
 	name: string;
 }
 
+const MAX_NAME_LENGTH = 100;
+
+function loadModels(makeId: string): Promise<Model[]> {
+	return pendingName(makeId) ? Promise.resolve([]) : getModels({ data: makeId });
+}
+
+function pendingMake(name: string): Make {
+	return { id: pendingId(name), name, slug: slugify(name) };
+}
+
 interface MakeModelSelectProps {
 	initialMakeId?: string | null;
 	initialModelId?: string | null;
-	onMakeChange: (makeId: string) => void;
-	onModelChange: (modelId: string | null) => void;
+	onMakeChange: (make: { id: string; name: string }) => void;
+	onModelChange: (model: { id: string; name: string } | null) => void;
 	makeError?: unknown;
 	modelError?: unknown;
 	/** Adds the asterisk + drops "(vapaaehtoinen)" from the model placeholder. */
@@ -54,10 +66,6 @@ export function MakeModelSelect({
 	const [modelAddingNew, setModelAddingNew] = useState(false);
 	const [newMakeName, setNewMakeName] = useState("");
 	const [newModelName, setNewModelName] = useState("");
-	const [makeLoading, setMakeLoading] = useState(false);
-	const [modelLoading, setModelLoading] = useState(false);
-	const [makeAddError, setMakeAddError] = useState<string | null>(null);
-	const [modelAddError, setModelAddError] = useState<string | null>(null);
 	const [menuBounds, setMenuBounds] = useState({ maxHeight: 320, shift: 0 });
 
 	const makeRef = useRef<HTMLDivElement>(null);
@@ -74,24 +82,28 @@ export function MakeModelSelect({
 			if (!makeId) {
 				return;
 			}
-			const initialMake = loadedMakes.find((m) => m.id === makeId);
+			const newMake = pendingName(makeId);
+			const initialMake = newMake ? pendingMake(newMake) : loadedMakes.find((m) => m.id === makeId);
 			if (!initialMake) {
 				return;
 			}
 			setSelectedMake(initialMake);
-			onMakeChangeRef.current(initialMake.id);
-			getModels({ data: makeId }).then((loadedModels) => {
+			onMakeChangeRef.current(initialMake);
+			loadModels(makeId).then((loadedModels) => {
 				setModels(loadedModels);
 				const modelId = initialModelIdRef.current;
 				if (!modelId) {
 					return;
 				}
-				const initialModel = loadedModels.find((m) => m.id === modelId);
+				const newModel = pendingName(modelId);
+				const initialModel = newModel
+					? { id: modelId, name: newModel }
+					: loadedModels.find((m) => m.id === modelId);
 				if (!initialModel) {
 					return;
 				}
 				setSelectedModel(initialModel);
-				onModelChangeRef.current(initialModel.id);
+				onModelChangeRef.current(initialModel);
 			});
 		});
 	}, []);
@@ -168,12 +180,12 @@ export function MakeModelSelect({
 		setMakeFilter("");
 		setMakeAddingNew(false);
 		setNewMakeName("");
-		onMakeChange(make.id);
+		onMakeChange(make);
 		setSelectedModel(null);
 		setModels([]);
 		setModelFilter("");
 		onModelChange(null);
-		getModels({ data: make.id }).then(setModels);
+		loadModels(make.id).then(setModels);
 	}
 
 	function handleModelSelect(model: Model) {
@@ -182,42 +194,25 @@ export function MakeModelSelect({
 		setModelFilter("");
 		setModelAddingNew(false);
 		setNewModelName("");
-		onModelChange(model.id);
+		onModelChange(model);
 	}
 
-	async function handleAddMake() {
-		if (!newMakeName.trim()) {
-			return;
-		}
-		setMakeLoading(true);
-		setMakeAddError(null);
-		try {
-			const newMake = await createMake({ data: newMakeName.trim() });
-			setMakes((prev) => [...prev, newMake].sort((a, b) => a.name.localeCompare(b.name)));
-			handleMakeSelect(newMake);
-		} catch (err) {
-			setMakeAddError(err instanceof Error ? err.message : "Virhe lisättäessä merkkiä");
-		} finally {
-			setMakeLoading(false);
+	function handleAddMake() {
+		const newMake = pendingMake(newMakeName.trim());
+		if (newMake.slug) {
+			handleMakeSelect(makes.find((m) => m.slug === newMake.slug) ?? newMake);
 		}
 	}
 
-	async function handleAddModel() {
-		if (!selectedMake || !newModelName.trim()) {
-			return;
-		}
-		setModelLoading(true);
-		setModelAddError(null);
-		try {
-			const newModel = await createModel({
-				data: { makeId: selectedMake.id, name: newModelName.trim() },
-			});
-			setModels((prev) => [...prev, newModel].sort((a, b) => a.name.localeCompare(b.name)));
-			handleModelSelect(newModel);
-		} catch (err) {
-			setModelAddError(err instanceof Error ? err.message : "Virhe lisättäessä mallia");
-		} finally {
-			setModelLoading(false);
+	function handleAddModel() {
+		const name = newModelName.trim();
+		if (name) {
+			handleModelSelect(
+				models.find((m) => m.name.toLowerCase() === name.toLowerCase()) ?? {
+					id: pendingId(name),
+					name,
+				},
+			);
 		}
 	}
 
@@ -255,7 +250,7 @@ export function MakeModelSelect({
 					}}
 					className={triggerClass}
 				>
-					<span className={selectedMake ? "text-foreground" : "text-muted"}>
+					<span className={selectedMake ? "truncate text-foreground" : "text-muted"}>
 						{selectedMake?.name ?? "Valitse merkki"}
 					</span>
 					<ChevronDown className="h-4 w-4 shrink-0 text-muted" />
@@ -313,49 +308,45 @@ export function MakeModelSelect({
 						</ul>
 						<div className="border-t border-border p-2">
 							{makeAddingNew ? (
-								<>
-									<div className="flex items-center gap-2">
-										<input
-											type="text"
-											id="new-make-name"
-											{...errorProps("new-make-name", [makeAddError])}
-											name="new_make_name"
-											autoComplete="off"
-											// biome-ignore lint/a11y/noAutofocus: intentional — focus add input
-											autoFocus
-											value={newMakeName}
-											onChange={(e) => setNewMakeName(e.target.value)}
-											onKeyDown={(e) => {
-												if (e.key === "Enter") {
-													e.preventDefault();
-													handleAddMake();
-												}
-											}}
-											placeholder="Merkin nimi..."
-											className={addInputClass}
-										/>
-										<button
-											type="button"
-											onClick={handleAddMake}
-											disabled={makeLoading || !newMakeName.trim()}
-											className="rounded bg-primary px-3 py-1 text-sm text-white disabled:opacity-50"
-										>
-											Lisää
-										</button>
-										<button
-											type="button"
-											onClick={() => {
-												setMakeAddingNew(false);
-												setNewMakeName("");
-												setMakeAddError(null);
-											}}
-											className="text-sm text-muted hover:text-foreground"
-										>
-											Peruuta
-										</button>
-									</div>
-									<FieldError id="new-make-name" errors={[makeAddError]} />
-								</>
+								<div className="flex items-center gap-2">
+									<input
+										type="text"
+										id="new-make-name"
+										maxLength={MAX_NAME_LENGTH}
+										name="new_make_name"
+										autoComplete="off"
+										// biome-ignore lint/a11y/noAutofocus: intentional — focus add input
+										autoFocus
+										value={newMakeName}
+										onChange={(e) => setNewMakeName(e.target.value)}
+										onKeyDown={(e) => {
+											if (e.key === "Enter") {
+												e.preventDefault();
+												handleAddMake();
+											}
+										}}
+										placeholder="Merkin nimi..."
+										className={addInputClass}
+									/>
+									<button
+										type="button"
+										onClick={handleAddMake}
+										disabled={!slugify(newMakeName)}
+										className="rounded bg-primary px-3 py-1 text-sm text-white disabled:opacity-50"
+									>
+										Lisää
+									</button>
+									<button
+										type="button"
+										onClick={() => {
+											setMakeAddingNew(false);
+											setNewMakeName("");
+										}}
+										className="text-sm text-muted hover:text-foreground"
+									>
+										Peruuta
+									</button>
+								</div>
 							) : (
 								<button
 									type="button"
@@ -393,7 +384,7 @@ export function MakeModelSelect({
 					}}
 					className={`${triggerClass} disabled:cursor-not-allowed disabled:opacity-50`}
 				>
-					<span className={selectedModel ? "text-foreground" : "text-muted"}>
+					<span className={selectedModel ? "truncate text-foreground" : "text-muted"}>
 						{selectedModel?.name ??
 							(selectedMake
 								? modelRequired
@@ -453,49 +444,45 @@ export function MakeModelSelect({
 						</ul>
 						<div className="border-t border-border p-2">
 							{modelAddingNew ? (
-								<>
-									<div className="flex items-center gap-2">
-										<input
-											type="text"
-											id="new-model-name"
-											{...errorProps("new-model-name", [modelAddError])}
-											name="new_model_name"
-											autoComplete="off"
-											// biome-ignore lint/a11y/noAutofocus: intentional
-											autoFocus
-											value={newModelName}
-											onChange={(e) => setNewModelName(e.target.value)}
-											onKeyDown={(e) => {
-												if (e.key === "Enter") {
-													e.preventDefault();
-													handleAddModel();
-												}
-											}}
-											placeholder="Mallin nimi..."
-											className={addInputClass}
-										/>
-										<button
-											type="button"
-											onClick={handleAddModel}
-											disabled={modelLoading || !newModelName.trim()}
-											className="rounded bg-primary px-3 py-1 text-sm text-white disabled:opacity-50"
-										>
-											Lisää
-										</button>
-										<button
-											type="button"
-											onClick={() => {
-												setModelAddingNew(false);
-												setNewModelName("");
-												setModelAddError(null);
-											}}
-											className="text-sm text-muted hover:text-foreground"
-										>
-											Peruuta
-										</button>
-									</div>
-									<FieldError id="new-model-name" errors={[modelAddError]} />
-								</>
+								<div className="flex items-center gap-2">
+									<input
+										type="text"
+										id="new-model-name"
+										maxLength={MAX_NAME_LENGTH}
+										name="new_model_name"
+										autoComplete="off"
+										// biome-ignore lint/a11y/noAutofocus: intentional
+										autoFocus
+										value={newModelName}
+										onChange={(e) => setNewModelName(e.target.value)}
+										onKeyDown={(e) => {
+											if (e.key === "Enter") {
+												e.preventDefault();
+												handleAddModel();
+											}
+										}}
+										placeholder="Mallin nimi..."
+										className={addInputClass}
+									/>
+									<button
+										type="button"
+										onClick={handleAddModel}
+										disabled={!newModelName.trim()}
+										className="rounded bg-primary px-3 py-1 text-sm text-white disabled:opacity-50"
+									>
+										Lisää
+									</button>
+									<button
+										type="button"
+										onClick={() => {
+											setModelAddingNew(false);
+											setNewModelName("");
+										}}
+										className="text-sm text-muted hover:text-foreground"
+									>
+										Peruuta
+									</button>
+								</div>
 							) : (
 								<button
 									type="button"

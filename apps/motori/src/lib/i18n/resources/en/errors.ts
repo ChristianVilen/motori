@@ -3,6 +3,7 @@ export default {
 	"auth.unauthorized": "Please sign in to continue.",
 	"auth.email_not_verified": "Please verify your email address.",
 	"profile.display_name_required": "Display name is required.",
+	"profile.terms_required": "Accept the terms to continue.",
 	"listing.not_found": "Listing not found.",
 	"listing.forbidden": "You do not have permission for this listing.",
 	"listing.invalid_image": "Invalid image URL.",

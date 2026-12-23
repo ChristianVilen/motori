@@ -10,8 +10,6 @@ import { MobileSearchTrigger, SiteSearch } from "./site-search";
 
 const navLink =
 	"inline-flex min-h-11 items-center gap-2 rounded-full px-2 lg:px-3 hover:bg-muted-light";
-const sellButton =
-	"sell-action inline-flex min-h-11 items-center gap-1.5 rounded-full bg-reflector pl-4 pr-5 font-semibold text-foreground hover:bg-reflector-press";
 
 function AccountLink({
 	loggedIn,
@@ -39,27 +37,18 @@ function AccountLink({
 
 export function SiteHeader({
 	loggedIn,
-	verified,
 	unread,
 	onLogin,
 	onSearch,
 	onSignOut,
 }: {
 	loggedIn: boolean;
-	verified: boolean;
 	unread: number;
 	onLogin: () => void;
 	onSearch: () => void;
 	onSignOut: () => void;
 }) {
 	const { t } = useTranslation("common");
-	const { t: tAuth } = useTranslation("auth");
-	const sell = (
-		<>
-			<Plus size={18} aria-hidden="true" />
-			{t("nav.bottom.add")}
-		</>
-	);
 	return (
 		<header className="sticky top-[calc(-1*var(--header-height))] z-20 border-b border-border bg-background md:top-0 print:hidden">
 			<div className="mx-auto max-w-[1304px] px-4 lg:px-8">
@@ -107,25 +96,14 @@ export function SiteHeader({
 						<LanguageSelector />
 					</div>
 					<div className="hidden shrink-0 md:block">
-						{loggedIn && verified ? (
-							<Link to="/ilmoitukset/uusi" data-testid="nav-add-listing" className={sellButton}>
-								{sell}
-							</Link>
-						) : (
-							<button
-								type="button"
-								data-testid="nav-add-listing"
-								disabled={loggedIn}
-								title={loggedIn ? tAuth("unverifiedTooltip") : undefined}
-								onClick={onLogin}
-								className={
-									sellButton +
-									" disabled:cursor-not-allowed disabled:bg-muted-light disabled:text-muted"
-								}
-							>
-								{sell}
-							</button>
-						)}
+						<Link
+							to="/ilmoitukset/uusi"
+							data-testid="nav-add-listing"
+							className="sell-action inline-flex min-h-11 items-center gap-1.5 rounded-full bg-reflector pl-4 pr-5 font-semibold text-foreground hover:bg-reflector-press"
+						>
+							<Plus size={18} aria-hidden="true" />
+							{t("nav.bottom.add")}
+						</Link>
 					</div>
 				</div>
 				<MobileSearchTrigger onOpen={onSearch} />

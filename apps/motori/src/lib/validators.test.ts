@@ -199,12 +199,63 @@ describe("listingFormSchema", () => {
 		expect(firstMessageFor({ ...validPart, price: 0 }, "price")).toBe("Hinta on pakollinen");
 	});
 
-	it("reports missing condition in Finnish", () => {
-		expect(firstMessageFor({ ...validSale, condition: "" }, "condition")).toBe("Valitse kunto");
-		expect(firstMessageFor({ ...validGear, condition: undefined }, "condition")).toBe(
-			"Valitse kunto",
-		);
-		expect(firstMessageFor({ ...validPart, condition: "" }, "condition")).toBe("Valitse kunto");
+	const requiredDetails = {
+		sale: {
+			category: "sale",
+			images: validImages,
+			title: "Honda CBR650R 2020",
+			make_id: "some-uuid",
+			model_id: "model-uuid",
+			year: 2020,
+			km_driven: 12000,
+			price: 7500,
+			city: "Helsinki",
+			region: "uusimaa",
+		},
+		gear: {
+			category: "gear",
+			images: validImages,
+			title: "Shoei NXR2",
+			gear_type: "helmet",
+			price: 300,
+			city: "Helsinki",
+			region: "uusimaa",
+		},
+		part: {
+			category: "part",
+			images: validImages,
+			title: "CBR650R jarrulevyt",
+			part_category: "brakes",
+			price: 120,
+			city: "Helsinki",
+			region: "uusimaa",
+		},
+	};
+
+	describe.each(Object.entries(requiredDetails))("required details for %s", (category, input) => {
+		it("are enough on their own", () => {
+			const result = listingFormSchema().safeParse(input);
+			expect(result.error?.issues).toBeUndefined();
+			expect(result.data).toMatchObject({ description: "", condition: null });
+			if (category === "sale") {
+				expect(result.data).toMatchObject({ motorcycle_type: null });
+			}
+		});
+
+		it.each(Object.keys(input).filter((key) => key !== "category"))("include %s", (field) => {
+			const result = listingFormSchema().safeParse({ ...input, [field]: undefined });
+			expect(result.error?.issues.map((issue) => issue.path[0])).toContain(field);
+		});
+
+		it("still reject a too long description and an unknown condition", () => {
+			expect(firstMessageFor({ ...input, description: "x".repeat(5001) }, "description")).toBe(
+				"Virheellinen arvo",
+			);
+			expect(firstMessageFor({ ...input, condition: "mint" }, "condition")).toBe(
+				"Virheellinen arvo",
+			);
+			expect(listingFormSchema().safeParse({ ...input, description: "Siisti" }).success).toBe(true);
+		});
 	});
 
 	it("reports missing gear_type in Finnish", () => {

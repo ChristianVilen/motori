@@ -5,35 +5,55 @@ import { Input } from "@motori/ui/input";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { useState } from "react";
+import { TermsCheckbox } from "~/components/auth/terms-checkbox";
 import { CitySelect } from "~/components/listings/city-select";
 import { AppError } from "~/lib/errors";
 import { useTranslation } from "~/lib/i18n";
 import { csrfOnly } from "~/lib/middleware";
-import { completeProfile } from "~/lib/profile.server";
+import { completeProfile, mustAcceptTerms } from "~/lib/profile.server";
 import { requireSessionOrRedirect, requireUserId } from "~/lib/session";
 import { validateFinnishPhone } from "~/lib/validators";
 
 const saveProfile = createServerFn({ method: "POST" })
 	.middleware(csrfOnly())
-	.validator((data: { displayName: string; city: string; phone: string }) => {
-		const displayName = data.displayName.trim();
-		if (!displayName) {
-			throw new AppError("profile.display_name_required", { field: "displayName" });
-		}
-		const phone = validateFinnishPhone(data.phone);
-		return { displayName, city: data.city.trim(), phone };
-	})
+	.validator(
+		(data: { displayName: string; city: string; phone: string; termsAccepted: boolean }) => {
+			const displayName = data.displayName.trim();
+			if (!displayName) {
+				throw new AppError("profile.display_name_required", { field: "displayName" });
+			}
+			const phone = validateFinnishPhone(data.phone);
+			return {
+				displayName,
+				city: data.city.trim(),
+				phone,
+				termsAccepted: data.termsAccepted === true,
+			};
+		},
+	)
 	.handler(async ({ data }) => {
-		await completeProfile(await requireUserId(), data);
+		const userId = await requireUserId();
+		if (!data.termsAccepted && (await mustAcceptTerms(userId))) {
+			throw new AppError("profile.terms_required", { field: "termsAccepted" });
+		}
+		await completeProfile(userId, data);
 	});
 
+const getAskTerms = createServerFn({ method: "GET" }).handler(async () =>
+	mustAcceptTerms(await requireUserId()),
+);
+
 export const Route = createFileRoute("/taydenna-profiili")({
-	loader: async ({ location }) => ({ session: await requireSessionOrRedirect(location.pathname) }),
+	loader: async ({ location }) => {
+		const session = await requireSessionOrRedirect(location.pathname);
+		return { session, askTerms: await getAskTerms() };
+	},
 	component: CompleteProfilePage,
 });
 
 function CompleteProfilePage() {
-	const { session } = Route.useLoaderData();
+	const { session, askTerms } = Route.useLoaderData();
+	const [termsAccepted, setTermsAccepted] = useState(false);
 	const navigate = useNavigate();
 	const { t } = useTranslation("auth");
 	const [displayName, setDisplayName] = useState(session.user.name ?? "");
@@ -53,6 +73,7 @@ function CompleteProfilePage() {
 					displayName,
 					city,
 					phone,
+					termsAccepted,
 				},
 			});
 			navigate({ to: "/" });
@@ -105,12 +126,14 @@ function CompleteProfilePage() {
 						/>
 					</div>
 
+					{askTerms ? <TermsCheckbox checked={termsAccepted} onChange={setTermsAccepted} /> : null}
+
 					<Button
 						type="submit"
 						data-page-primary
 						variant="reflector"
 						className="w-full"
-						disabled={loading || !displayName.trim()}
+						disabled={loading || !displayName.trim() || (askTerms && !termsAccepted)}
 					>
 						{loading ? t("completeProfile.submitLoading") : t("completeProfile.submitIdle")}
 					</Button>

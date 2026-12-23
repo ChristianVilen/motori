@@ -26,7 +26,12 @@ export default defineConfig({
 		{
 			name: "mobile",
 			use: { ...devices["iPhone 15"] },
-			testMatch: ["**/a11y.spec.ts", "**/listings.spec.ts", "**/mobile-*.spec.ts"],
+			testMatch: [
+				"**/a11y.spec.ts",
+				"**/listings.spec.ts",
+				"**/mobile-*.spec.ts",
+				"**/signed-out-listing.spec.ts",
+			],
 		},
 	],
 	webServer: {

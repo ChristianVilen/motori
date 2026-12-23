@@ -9,6 +9,22 @@ export default {
 		submitLoading: "Signing in...",
 		errorInvalidCredentials: "Wrong email or password.",
 		forgotPassword: "Forgot your password?",
+		withCode: "Sign in with a code",
+		withPassword: "Sign in with a password",
+		sendCode: "Send code",
+	},
+	code: {
+		label: "Code",
+		sentTo:
+			"We sent a 6-digit code to {{email}}. It is valid for 10 minutes. If you can't see the email, check your spam folder.",
+		resend: "Send a new code",
+		resent: "New code sent",
+		errors: {
+			invalid: "The code is wrong or has expired. Check the code or ask for a new one.",
+			locked: "Too many wrong attempts. Ask for a new code.",
+			tooMany: "Too many attempts. Wait a minute and try again.",
+			failed: "Something went wrong. Please try again.",
+		},
 	},
 	register: {
 		tagline: "Create an account",

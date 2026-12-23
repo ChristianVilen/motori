@@ -76,6 +76,58 @@ export async function completeProfile(
 		.execute();
 }
 
+/**
+ * The seller step of the listing form. An existing profile keeps its name, city and phone:
+ * the seller may not know that the address already has an account.
+ */
+export async function ensureProfile(userId: string, displayName: string): Promise<void> {
+	await db
+		.insertInto("profile")
+		.values({
+			user_id: userId,
+			display_name: displayName,
+			language: "fi",
+			terms_accepted_at: new Date(),
+		})
+		.onConflict((oc) =>
+			oc.column("user_id").doUpdateSet({
+				terms_accepted_at: sql<Date>`coalesce(profile.terms_accepted_at, now())`,
+				updated_at: new Date(),
+			}),
+		)
+		.execute();
+}
+
+/**
+ * Password accounts accepted the terms on the registration page. An account made with an
+ * email code has not seen them before its profile exists.
+ */
+export async function mustAcceptTerms(userId: string): Promise<boolean> {
+	const [profile, passwordAccount] = await Promise.all([
+		db
+			.selectFrom("profile")
+			.select("terms_accepted_at")
+			.where("user_id", "=", userId)
+			.executeTakeFirst(),
+		db
+			.selectFrom("account")
+			.select("id")
+			.where("userId", "=", userId)
+			.where("providerId", "=", "credential")
+			.executeTakeFirst(),
+	]);
+	return !profile?.terms_accepted_at && !passwordAccount;
+}
+
+/** Saves the number and shows it to buyers: the seller is asked for exactly that. */
+export async function sharePhone(userId: string, phone: string): Promise<void> {
+	await db
+		.updateTable("profile")
+		.set({ phone, show_phone: true, updated_at: new Date() })
+		.where("user_id", "=", userId)
+		.execute();
+}
+
 /** Settings save. Never touches terms_accepted_at. */
 export async function updateSettings(
 	userId: string,

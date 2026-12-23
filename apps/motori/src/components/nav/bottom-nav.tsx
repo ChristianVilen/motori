@@ -7,14 +7,12 @@ import { FavoritesBadge, UnreadBadge } from "./nav-badges";
 
 interface Props {
 	session: { user: { id: string } } | null;
-	verified: boolean;
 	unread: number;
 	onSignInClick: () => void;
 }
 
-export function BottomNav({ session, verified, unread, onSignInClick }: Props) {
+export function BottomNav({ session, unread, onSignInClick }: Props) {
 	const { t } = useTranslation("common");
-	const { t: tAuth } = useTranslation("auth");
 	const active = useRouterState({ select: (state) => getActiveTab(state.location.pathname) });
 	return (
 		<nav
@@ -39,15 +37,8 @@ export function BottomNav({ session, verified, unread, onSignInClick }: Props) {
 			>
 				<Heart />
 			</Tab>
-			<Tab
-				to={session && verified ? "/ilmoitukset/uusi" : undefined}
-				onClick={onSignInClick}
-				disabled={!!session && !verified}
-				title={session && !verified ? tAuth("unverifiedTooltip") : undefined}
-				testId="bottom-nav-add"
-				label={t("nav.bottom.add")}
-			>
-				<span className="sell-action grid size-11 place-items-center rounded-full bg-reflector text-foreground group-disabled:bg-muted-light group-disabled:text-muted">
+			<Tab to="/ilmoitukset/uusi" testId="bottom-nav-add" label={t("nav.bottom.add")}>
+				<span className="sell-action grid size-11 place-items-center rounded-full bg-reflector text-foreground">
 					<Plus />
 				</span>
 			</Tab>
@@ -82,12 +73,10 @@ interface TabProps {
 	badge?: ReactNode;
 	active?: boolean;
 	onClick?: () => void;
-	disabled?: boolean;
-	title?: string;
 }
-function Tab({ to, testId, label, children, badge, active, onClick, disabled, title }: TabProps) {
+function Tab({ to, testId, label, children, badge, active, onClick }: TabProps) {
 	const cls =
-		"group flex min-w-0 flex-col items-center justify-center gap-[3px] text-xs leading-[1.1] font-medium text-muted aria-[current=page]:font-semibold aria-[current=page]:text-foreground";
+		"flex min-w-0 flex-col items-center justify-center gap-[3px] text-xs leading-[1.1] font-medium text-muted aria-[current=page]:font-semibold aria-[current=page]:text-foreground";
 	const content = (
 		<>
 			<span className="relative">
@@ -109,14 +98,7 @@ function Tab({ to, testId, label, children, badge, active, onClick, disabled, ti
 			{content}
 		</Link>
 	) : (
-		<button
-			type="button"
-			data-testid={testId}
-			onClick={onClick}
-			disabled={disabled}
-			title={title}
-			className={cls}
-		>
+		<button type="button" data-testid={testId} onClick={onClick} className={cls}>
 			{content}
 		</button>
 	);
