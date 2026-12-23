@@ -121,6 +121,7 @@ export default {
 		closeLightboxAriaLabel: "Close gallery",
 	},
 	detail: {
+		safety: "Buy safely",
 		revealPhone: "Show phone number",
 		phoneUnavailable: "Could not show the phone number.",
 		phoneOffer: {

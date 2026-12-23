@@ -66,6 +66,7 @@ export default {
 		sale: "Bikes for sale",
 		gear: "Gear",
 		parts: "Parts",
+		safety: "Safe buying and selling",
 	},
 	validation: {
 		titleTooShort: "Title is too short (min 5 characters)",

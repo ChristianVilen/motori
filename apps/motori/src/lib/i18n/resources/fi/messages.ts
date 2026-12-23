@@ -10,5 +10,7 @@ export default {
 		composerLabel: "Viesti",
 		logLabel: "Keskustelu",
 		readOnly: "Tämä keskustelu on vain luettavissa (ilmoitus on poistettu).",
+		safety: "Älä maksa ennakkoon äläkä jaa koodeja tai pankkitunnuksia.",
+		safetyLink: "Lue ohjeet",
 	},
 } as const;

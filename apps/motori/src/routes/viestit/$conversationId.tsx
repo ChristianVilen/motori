@@ -94,6 +94,13 @@ function ThreadPage() {
 				</div>
 			</header>
 
+			<p className="shrink-0 border-b border-border bg-muted-light px-4 py-2 text-xs leading-snug text-foreground">
+				{t("thread.safety")}{" "}
+				<Link to="/turvallinen-kauppa" className="font-semibold underline underline-offset-2">
+					{t("thread.safetyLink")}
+				</Link>
+			</p>
+
 			<div
 				role="log"
 				aria-live="polite"

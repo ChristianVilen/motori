@@ -117,6 +117,7 @@ export default {
 		closeLightboxAriaLabel: "Sulje galleria",
 	},
 	detail: {
+		safety: "Osta turvallisesti",
 		revealPhone: "Näytä puhelinnumero",
 		phoneUnavailable: "Puhelinnumeroa ei voitu näyttää.",
 		phoneOffer: {

@@ -13,6 +13,7 @@ const PAGES = [
 	{ name: "Verify email", path: "/vahvista-sahkoposti" },
 	{ name: "Terms", path: "/kayttoehdot" },
 	{ name: "Privacy", path: "/tietosuoja" },
+	{ name: "Safe trading", path: "/turvallinen-kauppa" },
 ];
 
 async function expectNoSeriousViolations(page: Page) {

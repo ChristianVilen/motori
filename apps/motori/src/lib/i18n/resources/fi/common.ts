@@ -66,6 +66,7 @@ export default {
 		sale: "Pyörät myyntiin",
 		gear: "Varusteet",
 		parts: "Varaosat",
+		safety: "Turvallinen kauppa",
 	},
 	validation: {
 		titleTooShort: "Otsikko on liian lyhyt (min 5 merkkiä)",

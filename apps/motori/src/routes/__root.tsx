@@ -287,6 +287,9 @@ function RootDocument({
 									<Link to="/kauppakirja" className="hover:text-foreground">
 										{t("contract:footerLink")}
 									</Link>
+									<Link to="/turvallinen-kauppa" className="hover:text-foreground">
+										{t("footer.safety")}
+									</Link>
 								</div>
 								<span>{t("footer.copyright")}</span>
 								<span className="mx-2">·</span>

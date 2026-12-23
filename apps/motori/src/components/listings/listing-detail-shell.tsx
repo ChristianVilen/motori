@@ -1,5 +1,5 @@
 import { Link, type LinkProps, useCanGoBack, useRouter } from "@tanstack/react-router";
-import { ChevronLeft, ChevronRight, FileText } from "lucide-react";
+import { ChevronLeft, ChevronRight, FileText, ShieldCheck } from "lucide-react";
 import { FavoriteButton } from "~/components/listings/favorite-button";
 import { ListingGallery } from "~/components/listings/listing-gallery";
 import { ShareButton } from "~/components/listings/share-button";
@@ -135,6 +135,15 @@ export function ListingDetailShell({ data, session, backTo }: ListingDetailShell
 							price={price}
 						/>
 					</div>
+					{!!buyerContact && (
+						<Link
+							to="/turvallinen-kauppa"
+							className="order-7 mt-4 inline-flex min-h-11 items-center gap-2 self-start text-[13px] text-muted underline underline-offset-2 hover:text-foreground min-[900px]:-my-2 min-[900px]:justify-self-start"
+						>
+							<ShieldCheck size={16} aria-hidden="true" className="shrink-0" />
+							{t("detail.safety")}
+						</Link>
+					)}
 					{!isOwner && (
 						<div className="order-7 mt-7 min-[900px]:mt-0">
 							<SellerCard data={data} />

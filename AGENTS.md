@@ -139,6 +139,10 @@ A public bill-of-sale editor. Only public vehicle fields and price are read from
 
 Each group in the contract schema (`apps/motori/src/lib/sale-contract.ts`) is one section of the document, and `fieldNames` is the only list of its fields. The form (`components/sale-contract/form.tsx`) and the printed document (`components/sale-contract/document.tsx`) are separate components. Preview and print use the same document. It is always Finnish and reads `fi/contract.ts` directly. `styles/sale-contract.css` holds only the A4 document and print rules; the screen UI uses Tailwind with `print:hidden`.
 
+### Safety advice (`/turvallinen-kauppa`)
+
+The page is only in Finnish, like the terms and privacy pages. Check facts about ownership, financing and registration on traficom.fi before you change them. Users cannot hide the safety reminder in conversations, on purpose.
+
 ### SEO / canonical URLs
 
 `SITE_URL` in `apps/motori/src/lib/constants.ts` is derived from `BETTER_AUTH_URL` — no separate env var. All canonical links, `og:url`, and sitemap entries use this constant.

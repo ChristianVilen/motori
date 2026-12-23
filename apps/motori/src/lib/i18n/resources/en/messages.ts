@@ -10,5 +10,7 @@ export default {
 		composerLabel: "Message",
 		logLabel: "Conversation",
 		readOnly: "This conversation is read-only (the listing has been removed).",
+		safety: "Do not pay in advance or share codes or bank credentials.",
+		safetyLink: "Read the advice",
 	},
 } as const;

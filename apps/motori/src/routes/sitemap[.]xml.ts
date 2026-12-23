@@ -12,6 +12,7 @@ const STATIC_PATHS = [
 	{ path: "/kayttoehdot", priority: "0.3", changefreq: "yearly" },
 	{ path: "/tietosuoja", priority: "0.3", changefreq: "yearly" },
 	{ path: "/kauppakirja", priority: "0.7", changefreq: "yearly" },
+	{ path: "/turvallinen-kauppa", priority: "0.5", changefreq: "yearly" },
 ];
 
 export const Route = createFileRoute("/sitemap.xml")({

@@ -19,6 +19,7 @@ import { Route as RekisteroidyRouteImport } from './routes/rekisteroidy'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TaydennaProfiiliRouteImport } from './routes/taydenna-profiili'
 import { Route as TietosuojaRouteImport } from './routes/tietosuoja'
+import { Route as TurvallinenKauppaRouteImport } from './routes/turvallinen-kauppa'
 import { Route as UnohdinSalasananRouteImport } from './routes/unohdin-salasanan'
 import { Route as VahvistaSahkopostiRouteImport } from './routes/vahvista-sahkoposti'
 import { Route as VaihdaSalasanaRouteImport } from './routes/vaihda-salasana'
@@ -103,6 +104,11 @@ const TaydennaProfiiliRoute = TaydennaProfiiliRouteImport.update({
 const TietosuojaRoute = TietosuojaRouteImport.update({
   id: '/tietosuoja',
   path: '/tietosuoja',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TurvallinenKauppaRoute = TurvallinenKauppaRouteImport.update({
+  id: '/turvallinen-kauppa',
+  path: '/turvallinen-kauppa',
   getParentRoute: () => rootRouteImport,
 } as any)
 const UnohdinSalasananRoute = UnohdinSalasananRouteImport.update({
@@ -297,6 +303,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/taydenna-profiili': typeof TaydennaProfiiliRoute
   '/tietosuoja': typeof TietosuojaRoute
+  '/turvallinen-kauppa': typeof TurvallinenKauppaRoute
   '/unohdin-salasanan': typeof UnohdinSalasananRoute
   '/vahvista-sahkoposti': typeof VahvistaSahkopostiRoute
   '/vaihda-salasana': typeof VaihdaSalasanaRoute
@@ -343,6 +350,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/taydenna-profiili': typeof TaydennaProfiiliRoute
   '/tietosuoja': typeof TietosuojaRoute
+  '/turvallinen-kauppa': typeof TurvallinenKauppaRoute
   '/unohdin-salasanan': typeof UnohdinSalasananRoute
   '/vahvista-sahkoposti': typeof VahvistaSahkopostiRoute
   '/vaihda-salasana': typeof VaihdaSalasanaRoute
@@ -391,6 +399,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/taydenna-profiili': typeof TaydennaProfiiliRoute
   '/tietosuoja': typeof TietosuojaRoute
+  '/turvallinen-kauppa': typeof TurvallinenKauppaRoute
   '/unohdin-salasanan': typeof UnohdinSalasananRoute
   '/vahvista-sahkoposti': typeof VahvistaSahkopostiRoute
   '/vaihda-salasana': typeof VaihdaSalasanaRoute
@@ -440,6 +449,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/taydenna-profiili'
     | '/tietosuoja'
+    | '/turvallinen-kauppa'
     | '/unohdin-salasanan'
     | '/vahvista-sahkoposti'
     | '/vaihda-salasana'
@@ -486,6 +496,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/taydenna-profiili'
     | '/tietosuoja'
+    | '/turvallinen-kauppa'
     | '/unohdin-salasanan'
     | '/vahvista-sahkoposti'
     | '/vaihda-salasana'
@@ -533,6 +544,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/taydenna-profiili'
     | '/tietosuoja'
+    | '/turvallinen-kauppa'
     | '/unohdin-salasanan'
     | '/vahvista-sahkoposti'
     | '/vaihda-salasana'
@@ -581,6 +593,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TaydennaProfiiliRoute: typeof TaydennaProfiiliRoute
   TietosuojaRoute: typeof TietosuojaRoute
+  TurvallinenKauppaRoute: typeof TurvallinenKauppaRoute
   UnohdinSalasananRoute: typeof UnohdinSalasananRoute
   VahvistaSahkopostiRoute: typeof VahvistaSahkopostiRoute
   VaihdaSalasanaRoute: typeof VaihdaSalasanaRoute
@@ -681,6 +694,13 @@ declare module '@tanstack/react-router' {
       path: '/tietosuoja'
       fullPath: '/tietosuoja'
       preLoaderRoute: typeof TietosuojaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/turvallinen-kauppa': {
+      id: '/turvallinen-kauppa'
+      path: '/turvallinen-kauppa'
+      fullPath: '/turvallinen-kauppa'
+      preLoaderRoute: typeof TurvallinenKauppaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/unohdin-salasanan': {
@@ -975,6 +995,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TaydennaProfiiliRoute: TaydennaProfiiliRoute,
   TietosuojaRoute: TietosuojaRoute,
+  TurvallinenKauppaRoute: TurvallinenKauppaRoute,
   UnohdinSalasananRoute: UnohdinSalasananRoute,
   VahvistaSahkopostiRoute: VahvistaSahkopostiRoute,
   VaihdaSalasanaRoute: VaihdaSalasanaRoute,
