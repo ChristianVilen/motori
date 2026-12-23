@@ -20,6 +20,7 @@ export class ListingsPage {
 	readonly viewToggle: Locator;
 	readonly mapCityPanel: Locator;
 	readonly mapCityPanelClose: Locator;
+	readonly siteFooter: Locator;
 
 	constructor(page: Page) {
 		this.page = page;
@@ -40,12 +41,29 @@ export class ListingsPage {
 		this.viewToggle = page.getByTestId("listings-view-toggle");
 		this.mapCityPanel = page.getByTestId("map-city-panel");
 		this.mapCityPanelClose = page.getByTestId("map-city-panel-close");
+		this.siteFooter = page.getByRole("contentinfo");
+	}
+
+	documentOverflow() {
+		return this.page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+	}
+
+	async height(locator: Locator) {
+		return (await locator.boundingBox())?.height ?? 0;
+	}
+
+	scrollCityPanelToEnd() {
+		return this.mapCityPanel.evaluate((panel) => {
+			panel.scrollTop = panel.scrollHeight;
+			return panel.scrollTop;
+		});
 	}
 
 	async goto(params?: Record<string, string>) {
 		const query = params ? `?${new URLSearchParams(params).toString()}` : "";
 		await this.page.goto(`/pyorat/myynti${query}`);
-		await this.resultCount.waitFor();
+		// Phones hide the count while a map city is selected.
+		await this.resultCount.waitFor({ state: "attached" });
 		await waitForHydration(this.page);
 	}
 

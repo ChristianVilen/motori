@@ -193,13 +193,32 @@ test.describe("Map view", () => {
 		await expect(listings.leafMap).toBeVisible();
 	});
 
-	test("view toggle switches back to list view", async ({ page }) => {
+	test("map view fits the viewport, list view brings back the footer", async ({ page }) => {
 		const listings = new ListingsPage(page);
 		await listings.goto({ view: "map" });
 		await expect(listings.leafMap).toBeVisible();
+		await expect(listings.siteFooter).toBeHidden();
+		await expect.poll(() => listings.documentOverflow()).toBeLessThanOrEqual(1);
+		await expect.poll(() => listings.height(listings.leafMap)).toBeGreaterThanOrEqual(200);
 		await listings.viewToggle.click();
 		await expect(page).not.toHaveURL(/view=map/);
 		await expect(listings.grid).toBeVisible();
+		await expect(listings.siteFooter).toBeVisible();
+	});
+
+	test("map view with a selected city fits the viewport", async ({ page, isMobile }) => {
+		const listings = new ListingsPage(page);
+		await listings.goto({ view: "map", city: "Helsinki" });
+		await expect(listings.mapCityPanel.getByTestId("listing-card").first()).toBeVisible();
+		await expect.poll(() => listings.documentOverflow()).toBeLessThanOrEqual(1);
+		await expect
+			.poll(() => listings.height(listings.leafMap))
+			.toBeGreaterThanOrEqual(isMobile ? 100 : 200);
+		if (isMobile) {
+			expect(await listings.height(listings.mapCityPanel)).toBeGreaterThanOrEqual(200);
+			expect(await listings.scrollCityPanelToEnd()).toBeGreaterThan(0);
+			await expect(listings.mapCityPanelClose).toBeInViewport();
+		}
 	});
 
 	test("selecting a city pin opens the city panel", async ({ page }) => {

@@ -14,7 +14,6 @@
 @media (min-width: 48rem) {
 	:root {
 		--header-height: 72px;
-		--browse-search-height: 0px;
 		--browse-sticky-top: calc(var(--header-height) + 1px);
 		--tabbar-height: 0px;
 	}
@@ -34,21 +33,29 @@ button,
 	}
 }
 
-.browse-map-page {
+/* Map view fills the viewport and grows past it when the map and city panel minimums do not
+   fit. Never give these a fixed height: the content would slide under the tab bar. */
+body:has(.browse-map-page) {
 	display: flex;
 	flex-direction: column;
-	min-height: calc(
-		100dvh -
-		var(--header-height) -
-		var(--browse-search-height) -
-		var(--tabbar-height) -
-		env(safe-area-inset-bottom)
-	);
+	/* Overrides min-h-screen on <body> (__root.tsx): 100vh is taller than the visible area on phones. */
+	min-height: 100dvh;
+}
+
+body:has(.browse-map-page) > footer {
+	display: none;
+}
+
+main:has(.browse-map-page),
+.browse-map-page {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
 }
 
 @media (min-width: 48rem) {
 	.browse-map-page {
-		height: max(36rem, calc(100dvh - var(--header-height)));
+		min-height: 36rem;
 	}
 }
 

@@ -58,6 +58,7 @@ export function BrowsePage({
 	const [drawerOpen, setDrawerOpen] = useState(false);
 	const view = showMap ? (search.view ?? "list") : "list";
 	const selectedCity = search.city ?? null;
+	const cityPanelOpen = view === "map" && !!selectedCity;
 	const isLoading = useRouterState({ select: (s) => s.isLoading });
 
 	const activeFilterCount = countActiveFilters(search) + (!showMap && search.city ? 1 : 0);
@@ -135,27 +136,31 @@ export function BrowsePage({
 				/>
 			)}
 			<div className="mx-auto w-full max-w-[1304px] px-4 lg:px-8">
-				<div className="mt-4 mb-3.5 grid grid-cols-[1fr_auto] items-center gap-x-3 md:flex md:flex-wrap">
+				<div
+					className={`mt-4 mb-3.5 grid grid-cols-[1fr_auto] items-center gap-x-3 md:flex md:flex-wrap ${cityPanelOpen ? `max-md:mb-0 ${activeFilterCount > 0 ? "max-md:mt-3" : "max-md:mt-0"}` : ""}`}
+				>
 					<h1
 						data-testid={category === "all" ? "home-feed-heading" : undefined}
-						className="col-span-2 font-heading text-[22px] font-bold leading-tight tracking-tight md:text-2xl"
+						className={`col-span-2 font-heading text-[22px] font-bold leading-tight tracking-tight md:text-2xl ${cityPanelOpen ? "max-md:sr-only" : ""}`}
 					>
 						{t(hasQuery || activeFilterCount ? "home:results" : "home:latest")}
 					</h1>
-					<p
-						data-testid="listings-result-count"
-						className="min-w-0 text-sm text-muted tabular-nums md:mr-auto"
-					>
-						<span data-testid="listings-total-count" aria-live="polite">
-							{t("home:count", { count: totalCount })}
-						</span>{" "}
-						· <span data-testid="listings-region-label">{regionLabel}</span>
-					</p>
-					<SaveSearchButton
-						category={category}
-						search={search}
-						enabled={hasQuery || activeFilterCount > 0}
-					/>
+					<div className={cityPanelOpen ? "contents max-md:hidden" : "contents"}>
+						<p
+							data-testid="listings-result-count"
+							className="min-w-0 text-sm text-muted tabular-nums md:mr-auto"
+						>
+							<span data-testid="listings-total-count" aria-live="polite">
+								{t("home:count", { count: totalCount })}
+							</span>{" "}
+							· <span data-testid="listings-region-label">{regionLabel}</span>
+						</p>
+						<SaveSearchButton
+							category={category}
+							search={search}
+							enabled={hasQuery || activeFilterCount > 0}
+						/>
+					</div>
 				</div>
 			</div>
 			{!showMap || view === "list" ? (
@@ -180,8 +185,8 @@ export function BrowsePage({
 					</div>
 				</div>
 			) : (
-				<div className="mx-auto flex min-h-0 w-full max-w-[1304px] flex-1 flex-col gap-4 px-4 pb-4 md:flex-row lg:px-8">
-					<div className="relative isolate min-h-[clamp(18rem,50dvh,34rem)] flex-1 overflow-hidden rounded-lg md:min-h-0">
+				<div className="mx-auto flex w-full max-w-[1304px] flex-1 flex-col gap-4 px-4 pb-4 md:flex-row lg:px-8">
+					<div className="relative isolate min-h-28 flex-1 overflow-hidden rounded-lg md:min-h-0">
 						<ClientOnly
 							fallback={
 								<div className="flex h-full items-center justify-center bg-muted-light text-sm text-muted">
@@ -208,9 +213,10 @@ export function BrowsePage({
 					{!!selectedCity && (
 						<div
 							data-testid="map-city-panel"
-							className="min-w-0 shrink-0 md:order-first md:w-[360px] md:overflow-y-auto md:pr-1"
+							// `contain: size` keeps the cards from stretching the page, so they scroll in here.
+							className="isolate min-h-50 min-w-0 flex-[2] overflow-y-auto [contain:size] max-md:scroll-pt-14 md:order-first md:min-h-0 md:w-[360px] md:flex-none md:pr-1"
 						>
-							<div className="mb-3 flex items-center justify-between">
+							<div className="mb-3 flex items-center justify-between max-md:sticky max-md:top-0 max-md:z-10 max-md:mb-0 max-md:bg-background max-md:pb-3">
 								<h2 className="font-heading text-lg font-bold">
 									{selectedCity} · {t("home:count", { count: initialData.totalCount })}
 								</h2>
