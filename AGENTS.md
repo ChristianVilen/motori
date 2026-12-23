@@ -91,6 +91,8 @@ BetterAuth with Kysely adapter. The config itself is a factory, `createAuth` (`p
 
 Users can also sign in with a 6-digit email code (BetterAuth `emailOTP`, client helpers in `apps/motori/src/lib/email-code.ts`). A correct code creates the account if the address is new and confirms the address. Such an account has no password. When an unconfirmed password account signs in with a code, BetterAuth removes its password and old sessions; keep this, because it stops someone who registered another person's address. Codes are stored hashed and never logged, also not by the mock email in local development. The e2e helper `setSignInCode` shows how to set a known code in the database.
 
+A new account from a code has no `profile` row until the user gives a name on `/taydenna-profiili`. `startConversationServer` refuses such a user, because every read of a conversation needs both profiles. Pass a `redirect` value from the URL through `redirectPath` (`apps/motori/src/lib/redirect-path.ts`), which accepts only paths inside the app.
+
 The session cookie is host-only, so other hosts under `motori.fi` (for example `logs.motori.fi`) never receive it. Keep it that way.
 
 ### Security

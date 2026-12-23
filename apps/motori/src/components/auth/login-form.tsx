@@ -3,7 +3,7 @@
 
 import { Button } from "@motori/ui/button";
 import { Input } from "@motori/ui/input";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { CodeField } from "~/components/auth/code-field";
 import { signIn } from "~/lib/auth-client";
@@ -19,15 +19,19 @@ interface LoginFormProps {
 export function LoginForm({ onSuccess, redirect }: LoginFormProps) {
 	const { t } = useTranslation("auth");
 	const navigate = useNavigate();
+	const router = useRouter();
 	const [mode, setMode] = useState<"password" | "code">("password");
 	const [email, setEmail] = useState("");
 
-	function handleSignedIn() {
-		if (onSuccess) {
-			onSuccess();
-			return;
+	function handleSignedIn(needsProfile = false) {
+		onSuccess?.();
+		// A signed-out visit to the name page already has that page as its redirect.
+		if (needsProfile && !redirect?.startsWith("/taydenna-profiili")) {
+			const returnTo = onSuccess ? router.state.location.href : redirect;
+			navigate({ to: "/taydenna-profiili", search: { redirect: returnTo } });
+		} else if (!onSuccess) {
+			navigate({ to: redirect ?? "/" });
 		}
-		navigate({ to: redirect ?? "/" });
 	}
 
 	const Form = mode === "password" ? PasswordForm : CodeForm;
@@ -50,7 +54,7 @@ export function LoginForm({ onSuccess, redirect }: LoginFormProps) {
 interface ModeFormProps {
 	email: string;
 	onEmailChange: (email: string) => void;
-	onSignedIn: () => void;
+	onSignedIn: (needsProfile?: boolean) => void;
 }
 
 function EmailField({ email, onEmailChange }: Omit<ModeFormProps, "onSignedIn">) {
@@ -149,7 +153,6 @@ function PasswordForm({ email, onEmailChange, onSignedIn }: ModeFormProps) {
 }
 
 function CodeForm({ email, onEmailChange, onSignedIn }: ModeFormProps) {
-	const navigate = useNavigate();
 	const { t } = useTranslation("auth");
 	const [codeSentTo, setCodeSentTo] = useState<string | null>(null);
 	const [code, setCode] = useState("");
@@ -179,10 +182,7 @@ function CodeForm({ email, onEmailChange, onSignedIn }: ModeFormProps) {
 		}
 		// The address may be new, so its account has no name and has not accepted the terms.
 		const seller = await getSeller().catch(() => null);
-		onSignedIn();
-		if (seller && !seller.hasProfile) {
-			navigate({ to: "/taydenna-profiili" });
-		}
+		onSignedIn(seller?.hasProfile === false);
 	}
 
 	async function handleSubmit(e: React.FormEvent) {

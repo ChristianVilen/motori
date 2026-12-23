@@ -1,6 +1,10 @@
 import { expect, test } from "../fixtures";
 import { SEEDED_LISTING_ID, SEEDED_LISTING_SLUG, SEEDED_LISTING_TITLE } from "../global-setup";
-import { waitForHydration } from "../helpers";
+import { deleteUser, uniqueEmail, uniqueName, waitForHydration } from "../helpers";
+import { CompleteProfilePage } from "../pages/complete-profile.page";
+import { ListingDetailPage } from "../pages/listing-detail.page";
+import { LoginPage } from "../pages/login.page";
+import { MessagesPage } from "../pages/messages.page";
 
 const LISTING_URL = `/pyorat/myynti/${SEEDED_LISTING_ID}/${SEEDED_LISTING_SLUG}`;
 
@@ -79,6 +83,34 @@ test.describe("Messaging", () => {
 		await expect(authenticatedViewerPage.getByText(reply)).toBeVisible({
 			timeout: 15_000,
 		});
+	});
+
+	test("a new user without a name gives it before the first message", async ({ page }) => {
+		const email = uniqueEmail();
+		const login = new LoginPage(page);
+		const completeProfile = new CompleteProfilePage(page);
+		const listing = new ListingDetailPage(page);
+		const messages = new MessagesPage(page);
+
+		try {
+			await login.goto();
+			await login.loginWithCode(email, "271828");
+			await completeProfile.waitUntilReady();
+
+			await listing.goto(SEEDED_LISTING_ID, SEEDED_LISTING_SLUG);
+			await listing.messageSellerButton.click();
+			await completeProfile.waitUntilReady();
+			await completeProfile.nameInput.fill(uniqueName());
+			await completeProfile.termsCheckbox.check();
+			await completeProfile.submit(LISTING_URL);
+			await expect(listing.title).toHaveText(SEEDED_LISTING_TITLE);
+
+			await listing.messageSellerButton.click();
+			await messages.waitForThread();
+			await expect(messages.conversationLink(SEEDED_LISTING_TITLE)).toBeVisible();
+		} finally {
+			await deleteUser(email);
+		}
 	});
 
 	test("owner cannot see message-seller button on own listing", async ({ authenticatedPage }) => {

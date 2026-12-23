@@ -19,6 +19,7 @@ export default {
 	"messages.listing_readonly": "The listing has been removed; you can no longer send messages.",
 	"messages.own_listing": "You cannot message your own listing.",
 	"messages.blocked": "Messaging is blocked.",
+	"messages.profile_required": "Complete your profile before you send a message.",
 	"messages.cannot_block_self": "You cannot block yourself.",
 	"messages.conversation_not_found": "Conversation not found.",
 	"messages.forbidden": "You do not have access to this conversation.",

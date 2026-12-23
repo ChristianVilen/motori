@@ -4,13 +4,14 @@ import { createFileRoute, Link, useSearch } from "@tanstack/react-router";
 import { LoginForm } from "~/components/auth/login-form";
 import { SITE_NAME } from "~/lib/constants";
 import { useTranslation } from "~/lib/i18n";
+import { redirectPath } from "~/lib/redirect-path";
 
 export const Route = createFileRoute("/kirjaudu")({
 	head: () => ({
 		meta: [{ title: `Kirjaudu sisään — ${SITE_NAME}` }],
 	}),
 	validateSearch: (search: Record<string, unknown>) => ({
-		redirect: typeof search.redirect === "string" ? search.redirect : undefined,
+		redirect: redirectPath(search.redirect),
 	}),
 	component: LoginPage,
 });

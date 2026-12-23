@@ -11,6 +11,7 @@ import { AppError } from "~/lib/errors";
 import { useTranslation } from "~/lib/i18n";
 import { csrfOnly } from "~/lib/middleware";
 import { completeProfile, getProfileForEdit, mustAcceptTerms } from "~/lib/profile.server";
+import { redirectPath } from "~/lib/redirect-path";
 import { requireSessionOrRedirect, requireUserId } from "~/lib/session";
 import { validateFinnishPhone } from "~/lib/validators";
 
@@ -49,8 +50,11 @@ const getProfileStart = createServerFn({ method: "GET" }).handler(async () => {
 });
 
 export const Route = createFileRoute("/taydenna-profiili")({
+	validateSearch: (search: Record<string, unknown>): { redirect?: string } => ({
+		redirect: redirectPath(search.redirect),
+	}),
 	loader: async ({ location }) => {
-		const session = await requireSessionOrRedirect(location.pathname);
+		const session = await requireSessionOrRedirect(location.href);
 		return { session, ...(await getProfileStart()) };
 	},
 	component: CompleteProfilePage,
@@ -58,6 +62,7 @@ export const Route = createFileRoute("/taydenna-profiili")({
 
 function CompleteProfilePage() {
 	const { session, profile, askTerms } = Route.useLoaderData();
+	const { redirect } = Route.useSearch();
 	const [termsAccepted, setTermsAccepted] = useState(false);
 	const navigate = useNavigate();
 	const { t } = useTranslation("auth");
@@ -81,7 +86,7 @@ function CompleteProfilePage() {
 					termsAccepted,
 				},
 			});
-			navigate({ to: "/" });
+			navigate({ to: redirect ?? "/" });
 		} catch {
 			setError(t("completeProfile.errorGeneric"));
 		} finally {

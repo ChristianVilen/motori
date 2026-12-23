@@ -13,6 +13,10 @@ export class MessagesPage {
 		this.backLink = page.getByRole("link", { name: "Takaisin", exact: true });
 	}
 
+	conversationLink(listingTitle: string): Locator {
+		return this.page.getByRole("link", { name: listingTitle });
+	}
+
 	// The router changes the URL before the thread renders. Until then the previous page,
 	// which can have its own "Takaisin" link, is still on screen.
 	async waitForThread() {

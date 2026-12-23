@@ -19,6 +19,7 @@ export default {
 	"messages.listing_readonly": "Ilmoitus on poistettu, et voi enää lähettää viestejä.",
 	"messages.own_listing": "Et voi viestiä omasta ilmoituksestasi.",
 	"messages.blocked": "Viestien lähettäminen estetty.",
+	"messages.profile_required": "Täydennä profiilisi ennen viestin lähettämistä.",
 	"messages.cannot_block_self": "Et voi estää itseäsi.",
 	"messages.conversation_not_found": "Keskustelua ei löytynyt.",
 	"messages.forbidden": "Ei pääsyä tähän keskusteluun.",

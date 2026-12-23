@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { executeTakeFirstQueue, resetDbMock } from "~/test/kysely-mock";
+import { executeTakeFirstQueue, resetDbMock, valuesCalls } from "~/test/kysely-mock";
 
 vi.mock("~/lib/db/index", async () => (await import("~/test/kysely-mock")).dbModuleMock());
 
@@ -61,9 +61,22 @@ describe("startConversationServer", () => {
 		});
 	});
 
+	it("throws profile_required and inserts nothing when the user has no profile", async () => {
+		executeTakeFirstQueue.push({ id: "L1", owner_id: "OTHER", status: "active" });
+		executeTakeFirstQueue.push(undefined); // block lookup
+		executeTakeFirstQueue.push(undefined); // profile lookup
+		executeTakeFirstQueue.push({ id: "C1" }); // would be the inserted conversation
+
+		await expect(startConversationServer({ listingId: "L1", userId: "U1" })).rejects.toMatchObject({
+			code: "messages.profile_required",
+		});
+		expect(valuesCalls).toEqual([]);
+	});
+
 	it("returns the existing conversation id when one already exists (idempotent)", async () => {
 		executeTakeFirstQueue.push({ id: "L1", owner_id: "OTHER", status: "active" });
 		executeTakeFirstQueue.push(undefined); // block lookup
+		executeTakeFirstQueue.push({ user_id: "U1" }); // profile lookup
 		executeTakeFirstQueue.push({ id: "C1" }); // existing conversation
 
 		const result = await startConversationServer({ listingId: "L1", userId: "U1" });

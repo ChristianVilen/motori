@@ -51,6 +51,16 @@ export async function startConversationServer(args: {
 		throw new AppError("messages.blocked");
 	}
 
+	// Every read of a conversation inner-joins both profiles.
+	const profile = await db
+		.selectFrom("profile")
+		.select("user_id")
+		.where("user_id", "=", args.userId)
+		.executeTakeFirst();
+	if (!profile) {
+		throw new AppError("messages.profile_required");
+	}
+
 	const existing = await db
 		.selectFrom("conversation")
 		.select("id")
