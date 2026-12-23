@@ -4,6 +4,7 @@ import { sql } from "kysely";
 import { purgeRemovedListingImages } from "~/lib/listing-images.server";
 import { log } from "~/lib/log";
 import { sendListingExpiryWarnings } from "~/lib/notifications";
+import { sendSavedSearchAlerts } from "~/lib/saved-search-alerts.server";
 
 const TASKS: Record<string, CronTask> = {
 	"purge-sessions": async () => {
@@ -19,6 +20,11 @@ const TASKS: Record<string, CronTask> = {
 	"notify-expiry": async () => {
 		const sent = await sendListingExpiryWarnings();
 		log.info("cron: expiry warnings complete", { sent });
+		return { sent };
+	},
+	"saved-search-alerts": async () => {
+		const sent = await sendSavedSearchAlerts();
+		log.info("cron: saved search alerts complete", { sent });
 		return { sent };
 	},
 	"purge-removed-listing-images": async () => {

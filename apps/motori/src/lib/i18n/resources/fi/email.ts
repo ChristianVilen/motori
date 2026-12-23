@@ -28,4 +28,14 @@ export default {
 		intro: 'Sait uuden viestin ilmoituksesta "{{title}}":',
 		cta: "Avaa keskustelu Motorissa:",
 	},
+	searchAlert: {
+		subject_one: "{{count}} uusi ilmoitus tallennetuissa hauissasi — Motori",
+		subject_other: "{{count}} uutta ilmoitusta tallennetuissa hauissasi — Motori",
+		intro_one: "Tallennettuihin hakuihisi sopii {{count}} uusi ilmoitus.",
+		intro_other: "Tallennettuihin hakuihisi sopii {{count}} uutta ilmoitusta.",
+		showAll: "Näytä kaikki",
+		reason: "Saat tämän viestin, koska olet tallentanut haun Motorissa.",
+		manage: "Valitse, mistä hauista saat sähköpostia",
+		unsubscribe: "Lopeta kaikkien hakujen sähköpostit",
+	},
 } as const;

@@ -29,6 +29,9 @@ export const EVENTS = {
 	notification: {
 		expiry_warning_sent: "notification.expiry_warning.sent",
 		expiry_warning_skipped: "notification.expiry_warning.skipped",
+		search_alert_sent: "notification.search_alert.sent",
+		search_alert_failed: "notification.search_alert.failed",
+		search_alerts_unsubscribed: "notification.search_alerts.unsubscribed",
 	},
 } as const;
 

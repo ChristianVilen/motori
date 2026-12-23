@@ -41,6 +41,27 @@ export default {
 		back: "Takaisin",
 		empty: "Ei tallennettuja hakuja.",
 		delete: "Poista haku {{label}}",
+		alerts: "Uudet ilmoitukset sähköpostiin",
+		alertsFor: "Uudet ilmoitukset sähköpostiin: {{label}}",
+		alertsOn: "Päällä",
+		alertsOff: "Pois",
+	},
+	unsubscribe: {
+		ready: {
+			heading: "Lopetetaanko sähköpostit?",
+			body: "Et saa enää sähköpostia uusista ilmoituksista. Tallennetut hakusi säilyvät.",
+		},
+		done: {
+			heading: "Sähköpostit on lopetettu",
+			body: "Et saa enää sähköpostia uusista ilmoituksista. Hakusi ovat tallessa, ja voit ottaa sähköpostit takaisin käyttöön haku kerrallaan.",
+		},
+		invalid: {
+			heading: "Linkki ei toimi",
+			body: "Linkki on virheellinen tai siitä puuttuu osa. Voit lopettaa sähköpostit myös tallennetuista hauistasi.",
+		},
+		submit: "Lopeta sähköpostit",
+		failed: "Sähköpostien lopettaminen epäonnistui. Yritä uudelleen.",
+		savedSearches: "Tallennetut haut",
 	},
 	publicProfile: {
 		back: "Takaisin",

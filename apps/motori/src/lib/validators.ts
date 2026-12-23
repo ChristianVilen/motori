@@ -5,6 +5,7 @@ import {
 	CURRENT_YEAR,
 	GEAR_SIZES,
 	GEAR_TYPES,
+	hasCategoryMap,
 	LICENSE_CLASSES,
 	MOTORCYCLE_TYPES,
 	PART_CATEGORIES,
@@ -204,6 +205,13 @@ export const savedSearchParamsSchema = savedListSearchParamsSchema.omit({ city: 
 
 export const savedAllSearchParamsSchema = allBrowseSearchSchema.omit({ cursor: true });
 export type SavedSearchParams = z.infer<typeof savedListSearchParamsSchema>;
+
+export function savedSearchSchemaFor(category: "all" | "sale" | "gear" | "part") {
+	if (category === "all") {
+		return savedAllSearchParamsSchema;
+	}
+	return hasCategoryMap(category) ? savedSearchParamsSchema : savedListSearchParamsSchema;
+}
 
 export function countActiveFilters(search: BrowseSearchParams): number {
 	return (

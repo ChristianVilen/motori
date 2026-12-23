@@ -184,10 +184,17 @@ export interface Report {
 }
 
 export interface SavedSearch {
+	alerted_at: Generated<Timestamp>;
+	alerts_enabled: Generated<boolean>;
 	category: string;
 	created_at: Generated<Timestamp>;
 	id: string;
 	params: Json;
+	user_id: string;
+}
+
+export interface SavedSearchAlertSend {
+	last_sent_at: Timestamp;
 	user_id: string;
 }
 
@@ -248,6 +255,7 @@ export interface DB {
 	profile: Profile;
 	report: Report;
 	saved_search: SavedSearch;
+	saved_search_alert_send: SavedSearchAlertSend;
 	session: Session;
 	user: User;
 	user_block: UserBlock;

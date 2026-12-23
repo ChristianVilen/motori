@@ -123,6 +123,16 @@ Only an admin can turn a profile into a business, on `/admin/users`. A database 
 
 An admin adds a listing for a business on `/admin/users/$userId/ilmoitus`. The business owns the listing and its photos. The table `admin_added_listing` holds the admin's id, and only admin pages may read it. An admin cannot accept the terms for the business: `getSeller` asks the user for them at the next sign-in or listing. The upload route accepts another owner's id only when `canUploadFor` allows it.
 
+### Email alerts for saved searches
+
+The daily cron task `saved-search-alerts` (`lib/saved-search-alerts.server.ts`) sends each user at most one email with the new listings in their saved searches. `matchingListings` in `lib/listings-search.server.ts` is the only definition of a match. The search page and the job both use it.
+
+`saved_search.alerted_at` means that the job has handled every listing up to that time. Compare it in SQL, because a JS `Date` drops the microseconds. The job claims a row in `saved_search_alert_send` before it sends, so two runs within 20 hours cannot both send. A failed send keeps the claim and leaves `alerted_at` unchanged, so the next day's email has the same listings.
+
+`/api/unsubscribe` has no CSRF check or rate limit on purpose: mail providers post to it without an `Origin` header, and the signed token is the only authorization. A GET must never turn alerts off, because mail scanners open links. A new `BETTER_AUTH_SECRET` breaks the links in emails that are already sent. Set `sensitive` in `sendEmail` for every email that contains a token or a code.
+
+The e2e spec runs the job in the test process, with a local server in place of Resend.
+
 ### Bill of sale (`/kauppakirja`)
 
 A public bill-of-sale editor. Only public vehicle fields and price are read from a sale listing; names and other party data must never be read from a session or owner profile. Typed fields stay in context-keyed `sessionStorage` and must never be sent to a server function. Clear stores a blank draft for the same context so reload cannot reapply listing values. The editor renders only in the browser (`ClientOnly`) and reads the saved draft in its first render. Catch every storage access.

@@ -1,3 +1,4 @@
+import { sql } from "kysely";
 import type { SavedSearch } from "~/lib/db/schema";
 import { AppError } from "~/lib/errors";
 import type { SavedSearchParams } from "~/lib/validators";
@@ -33,6 +34,7 @@ export async function saveSearch(
 		(row) => row.category === category && canonicalParams(row.params) === targetParams,
 	);
 	if (duplicate) {
+		await setSavedSearchAlerts(userId, duplicate.id, true);
 		return duplicate.id;
 	}
 
@@ -43,6 +45,24 @@ export async function saveSearch(
 	const id = crypto.randomUUID();
 	await db.insertInto("saved_search").values({ id, user_id: userId, category, params }).execute();
 	return id;
+}
+
+/** Turning alerts on starts from now. A search that already has them on keeps its place. */
+export async function setSavedSearchAlerts(
+	userId: string,
+	id: string,
+	enabled: boolean,
+): Promise<void> {
+	const db = await getDb();
+	await db
+		.updateTable("saved_search")
+		.set(
+			enabled ? { alerts_enabled: true, alerted_at: sql<Date>`now()` } : { alerts_enabled: false },
+		)
+		.where("user_id", "=", userId)
+		.where("id", "=", id)
+		.where("alerts_enabled", "!=", enabled)
+		.execute();
 }
 
 export async function deleteSavedSearch(userId: string, id: string): Promise<void> {

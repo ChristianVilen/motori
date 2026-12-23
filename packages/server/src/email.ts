@@ -10,8 +10,9 @@ export interface EmailPayload {
 	html: string;
 	text?: string;
 	idempotencyKey?: string;
-	/** Keeps the body out of the log when no email provider is configured. */
+	/** Keeps the body and its links out of the log when no email provider is configured. */
 	sensitive?: boolean;
+	headers?: Record<string, string>;
 }
 
 const FROM = "Motori <noreply@support.motori.fi>";
@@ -45,7 +46,7 @@ function logMockEmail(payload: EmailPayload): void {
 		"┌─── 📧 MOCK EMAIL ───────────────────────────",
 		`│ To:      ${payload.to}`,
 		`│ Subject: ${payload.subject}`,
-		...(urls.length ? [`│ URLs:    ${urls.join("\n│          ")}`] : []),
+		...(urls.length && !payload.sensitive ? [`│ URLs:    ${urls.join("\n│          ")}`] : []),
 		...(payload.text && !payload.sensitive
 			? [`│ Preview: ${payload.text.split("\n").slice(0, 3).join("\n│          ")}`]
 			: []),
@@ -65,6 +66,7 @@ export async function sendEmail(payload: EmailPayload): Promise<void> {
 			subject: payload.subject,
 			html: payload.html,
 			text: payload.text,
+			headers: payload.headers,
 			...(payload.idempotencyKey && { idempotencyKey: payload.idempotencyKey }),
 		});
 

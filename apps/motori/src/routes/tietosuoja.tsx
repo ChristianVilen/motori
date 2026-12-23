@@ -49,6 +49,10 @@ function Tietosuoja() {
 							jotka näkyvät muille käyttäjille
 						</li>
 						<li>
+							<strong>Tallennetut haut:</strong> hakuehdot, tieto siitä, haluatko uudet ilmoitukset
+							sähköpostiin, ja viimeisimmän lähetyksen ajankohta
+						</li>
+						<li>
 							<strong>Lokitiedot:</strong> IP-osoite ja palvelimen lokitiedot palvelun teknistä
 							ylläpitoa ja turvallisuutta varten
 						</li>
@@ -66,6 +70,11 @@ function Tietosuoja() {
 						<li>
 							<strong>Palvelun tarjoaminen</strong> – tilin hallinta ja ilmoitusten julkaisu
 							(oikeusperusta: sopimuksen täytäntöönpano)
+						</li>
+						<li>
+							<strong>Tallennettujen hakujen sähköpostit</strong> – lähetämme hakuihisi sopivat
+							uudet ilmoitukset enintään kerran päivässä. Voit lopettaa ne viestin linkistä tai
+							tallennetuista hauistasi. (oikeusperusta: sopimuksen täytäntöönpano)
 						</li>
 						<li>
 							<strong>Käyttäjätunnistus</strong> – kirjautumisen varmentaminen (oikeusperusta:
@@ -111,8 +120,9 @@ function Tietosuoja() {
 							palvelu toimii
 						</li>
 						<li>
-							<strong>Resend Inc.</strong> (sähköpostipalvelu, USA) — transaktiosähköpostit kuten
-							kirjautumiskoodit ja rekisteröintivahvistukset
+							<strong>Resend Inc.</strong> (sähköpostipalvelu, USA) — palvelun sähköpostit, kuten
+							kirjautumiskoodit, rekisteröintivahvistukset ja tallennettujen hakujen uudet
+							ilmoitukset
 						</li>
 						<li>
 							<strong>Cloudflare Inc.</strong> (tietoliikenne, tietoturva ja tiedostojen tallennus,

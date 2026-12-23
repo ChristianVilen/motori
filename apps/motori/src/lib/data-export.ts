@@ -9,7 +9,7 @@ export const exportMyData = createServerFn({ method: "POST" })
 	.handler(async () => {
 		const userId = await requireUserId();
 
-		const [user, profile, listings, favorites, reports] = await Promise.all([
+		const [user, profile, listings, favorites, savedSearches, reports] = await Promise.all([
 			db
 				.selectFrom("user")
 				.select(["name", "email", "emailVerified", "createdAt"])
@@ -46,6 +46,11 @@ export const exportMyData = createServerFn({ method: "POST" })
 				.where("user_id", "=", userId)
 				.execute(),
 			db
+				.selectFrom("saved_search")
+				.select(["category", "params", "alerts_enabled", "alerted_at", "created_at"])
+				.where("user_id", "=", userId)
+				.execute(),
+			db
 				.selectFrom("report")
 				.select(["id", "target_type", "target_id", "reason", "status", "created_at"])
 				.where("reporter_id", "=", userId)
@@ -70,6 +75,7 @@ export const exportMyData = createServerFn({ method: "POST" })
 			listings,
 			listing_images: listingImages,
 			favorites,
+			saved_searches: savedSearches,
 			reports,
 		};
 	});

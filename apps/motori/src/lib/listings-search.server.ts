@@ -110,7 +110,7 @@ function categoryFilters(q: CardsQuery, p: SearchInput) {
 	return q;
 }
 
-async function searchExpression(db: Kysely<Database>, text: string) {
+export async function searchExpression(db: Kysely<Database>, text: string) {
 	const prefix = toPrefixTsQuery(text);
 	if (!prefix) {
 		return null;
@@ -140,6 +140,18 @@ async function searchExpression(db: Kysely<Database>, text: string) {
 		match: sql<SqlBool>`(card.title || ' ' || card.description) % ${text}`,
 		rank: sql<number>`similarity(card.title || ' ' || card.description, ${text})`,
 	};
+}
+
+type SearchExpression = Awaited<ReturnType<typeof searchExpression>>;
+
+/** What the search page and the email alerts both count as a match for a search. */
+export function matchingListings(db: Kysely<Database>, p: SearchInput, search: SearchExpression) {
+	let q = filteredListings(db, p);
+	if (search) {
+		q = q.where(search.match);
+	}
+	// Where a category has a map, the city only selects a map panel.
+	return p.city && !hasCategoryMap(p.category) ? q.where("card.city", "=", p.city) : q;
 }
 
 function sortedPage(
@@ -178,7 +190,7 @@ function validCursor(parts: string[], priceSort: boolean, ranked: boolean) {
 	return priceSort || Number.isFinite(Date.parse(parts.at(-2) ?? ""));
 }
 
-async function getCoverImages(db: Kysely<Database>, ids: string[]) {
+export async function getCoverImages(db: Kysely<Database>, ids: string[]) {
 	const images = new Map<string, ListingImage[]>();
 	// Bound the number of SQL parameters even on a deeply expanded feed.
 	const batchSize = 1000;
@@ -225,15 +237,11 @@ export async function searchListingPage(
 	db: Kysely<Database>,
 	p: SearchInput,
 	pageSize: number,
-	search: Awaited<ReturnType<typeof searchExpression>> = null,
+	search: SearchExpression = null,
 ): Promise<SearchResult> {
-	let base = filteredListings(db, p);
-	if (search) {
-		base = base.where(search.match);
-	}
+	const base = matchingListings(db, p, search);
 	const map = p.view === "map" && hasCategoryMap(p.category);
-	const filtered =
-		p.city && (map || !hasCategoryMap(p.category)) ? base.where("card.city", "=", p.city) : base;
+	const filtered = p.city && map ? base.where("card.city", "=", p.city) : base;
 	const sort = p.sort ?? (search && p.category !== "all" ? "relevance" : "newest");
 	const { limit, after } = visibleWindow(p.cursor, pageSize);
 	const { page, start } = sortedPage(

@@ -39,7 +39,10 @@ export function createSecurityHeadersMiddleware({ imgSrc = [] }: SecurityHeaders
 		const h = result.response.headers;
 		h.set("X-Content-Type-Options", "nosniff");
 		h.set("X-Frame-Options", "DENY");
-		h.set("Referrer-Policy", "strict-origin-when-cross-origin");
+		// A route with a secret in its address sets a stricter policy itself.
+		if (!h.has("Referrer-Policy")) {
+			h.set("Referrer-Policy", "strict-origin-when-cross-origin");
+		}
 		h.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
 		h.set("Content-Security-Policy", buildCsp(nonce, imageSources));
 		if (isProd) {

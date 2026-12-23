@@ -14,6 +14,7 @@ import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as KauppakirjaRouteImport } from './routes/kauppakirja'
 import { Route as KayttoehdotRouteImport } from './routes/kayttoehdot'
 import { Route as KirjauduRouteImport } from './routes/kirjaudu'
+import { Route as LopetaSahkopostitRouteImport } from './routes/lopeta-sahkopostit'
 import { Route as RekisteroidyRouteImport } from './routes/rekisteroidy'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TaydennaProfiiliRouteImport } from './routes/taydenna-profiili'
@@ -29,6 +30,7 @@ import { Route as AdminModerationRouteImport } from './routes/admin/moderation'
 import { Route as AdminUsersRouteImport } from './routes/admin/users'
 import { Route as ApiCronRouteImport } from './routes/api/cron'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
+import { Route as ApiUnsubscribeRouteImport } from './routes/api/unsubscribe'
 import { Route as IlmoituksetIndexRouteImport } from './routes/ilmoitukset/index'
 import { Route as IlmoituksetUusiRouteImport } from './routes/ilmoitukset/uusi'
 import { Route as OmatIndexRouteImport } from './routes/omat/index'
@@ -76,6 +78,11 @@ const KayttoehdotRoute = KayttoehdotRouteImport.update({
 const KirjauduRoute = KirjauduRouteImport.update({
   id: '/kirjaudu',
   path: '/kirjaudu',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LopetaSahkopostitRoute = LopetaSahkopostitRouteImport.update({
+  id: '/lopeta-sahkopostit',
+  path: '/lopeta-sahkopostit',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RekisteroidyRoute = RekisteroidyRouteImport.update({
@@ -151,6 +158,11 @@ const ApiCronRoute = ApiCronRouteImport.update({
 const ApiHealthRoute = ApiHealthRouteImport.update({
   id: '/api/health',
   path: '/api/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiUnsubscribeRoute = ApiUnsubscribeRouteImport.update({
+  id: '/api/unsubscribe',
+  path: '/api/unsubscribe',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IlmoituksetIndexRoute = IlmoituksetIndexRouteImport.update({
@@ -280,6 +292,7 @@ export interface FileRoutesByFullPath {
   '/kauppakirja': typeof KauppakirjaRoute
   '/kayttoehdot': typeof KayttoehdotRoute
   '/kirjaudu': typeof KirjauduRoute
+  '/lopeta-sahkopostit': typeof LopetaSahkopostitRoute
   '/rekisteroidy': typeof RekisteroidyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/taydenna-profiili': typeof TaydennaProfiiliRoute
@@ -294,6 +307,7 @@ export interface FileRoutesByFullPath {
   '/admin/users': typeof AdminUsersRoute
   '/api/cron': typeof ApiCronRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/unsubscribe': typeof ApiUnsubscribeRoute
   '/ilmoitukset/uusi': typeof IlmoituksetUusiRoute
   '/omat/haut': typeof OmatHautRoute
   '/omat/suosikit': typeof OmatSuosikitRoute
@@ -324,6 +338,7 @@ export interface FileRoutesByTo {
   '/kauppakirja': typeof KauppakirjaRoute
   '/kayttoehdot': typeof KayttoehdotRoute
   '/kirjaudu': typeof KirjauduRoute
+  '/lopeta-sahkopostit': typeof LopetaSahkopostitRoute
   '/rekisteroidy': typeof RekisteroidyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/taydenna-profiili': typeof TaydennaProfiiliRoute
@@ -338,6 +353,7 @@ export interface FileRoutesByTo {
   '/admin/users': typeof AdminUsersRoute
   '/api/cron': typeof ApiCronRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/unsubscribe': typeof ApiUnsubscribeRoute
   '/ilmoitukset/uusi': typeof IlmoituksetUusiRoute
   '/omat/haut': typeof OmatHautRoute
   '/omat/suosikit': typeof OmatSuosikitRoute
@@ -370,6 +386,7 @@ export interface FileRoutesById {
   '/kauppakirja': typeof KauppakirjaRoute
   '/kayttoehdot': typeof KayttoehdotRoute
   '/kirjaudu': typeof KirjauduRoute
+  '/lopeta-sahkopostit': typeof LopetaSahkopostitRoute
   '/rekisteroidy': typeof RekisteroidyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/taydenna-profiili': typeof TaydennaProfiiliRoute
@@ -384,6 +401,7 @@ export interface FileRoutesById {
   '/admin/users': typeof AdminUsersRoute
   '/api/cron': typeof ApiCronRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/unsubscribe': typeof ApiUnsubscribeRoute
   '/ilmoitukset/uusi': typeof IlmoituksetUusiRoute
   '/omat/haut': typeof OmatHautRoute
   '/omat/suosikit': typeof OmatSuosikitRoute
@@ -417,6 +435,7 @@ export interface FileRouteTypes {
     | '/kauppakirja'
     | '/kayttoehdot'
     | '/kirjaudu'
+    | '/lopeta-sahkopostit'
     | '/rekisteroidy'
     | '/sitemap.xml'
     | '/taydenna-profiili'
@@ -431,6 +450,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/api/cron'
     | '/api/health'
+    | '/api/unsubscribe'
     | '/ilmoitukset/uusi'
     | '/omat/haut'
     | '/omat/suosikit'
@@ -461,6 +481,7 @@ export interface FileRouteTypes {
     | '/kauppakirja'
     | '/kayttoehdot'
     | '/kirjaudu'
+    | '/lopeta-sahkopostit'
     | '/rekisteroidy'
     | '/sitemap.xml'
     | '/taydenna-profiili'
@@ -475,6 +496,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/api/cron'
     | '/api/health'
+    | '/api/unsubscribe'
     | '/ilmoitukset/uusi'
     | '/omat/haut'
     | '/omat/suosikit'
@@ -506,6 +528,7 @@ export interface FileRouteTypes {
     | '/kauppakirja'
     | '/kayttoehdot'
     | '/kirjaudu'
+    | '/lopeta-sahkopostit'
     | '/rekisteroidy'
     | '/sitemap.xml'
     | '/taydenna-profiili'
@@ -520,6 +543,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/api/cron'
     | '/api/health'
+    | '/api/unsubscribe'
     | '/ilmoitukset/uusi'
     | '/omat/haut'
     | '/omat/suosikit'
@@ -552,6 +576,7 @@ export interface RootRouteChildren {
   KauppakirjaRoute: typeof KauppakirjaRoute
   KayttoehdotRoute: typeof KayttoehdotRoute
   KirjauduRoute: typeof KirjauduRoute
+  LopetaSahkopostitRoute: typeof LopetaSahkopostitRoute
   RekisteroidyRoute: typeof RekisteroidyRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TaydennaProfiiliRoute: typeof TaydennaProfiiliRoute
@@ -562,6 +587,7 @@ export interface RootRouteChildren {
   ViestitRoute: typeof ViestitRouteWithChildren
   ApiCronRoute: typeof ApiCronRoute
   ApiHealthRoute: typeof ApiHealthRoute
+  ApiUnsubscribeRoute: typeof ApiUnsubscribeRoute
   IlmoituksetUusiRoute: typeof IlmoituksetUusiRoute
   OmatHautRoute: typeof OmatHautRoute
   OmatSuosikitRoute: typeof OmatSuosikitRoute
@@ -620,6 +646,13 @@ declare module '@tanstack/react-router' {
       path: '/kirjaudu'
       fullPath: '/kirjaudu'
       preLoaderRoute: typeof KirjauduRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lopeta-sahkopostit': {
+      id: '/lopeta-sahkopostit'
+      path: '/lopeta-sahkopostit'
+      fullPath: '/lopeta-sahkopostit'
+      preLoaderRoute: typeof LopetaSahkopostitRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rekisteroidy': {
@@ -725,6 +758,13 @@ declare module '@tanstack/react-router' {
       path: '/api/health'
       fullPath: '/api/health'
       preLoaderRoute: typeof ApiHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/unsubscribe': {
+      id: '/api/unsubscribe'
+      path: '/api/unsubscribe'
+      fullPath: '/api/unsubscribe'
+      preLoaderRoute: typeof ApiUnsubscribeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ilmoitukset/': {
@@ -930,6 +970,7 @@ const rootRouteChildren: RootRouteChildren = {
   KauppakirjaRoute: KauppakirjaRoute,
   KayttoehdotRoute: KayttoehdotRoute,
   KirjauduRoute: KirjauduRoute,
+  LopetaSahkopostitRoute: LopetaSahkopostitRoute,
   RekisteroidyRoute: RekisteroidyRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TaydennaProfiiliRoute: TaydennaProfiiliRoute,
@@ -940,6 +981,7 @@ const rootRouteChildren: RootRouteChildren = {
   ViestitRoute: ViestitRouteWithChildren,
   ApiCronRoute: ApiCronRoute,
   ApiHealthRoute: ApiHealthRoute,
+  ApiUnsubscribeRoute: ApiUnsubscribeRoute,
   IlmoituksetUusiRoute: IlmoituksetUusiRoute,
   OmatHautRoute: OmatHautRoute,
   OmatSuosikitRoute: OmatSuosikitRoute,

@@ -10,3 +10,6 @@ PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 30 3 * * * root /usr/local/bin/motori-cron purge-sessions
 35 3 * * * root /usr/local/bin/motori-cron notify-expiry
 40 3 * * * root /usr/local/bin/motori-cron purge-removed-listing-images
+
+# Daily — email alerts for saved searches (05:00 UTC, 7 or 8 in Finland)
+0 5 * * * root /usr/local/bin/motori-cron saved-search-alerts

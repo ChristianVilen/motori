@@ -261,8 +261,9 @@ just cron-install
 Schedules in `infra/cron/motori.crontab`:
 - hourly: `expire-listings`
 - 03:30–03:40 UTC daily: `purge-sessions`, `notify-expiry`, `purge-removed-listing-images`
+- 05:00 UTC daily: `saved-search-alerts`
 
-After changing task names in `apps/motori/src/routes/api/cron.ts`, re-run `just cron-install` on the VPS so the crontab matches the deployed code.
+A deploy does not install the crontab. After changing task names in `apps/motori/src/routes/api/cron.ts`, re-run `just cron-install` from your laptop so the crontab matches the deployed code.
 
 Wrapper script (`/usr/local/bin/motori-cron`) reads `CRON_SECRET` from `dokku config` at runtime and POSTs to `https://motori.fi/api/cron?task=…` via `--resolve 127.0.0.1` (bypassing CF, faster + avoids CF bot rules).
 

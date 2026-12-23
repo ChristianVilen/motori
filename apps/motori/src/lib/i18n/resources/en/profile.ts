@@ -41,6 +41,27 @@ export default {
 		back: "Back",
 		empty: "No saved searches yet.",
 		delete: "Delete search {{label}}",
+		alerts: "Email me new listings",
+		alertsFor: "Email me new listings: {{label}}",
+		alertsOn: "On",
+		alertsOff: "Off",
+	},
+	unsubscribe: {
+		ready: {
+			heading: "Stop the emails?",
+			body: "You will not get emails about new listings anymore. Your saved searches stay.",
+		},
+		done: {
+			heading: "Emails are off",
+			body: "You will not get emails about new listings anymore. Your searches are still saved, and you can turn emails back on for each search.",
+		},
+		invalid: {
+			heading: "This link does not work",
+			body: "The link is wrong or a part of it is missing. You can also turn off the emails in your saved searches.",
+		},
+		submit: "Stop emails",
+		failed: "Could not stop the emails. Please try again.",
+		savedSearches: "Saved searches",
 	},
 	publicProfile: {
 		back: "Back",

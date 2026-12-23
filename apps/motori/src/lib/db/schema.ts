@@ -171,9 +171,17 @@ export interface SavedSearchTable {
 	category: ListingCategory | "all";
 	params: JSONColumnType<SavedSearchParams, SavedSearchParams, SavedSearchParams>;
 	created_at: ColumnType<Date, Date | undefined, never>;
+	alerts_enabled: Generated<boolean>;
+	alerted_at: ColumnType<Date, Date | undefined, Date>; // listings up to this time are handled
 }
 
 export type SavedSearch = Selectable<SavedSearchTable>;
+
+// The last claim to send a user's alert email. It keeps two runs from sending on the same day.
+export interface SavedSearchAlertSendTable {
+	user_id: string;
+	last_sent_at: Date;
+}
 
 export interface ReportTable {
 	id: string;
@@ -244,6 +252,7 @@ export interface Database {
 	listing_part: ListingPartTable;
 	favorite: FavoriteTable;
 	saved_search: SavedSearchTable;
+	saved_search_alert_send: SavedSearchAlertSendTable;
 	report: ReportTable;
 	conversation: ConversationTable;
 	message: MessageTable;

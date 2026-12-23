@@ -91,7 +91,7 @@ export async function sendListingExpiryWarnings(daysAhead = 7): Promise<number> 
 	});
 }
 
-function escapeHtml(s: string): string {
+export function escapeHtml(s: string): string {
 	return s.replace(/[&<>"']/g, (c) =>
 		c === "&" ? "&amp;" : c === "<" ? "&lt;" : c === ">" ? "&gt;" : c === '"' ? "&quot;" : "&#39;",
 	);

@@ -11,7 +11,7 @@ export default {
 		mapContributors: "OpenStreetMap contributors",
 		closeCityPanel: "Close",
 		saveSearch: "Save search",
-		saveSearchSaved: "Search saved",
+		saveSearchSaved: "Search saved. We will email you new listings.",
 		categoryChips: {
 			all: "All",
 			sale: "Bikes",

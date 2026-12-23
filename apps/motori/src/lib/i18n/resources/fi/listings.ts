@@ -13,7 +13,7 @@ export default {
 		mapContributors: "OpenStreetMapin tekijät",
 		closeCityPanel: "Sulje",
 		saveSearch: "Tallenna haku",
-		saveSearchSaved: "Haku tallennettu",
+		saveSearchSaved: "Haku tallennettu. Saat uudet ilmoitukset sähköpostiin.",
 		categoryChips: {
 			all: "Kaikki",
 			sale: "Pyörät",

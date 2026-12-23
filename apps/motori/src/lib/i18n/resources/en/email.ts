@@ -28,4 +28,14 @@ export default {
 		intro: 'You have a new message about "{{title}}":',
 		cta: "Open conversation on Motori:",
 	},
+	searchAlert: {
+		subject_one: "{{count}} new listing in your saved searches — Motori",
+		subject_other: "{{count}} new listings in your saved searches — Motori",
+		intro_one: "{{count}} new listing matches your saved searches.",
+		intro_other: "{{count}} new listings match your saved searches.",
+		showAll: "Show all",
+		reason: "You get this email because you saved a search on Motori.",
+		manage: "Choose which searches send you email",
+		unsubscribe: "Stop emails for all searches",
+	},
 } as const;
