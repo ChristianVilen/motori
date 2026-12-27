@@ -7,33 +7,39 @@ import type { Message } from "~/lib/db/schema";
 
 type Subscriber = (msg: Message) => void;
 
-const channels = new Map<string, Set<Subscriber>>();
+/** Each conversation's subscribers, with the id of the user behind each one. */
+const channels = new Map<string, Map<Subscriber, string>>();
 
-export function subscribe(conversationId: string, fn: Subscriber): () => void {
-	let set = channels.get(conversationId);
-	if (!set) {
-		set = new Set();
-		channels.set(conversationId, set);
+export function subscribe(conversationId: string, userId: string, fn: Subscriber): () => void {
+	let channel = channels.get(conversationId);
+	if (!channel) {
+		channel = new Map();
+		channels.set(conversationId, channel);
 	}
-	set.add(fn);
+	channel.set(fn, userId);
 	return () => {
-		const s = channels.get(conversationId);
-		if (!s) {
+		const c = channels.get(conversationId);
+		if (!c) {
 			return;
 		}
-		s.delete(fn);
-		if (s.size === 0) {
+		c.delete(fn);
+		if (c.size === 0) {
 			channels.delete(conversationId);
 		}
 	};
 }
 
+/** The page keeps its subscription only while it is visible, so this means "is looking now". */
+export function isSubscribed(conversationId: string, userId: string): boolean {
+	return [...(channels.get(conversationId)?.values() ?? [])].includes(userId);
+}
+
 export function publish(conversationId: string, msg: Message): void {
-	const set = channels.get(conversationId);
-	if (!set) {
+	const channel = channels.get(conversationId);
+	if (!channel) {
 		return;
 	}
-	for (const fn of set) {
+	for (const fn of channel.keys()) {
 		try {
 			fn(msg);
 		} catch {

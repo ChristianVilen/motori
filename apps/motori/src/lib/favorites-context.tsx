@@ -18,17 +18,23 @@ export function useFavorites(): FavoritesContextValue {
 }
 
 interface FavoritesProviderProps {
-	loggedIn: boolean;
+	userId: string | undefined;
 	onRequireLogin: () => void;
 	children: ReactNode;
 }
 
-export function FavoritesProvider({ loggedIn, onRequireLogin, children }: FavoritesProviderProps) {
+export function FavoritesProvider({ userId, onRequireLogin, children }: FavoritesProviderProps) {
 	const [ids, setIds] = useState<ReadonlySet<string>>(new Set());
+	const [idsOwner, setIdsOwner] = useState(userId);
+
+	// During render and not in the effect, so that the previous user's favourites are never painted.
+	if (idsOwner !== userId) {
+		setIdsOwner(userId);
+		setIds(new Set());
+	}
 
 	useEffect(() => {
-		if (!loggedIn) {
-			setIds(new Set());
+		if (!userId) {
 			return;
 		}
 		let cancelled = false;
@@ -40,13 +46,13 @@ export function FavoritesProvider({ loggedIn, onRequireLogin, children }: Favori
 		return () => {
 			cancelled = true;
 		};
-	}, [loggedIn]);
+	}, [userId]);
 
 	const isFavorite = useCallback((listingId: string) => ids.has(listingId), [ids]);
 
 	const toggle = useCallback(
 		(listingId: string) => {
-			if (!loggedIn) {
+			if (!userId) {
 				onRequireLogin();
 				return false;
 			}
@@ -89,7 +95,7 @@ export function FavoritesProvider({ loggedIn, onRequireLogin, children }: Favori
 			);
 			return true;
 		},
-		[loggedIn, onRequireLogin],
+		[userId, onRequireLogin],
 	);
 
 	return (

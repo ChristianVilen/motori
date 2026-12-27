@@ -17,8 +17,8 @@ export class HomePage {
 	readonly overlayInput: Locator;
 	readonly overlayClose: Locator;
 	readonly overlayCity: Locator;
+	readonly navFavorites: Locator;
 	readonly navUserMenu: Locator;
-	readonly navSignOutLink: Locator;
 	readonly loginModal: Locator;
 
 	constructor(page: Page) {
@@ -37,8 +37,8 @@ export class HomePage {
 		this.overlayInput = this.searchDialog.getByRole("searchbox");
 		this.overlayCity = this.searchDialog.getByRole("combobox");
 		this.overlayClose = this.searchDialog.getByRole("button", { name: "Sulje haku" });
+		this.navFavorites = page.getByTestId("nav-favorites");
 		this.navUserMenu = page.getByTestId("nav-user-menu");
-		this.navSignOutLink = page.getByTestId("nav-signout");
 		this.loginModal = page.getByTestId("login-modal");
 	}
 

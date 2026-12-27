@@ -1,5 +1,5 @@
 import { Logo } from "@motori/ui/logo";
-import { createFileRoute, Link, Outlet, useMatchRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useMatchRoute } from "@tanstack/react-router";
 import { BarChart3, FileText, LogOut, Shield, Users, Wrench } from "lucide-react";
 import { requireAdmin } from "~/lib/admin";
 import { signOut } from "~/lib/auth-client";
@@ -46,13 +46,12 @@ function NavTab({
 
 function AdminLayout() {
 	const matchRoute = useMatchRoute();
-	const router = useRouter();
 	const counts = Route.useLoaderData();
 
 	async function handleSignOut() {
 		await signOut();
-		router.invalidate();
-		router.navigate({ to: "/" });
+		// A full page load, so that the next user of this tab sees no data of this user.
+		window.location.href = "/";
 	}
 
 	return (

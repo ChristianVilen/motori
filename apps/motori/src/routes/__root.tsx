@@ -218,8 +218,8 @@ function RootDocument({
 
 	async function handleSignOut() {
 		await signOut();
-		router.invalidate();
-		router.navigate({ to: "/" });
+		// A full page load, so that the next user of this tab sees no data of this user.
+		window.location.href = "/";
 	}
 
 	return (
@@ -229,7 +229,7 @@ function RootDocument({
 				<HeadContent />
 			</head>
 			<body className="min-h-screen bg-background font-sans text-foreground antialiased">
-				<FavoritesProvider loggedIn={!!session} onRequireLogin={() => setLoginOpen(true)}>
+				<FavoritesProvider userId={session?.user.id} onRequireLogin={() => setLoginOpen(true)}>
 					<LoginPromptProvider loggedIn={!!session} onRequireLogin={() => setLoginOpen(true)}>
 						<a
 							href="#main-content"

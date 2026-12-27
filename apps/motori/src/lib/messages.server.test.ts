@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { executeTakeFirstQueue, resetDbMock, valuesCalls } from "~/test/kysely-mock";
+import {
+	executeTakeFirstOrThrowQueue,
+	executeTakeFirstQueue,
+	resetDbMock,
+	valuesCalls,
+	whereCalls,
+} from "~/test/kysely-mock";
 
 vi.mock("~/lib/db/index", async () => (await import("~/test/kysely-mock")).dbModuleMock());
 
@@ -9,14 +15,11 @@ vi.mock("~/lib/log", () => ({
 
 vi.mock("kysely", async () => (await import("~/test/kysely-mock")).kyselyModuleMock());
 
-vi.mock("~/lib/messages-bus", () => ({
-	publish: vi.fn(),
-}));
-
 vi.mock("~/lib/email-templates/new-message", () => ({
-	sendNewMessageEmail: vi.fn(),
+	sendNewMessageEmail: vi.fn(async () => {}),
 }));
 
+import { sendNewMessageEmail } from "./email-templates/new-message";
 import { AppError } from "./errors";
 import {
 	blockUserServer,
@@ -24,6 +27,7 @@ import {
 	sendMessageServer,
 	startConversationServer,
 } from "./messages.server";
+import { subscribe } from "./messages-bus";
 
 beforeEach(resetDbMock);
 
@@ -195,6 +199,54 @@ describe("sendMessageServer", () => {
 		await expect(
 			sendMessageServer({ conversationId: "C1", userId: "U1", body: "hello" }),
 		).rejects.toMatchObject({ code: "messages.blocked" });
+	});
+});
+
+describe("email about a reply from the seller", () => {
+	beforeEach(() => {
+		vi.mocked(sendNewMessageEmail).mockClear();
+		executeTakeFirstQueue.push({
+			id: "C1",
+			buyer_id: "B",
+			seller_id: "S",
+			buyer_last_read_at: null,
+			seller_last_read_at: null,
+			listing_title: "Bike",
+			listing_status: "active",
+			buyer_email: "b@example.com",
+			buyer_email_verified: true,
+			buyer_language: "fi",
+		});
+		executeTakeFirstQueue.push(undefined); // block lookup
+		executeTakeFirstQueue.push(undefined); // the seller's previous message
+		executeTakeFirstOrThrowQueue.push({ id: "M2", created_at: new Date() });
+	});
+
+	const reply = () => sendMessageServer({ conversationId: "C1", userId: "S", body: "Kyllä" });
+
+	it("goes to a buyer who wrote first and left", async () => {
+		await reply();
+
+		expect(whereCalls).toContainEqual(["sender_id", "=", "S"]);
+		expect(sendNewMessageEmail).toHaveBeenCalledWith(
+			expect.objectContaining({ to: "b@example.com", messageId: "M2" }),
+		);
+	});
+
+	it("does not go to a buyer who is looking at the conversation", async () => {
+		const close = subscribe("C1", "B", vi.fn());
+		await reply();
+		close();
+
+		expect(sendNewMessageEmail).not.toHaveBeenCalled();
+	});
+
+	it("goes to the buyer when only the seller is looking", async () => {
+		const close = subscribe("C1", "S", vi.fn());
+		await reply();
+		close();
+
+		expect(sendNewMessageEmail).toHaveBeenCalledOnce();
 	});
 });
 

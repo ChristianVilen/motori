@@ -33,6 +33,26 @@ export class LoginPage {
 		await this.submitButton.click();
 	}
 
+	/** Signs the current user out from the desktop header and waits for the signed-out home page. */
+	async signOut() {
+		await this.page.getByTestId("nav-user-menu").click();
+		// A new document is what removes the user's data from the tab.
+		const loaded = this.page.waitForEvent("load", { timeout: 10_000 });
+		await this.page.getByTestId("nav-signout").click();
+		await loaded;
+		await this.page.getByTestId("nav-login").waitFor();
+		await waitForHydration(this.page);
+	}
+
+	/** Signs in from the desktop header, so the browser keeps the current page. */
+	async loginInModal(email: string, password: string) {
+		await this.page.getByTestId("nav-login").click();
+		const modal = this.page.getByTestId("login-modal");
+		await new LoginPage(this.page, modal).login(email, password);
+		await modal.waitFor({ state: "hidden" });
+		await this.page.getByTestId("nav-user-menu").waitFor();
+	}
+
 	async loginWithCode(email: string, code: string) {
 		const form = this.page.getByTestId("login-code-form");
 		await this.page.getByTestId("login-mode").click();

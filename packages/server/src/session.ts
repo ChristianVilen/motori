@@ -1,4 +1,4 @@
-import { getRequest } from "@tanstack/react-start/server";
+import { getRequest, setResponseHeader } from "@tanstack/react-start/server";
 import type { Auth } from "./auth";
 
 // Returns a plain resolver, NOT a createServerFn — deliberately. The app must
@@ -10,6 +10,12 @@ import type { Auth } from "./auth";
 export function createGetSession(auth: Auth) {
 	return async () => {
 		const request = getRequest();
-		return auth.api.getSession({ headers: request.headers });
+		const session = await auth.api.getSession({ headers: request.headers });
+		if (session) {
+			// Without this, the Back button shows a signed-in page from the browser's cache after
+			// the user has signed out.
+			setResponseHeader("Cache-Control", "no-store");
+		}
+		return session;
 	};
 }

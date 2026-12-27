@@ -49,6 +49,7 @@ export const SEEDED_LISTING_TITLE = "E2E Seed Honda CB500F 2022";
 export const CONTRACT_LISTING_ID = "e2esale1";
 export const CONTRACT_LISTING_UUID = "44444444-4444-4444-8444-444444444444";
 export const CONTRACT_LISTING_SLUG = "honda-e2e-cb500f-helsinki";
+export const CONTRACT_LISTING_TITLE = "E2E Contract Honda CB500F";
 export const GEAR_LISTING_ID = "e2egear1";
 export const GEAR_LISTING_UUID = "55555555-5555-4555-8555-555555555555";
 
@@ -137,7 +138,7 @@ async function seedContractListing(ownerId: string, makeId: string) {
 			id: CONTRACT_LISTING_UUID,
 			short_id: CONTRACT_LISTING_ID,
 			owner_id: ownerId,
-			title: "E2E Contract Honda CB500F",
+			title: CONTRACT_LISTING_TITLE,
 			category: "sale",
 			make_id: makeId,
 			model_id: model.id,

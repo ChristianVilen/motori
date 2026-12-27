@@ -319,7 +319,8 @@ function ProfilePage() {
 
 	async function handleSignOut() {
 		await signOut();
-		router.navigate({ to: "/" });
+		// A full page load, so that the next user of this tab sees no data of this user.
+		window.location.href = "/";
 	}
 	const { t } = useTranslation(["profile", "common"]);
 	const verified = useEmailVerified();

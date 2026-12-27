@@ -30,16 +30,21 @@ export function validateMessageBody(input: string): string {
 }
 
 export function shouldNotifyByEmail(args: {
+	recipientIsLooking: boolean;
 	recipientLastReadAt: Date | null;
-	priorMessageCreatedAt: Date | null;
+	/** The sender's previous message. The recipient's own messages never matter. */
+	priorFromSenderAt: Date | null;
 }): boolean {
-	if (args.priorMessageCreatedAt === null) {
+	if (args.recipientIsLooking) {
+		return false;
+	}
+	if (args.priorFromSenderAt === null) {
 		return true;
 	}
 	if (args.recipientLastReadAt === null) {
 		return false;
 	}
-	return args.recipientLastReadAt.getTime() >= args.priorMessageCreatedAt.getTime();
+	return args.recipientLastReadAt.getTime() >= args.priorFromSenderAt.getTime();
 }
 
 export interface ConversationListRow {
@@ -101,9 +106,9 @@ export const sendMessage = createServerFn({ method: "POST" })
 export const markRead = createServerFn({ method: "POST" })
 	.middleware([csrfMiddleware()])
 	.validator((d: unknown) => z.object({ conversationId: z.string().uuid() }).parse(d))
-	.handler(async ({ data }) => {
-		await markReadServer({ conversationId: data.conversationId, userId: await requireUserId() });
-	});
+	.handler(async ({ data }) =>
+		markReadServer({ conversationId: data.conversationId, userId: await requireUserId() }),
+	);
 
 export const blockUser = createServerFn({ method: "POST" })
 	.middleware([csrfMiddleware()])

@@ -22,6 +22,7 @@ export const Route = createFileRoute("/api/messages/stream/$conversationId")({
 				}
 
 				const encoder = new TextEncoder();
+				let stop = () => {};
 				const stream = new ReadableStream({
 					start(controller) {
 						const send = (data: unknown) =>
@@ -30,18 +31,18 @@ export const Route = createFileRoute("/api/messages/stream/$conversationId")({
 							() => controller.enqueue(encoder.encode(`: hb\n\n`)),
 							25_000,
 						);
-						const unsub = subscribe(params.conversationId, (msg) => send(msg));
-						const abort = () => {
+						const unsub = subscribe(params.conversationId, session.user.id, send);
+						stop = () => {
 							clearInterval(heartbeat);
 							unsub();
-							try {
-								controller.close();
-							} catch {
-								/* already closed */
-							}
 						};
-						request.signal.addEventListener("abort", abort);
+						// The server sends the headers with the first chunk, and the browser reports
+						// the connection as open only then.
+						controller.enqueue(encoder.encode(": open\n\n"));
 					},
+					// Runs also when the client left before the stream started. An abort listener on
+					// the request misses that, and the user would count as looking for ever.
+					cancel: () => stop(),
 				});
 
 				return new Response(stream, {
@@ -49,6 +50,8 @@ export const Route = createFileRoute("/api/messages/stream/$conversationId")({
 						"content-type": "text/event-stream",
 						"cache-control": "no-cache, no-transform",
 						connection: "keep-alive",
+						// Dokku's nginx buffers responses, which can hold back live messages.
+						"x-accel-buffering": "no",
 					},
 				});
 			},

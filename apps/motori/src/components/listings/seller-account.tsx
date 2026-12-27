@@ -2,6 +2,7 @@
 // and it never writes to the draft: the name, the email and the code stay in memory.
 
 import { Input } from "@motori/ui/input";
+import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { CodeField } from "~/components/auth/code-field";
 import { TermsCheckbox } from "~/components/auth/terms-checkbox";
@@ -23,6 +24,7 @@ interface AccountErrors {
 export function useSellerAccount(seller: Seller | undefined) {
 	const { t } = useTranslation("listings");
 	const { t: tAuth } = useTranslation("auth");
+	const router = useRouter();
 	const [name, setName] = useState(seller?.name ?? "");
 	const [email, setEmail] = useState("");
 	const [termsAccepted, setTermsAccepted] = useState(false);
@@ -78,6 +80,8 @@ export function useSellerAccount(seller: Seller | undefined) {
 				setErrors({ code: tAuth(`code.errors.${error}`) });
 				return "invalid";
 			}
+			// After an expired session the cached pages can belong to another user.
+			router.clearCache();
 			setErrors({});
 			setConfirmed(true);
 		}

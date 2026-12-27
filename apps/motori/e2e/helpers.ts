@@ -68,6 +68,59 @@ export async function registerUser(request: APIRequestContext, email: string): P
 	return user.id;
 }
 
+/** Like registerUser, but with a profile, which every conversation needs from both sides. */
+export async function registerMember(request: APIRequestContext, email: string): Promise<string> {
+	const id = await registerUser(request, email);
+	const { db } = await import("../src/lib/db/index");
+	await db
+		.insertInto("profile")
+		.values({ user_id: id, display_name: uniqueName(), language: "fi" })
+		.execute();
+	return id;
+}
+
+export async function addConversation(input: {
+	listingId: string;
+	buyerId: string;
+	sellerId: string;
+	/** Oldest first, one minute apart. */
+	messagesFromSeller?: string[];
+}): Promise<string> {
+	const { db } = await import("../src/lib/db/index");
+	const { id } = await db
+		.insertInto("conversation")
+		.values({
+			listing_id: input.listingId,
+			buyer_id: input.buyerId,
+			seller_id: input.sellerId,
+		})
+		.returning("id")
+		.executeTakeFirstOrThrow();
+	const bodies = input.messagesFromSeller ?? [];
+	if (bodies.length > 0) {
+		await db
+			.insertInto("message")
+			.values(
+				bodies.map((body, i) => ({
+					conversation_id: id,
+					sender_id: input.sellerId,
+					body,
+					created_at: new Date(Date.now() - (bodies.length - i) * 60_000),
+				})),
+			)
+			.execute();
+	}
+	return id;
+}
+
+export async function addFavorites(userId: string, listingIds: string[]) {
+	const { db } = await import("../src/lib/db/index");
+	await db
+		.insertInto("favorite")
+		.values(listingIds.map((listing_id) => ({ user_id: userId, listing_id })))
+		.execute();
+}
+
 export async function getProfileRow(email: string) {
 	const { db } = await import("../src/lib/db/index");
 	return db

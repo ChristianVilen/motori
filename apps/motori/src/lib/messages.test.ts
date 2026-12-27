@@ -21,27 +21,34 @@ describe("shouldNotifyByEmail", () => {
 	const earlier = new Date("2026-05-14T09:00:00Z");
 	const muchEarlier = new Date("2026-05-14T08:00:00Z");
 
-	it("notifies when there is no prior message", () => {
-		expect(shouldNotifyByEmail({ recipientLastReadAt: null, priorMessageCreatedAt: null })).toBe(
-			true,
-		);
-	});
-	it("notifies when recipient was caught up (lastRead >= prior.createdAt)", () => {
+	const away = { recipientIsLooking: false };
+
+	it("notifies about the first message from the sender", () => {
 		expect(
-			shouldNotifyByEmail({ recipientLastReadAt: earlier, priorMessageCreatedAt: earlier }),
+			shouldNotifyByEmail({ ...away, recipientLastReadAt: null, priorFromSenderAt: null }),
 		).toBe(true);
-		expect(shouldNotifyByEmail({ recipientLastReadAt: now, priorMessageCreatedAt: earlier })).toBe(
-			true,
-		);
 	});
-	it("suppresses when recipient still has an earlier unread message", () => {
+	it("notifies when the recipient has read the sender's previous message", () => {
+		for (const recipientLastReadAt of [earlier, now]) {
+			expect(
+				shouldNotifyByEmail({ ...away, recipientLastReadAt, priorFromSenderAt: earlier }),
+			).toBe(true);
+		}
+	});
+	it("suppresses when the sender's previous message is still unread", () => {
+		for (const recipientLastReadAt of [null, muchEarlier]) {
+			expect(
+				shouldNotifyByEmail({ ...away, recipientLastReadAt, priorFromSenderAt: earlier }),
+			).toBe(false);
+		}
+	});
+	it("suppresses while the recipient is looking at the conversation", () => {
 		expect(
-			shouldNotifyByEmail({ recipientLastReadAt: muchEarlier, priorMessageCreatedAt: earlier }),
+			shouldNotifyByEmail({
+				recipientIsLooking: true,
+				recipientLastReadAt: now,
+				priorFromSenderAt: earlier,
+			}),
 		).toBe(false);
-	});
-	it("suppresses when recipient has never read and a prior message exists", () => {
-		expect(shouldNotifyByEmail({ recipientLastReadAt: null, priorMessageCreatedAt: earlier })).toBe(
-			false,
-		);
 	});
 });

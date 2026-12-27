@@ -1,5 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Message } from "~/lib/db/schema";
 import { useTranslation } from "~/lib/i18n";
 import { getConversation, listMessages, markRead, sendMessage } from "~/lib/messages";
@@ -11,37 +11,99 @@ export const Route = createFileRoute("/viestit/$conversationId")({
 			getConversation({ data: { conversationId: params.conversationId } }),
 			listMessages({ data: { conversationId: params.conversationId } }),
 		]);
-		await markRead({ data: { conversationId: params.conversationId } });
-		return { conv, initialMessages: page.messages };
+		return { conv, loadedMessages: page.messages };
 	},
+	// Without this, the draft and the live messages stay when the user selects another conversation.
+	remountDeps: ({ params }) => params,
 	component: ThreadPage,
 });
 
+// A live message comes as JSON, so its created_at is a string and not a Date.
+type LiveMessage = Omit<Message, "created_at"> & { created_at: string };
+
+function mergeMessages(loaded: Message[], live: LiveMessage[]): Message[] {
+	const byId = new Map(
+		live.map((m): [string, Message] => [m.id, { ...m, created_at: new Date(m.created_at) }]),
+	);
+	for (const m of loaded) {
+		byId.set(m.id, m);
+	}
+	return [...byId.values()].sort((a, b) => a.created_at.getTime() - b.created_at.getTime());
+}
+
 function ThreadPage() {
 	const params = Route.useParams();
-	const { conv, initialMessages } = Route.useLoaderData();
-	const [messages, setMessages] = useState<Message[]>(initialMessages);
+	const { conv, loadedMessages } = Route.useLoaderData();
+	const [liveMessages, setLiveMessages] = useState<LiveMessage[]>([]);
+	const messages = mergeMessages(loadedMessages, liveMessages);
+	const newestId = messages.at(-1)?.id;
+	const newestIsLive = liveMessages.some((m) => m.id === newestId);
+	const newestReceivedId = messages.filter((m) => m.sender_id === conv.otherParty.id).at(-1)?.id;
+	const router = useRouter();
 	const [body, setBody] = useState("");
 	const [sending, setSending] = useState(false);
-	const bottomRef = useRef<HTMLDivElement | null>(null);
-	const prevLengthRef = useRef(messages.length);
+	const logRef = useRef<HTMLDivElement | null>(null);
 	const { t } = useTranslation("messages");
 
-	useEffect(() => {
-		const es = new EventSource(`/api/messages/stream/${params.conversationId}`);
-		es.onmessage = (ev) => {
-			const msg = JSON.parse(ev.data) as Message;
-			setMessages((prev) => (prev.some((m) => m.id === msg.id) ? prev : [...prev, msg]));
-		};
-		return () => es.close();
-	}, [params.conversationId]);
+	const markSeen = useCallback(
+		async ({ reload = false } = {}) => {
+			const { hadUnread } = await markRead({
+				data: { conversationId: params.conversationId },
+				// The number stays until the next message or visit. The conversation still works.
+			}).catch(() => ({ hadUnread: false }));
+			if (hadUnread || reload) {
+				await router.invalidate();
+			}
+		},
+		[params.conversationId, router],
+	);
 
+	// The server sends no email about a message while this connection is open, so a hidden page
+	// must not have one.
 	useEffect(() => {
-		if (messages.length !== prevLengthRef.current) {
-			prevLengthRef.current = messages.length;
-			bottomRef.current?.scrollIntoView({ behavior: motionAllowed() ? "smooth" : "instant" });
+		let es: EventSource | undefined;
+		let openedBefore = false;
+		const follow = () => {
+			es?.close();
+			es = undefined;
+			if (document.visibilityState === "hidden") {
+				return;
+			}
+			es = new EventSource(`/api/messages/stream/${params.conversationId}`);
+			// Messages sent while there was no connection come from the loader. The first time,
+			// markSeen finds them itself, because they are unread.
+			es.onopen = () => {
+				markSeen({ reload: openedBefore });
+				openedBefore = true;
+			};
+			es.onmessage = (ev) => {
+				const msg = JSON.parse(ev.data) as LiveMessage;
+				setLiveMessages((prev) => [...prev, msg]);
+			};
+		};
+		follow();
+		document.addEventListener("visibilitychange", follow);
+		return () => {
+			document.removeEventListener("visibilitychange", follow);
+			es?.close();
+		};
+	}, [params.conversationId, markSeen]);
+
+	// biome-ignore lint/correctness/useExhaustiveDependencies: a new message from the other party must be marked read too
+	useEffect(() => {
+		if (document.visibilityState === "visible") {
+			markSeen();
 		}
-	}, [messages]);
+	}, [newestReceivedId, markSeen]);
+
+	// biome-ignore lint/correctness/useExhaustiveDependencies: scroll down for each new message
+	useLayoutEffect(() => {
+		const log = logRef.current;
+		log?.scrollTo({
+			top: log.scrollHeight,
+			behavior: newestIsLive && motionAllowed() ? "smooth" : "instant",
+		});
+	}, [newestId, newestIsLive]);
 
 	const onSend = async () => {
 		if (!body.trim() || sending || conv.readOnly) {
@@ -51,6 +113,7 @@ function ThreadPage() {
 		try {
 			await sendMessage({ data: { conversationId: params.conversationId, body } });
 			setBody("");
+			void router.invalidate();
 		} finally {
 			setSending(false);
 		}
@@ -102,6 +165,7 @@ function ThreadPage() {
 			</p>
 
 			<div
+				ref={logRef}
 				role="log"
 				aria-live="polite"
 				aria-label={t("thread.logLabel")}
@@ -115,7 +179,6 @@ function ThreadPage() {
 						index={i}
 					/>
 				))}
-				<div ref={bottomRef} />
 			</div>
 
 			{conv.readOnly ? (

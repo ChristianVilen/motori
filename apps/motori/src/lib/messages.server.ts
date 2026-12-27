@@ -7,7 +7,7 @@ import { AppError } from "~/lib/errors";
 import { log } from "~/lib/log";
 import type { ConversationListRow } from "~/lib/messages";
 import { shouldNotifyByEmail, validateMessageBody } from "~/lib/messages";
-import { publish } from "~/lib/messages-bus";
+import { isSubscribed, publish } from "~/lib/messages-bus";
 
 const STATUSES_BLOCKED_FOR_NEW_CONVERSATION = new Set(["removed"]);
 const STATUSES_READONLY = new Set(["removed"]);
@@ -167,10 +167,11 @@ export async function sendMessageServer(args: {
 		throw new AppError("messages.blocked");
 	}
 
-	const prior = await db
+	const priorFromSender = await db
 		.selectFrom("message")
 		.select(["created_at"])
 		.where("conversation_id", "=", conv.id)
+		.where("sender_id", "=", args.userId)
 		.orderBy("created_at", "desc")
 		.limit(1)
 		.executeTakeFirst();
@@ -197,27 +198,38 @@ export async function sendMessageServer(args: {
 
 	publish(conv.id, inserted as Message);
 
-	const recipientIsBuyer = conv.seller_id === args.userId;
-	const recipientLastReadAt = recipientIsBuyer ? conv.buyer_last_read_at : conv.seller_last_read_at;
-	const recipientEmail = recipientIsBuyer ? conv.buyer_email : conv.seller_email;
-	const recipientVerified = recipientIsBuyer
-		? conv.buyer_email_verified
-		: conv.seller_email_verified;
+	const recipient =
+		conv.seller_id === args.userId
+			? {
+					id: conv.buyer_id,
+					lastReadAt: conv.buyer_last_read_at,
+					email: conv.buyer_email,
+					verified: conv.buyer_email_verified,
+					language: conv.buyer_language,
+				}
+			: {
+					id: conv.seller_id,
+					lastReadAt: conv.seller_last_read_at,
+					email: conv.seller_email,
+					verified: conv.seller_email_verified,
+					language: conv.seller_language,
+				};
 
 	if (
-		recipientVerified &&
+		recipient.verified &&
 		shouldNotifyByEmail({
-			recipientLastReadAt: recipientLastReadAt as Date | null,
-			priorMessageCreatedAt: (prior?.created_at as Date | undefined) ?? null,
+			recipientIsLooking: isSubscribed(conv.id, recipient.id),
+			recipientLastReadAt: recipient.lastReadAt as Date | null,
+			priorFromSenderAt: (priorFromSender?.created_at as Date | undefined) ?? null,
 		})
 	) {
 		void sendNewMessageEmail({
-			to: recipientEmail,
+			to: recipient.email,
 			listingTitle: conv.listing_title,
 			conversationId: conv.id,
 			messageId: inserted.id,
 			previewBody: trimmedBody,
-			language: (recipientIsBuyer ? conv.buyer_language : conv.seller_language) as "fi" | "en",
+			language: recipient.language as "fi" | "en",
 		}).catch((err) =>
 			log.error("messages.email_failed", {
 				error: String(err),
@@ -410,15 +422,31 @@ export async function unblockUserServer(args: {
 export async function markReadServer(args: {
 	conversationId: string;
 	userId: string;
-}): Promise<void> {
+}): Promise<{ hadUnread: boolean }> {
 	const detail = await getConversationServer({
 		conversationId: args.conversationId,
 		userId: args.userId,
 	});
 	const column = detail.role === "buyer" ? "buyer_last_read_at" : "seller_last_read_at";
+	const unread = await db
+		.selectFrom("message")
+		.innerJoin("conversation", "conversation.id", "message.conversation_id")
+		.select("message.id")
+		.where("conversation.id", "=", detail.id)
+		.where("message.sender_id", "<>", args.userId)
+		.where((eb) =>
+			eb.or([
+				eb(`conversation.${column}`, "is", null),
+				eb("message.created_at", ">", eb.ref(`conversation.${column}`)),
+			]),
+		)
+		.limit(1)
+		.executeTakeFirst();
 	await db
 		.updateTable("conversation")
-		.set({ [column]: new Date() } as never)
+		// The database clock, because it also sets message.created_at.
+		.set({ [column]: sql`now()` } as never)
 		.where("id", "=", detail.id)
 		.execute();
+	return { hadUnread: !!unread };
 }

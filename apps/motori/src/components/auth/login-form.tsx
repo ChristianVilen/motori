@@ -24,6 +24,8 @@ export function LoginForm({ onSuccess, redirect }: LoginFormProps) {
 	const [email, setEmail] = useState("");
 
 	function handleSignedIn(needsProfile = false) {
+		// After an expired session the cached pages can belong to another user.
+		router.clearCache();
 		onSuccess?.();
 		// A signed-out visit to the name page already has that page as its redirect.
 		if (needsProfile && !redirect?.startsWith("/taydenna-profiili")) {

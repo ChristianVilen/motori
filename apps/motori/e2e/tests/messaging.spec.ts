@@ -1,6 +1,21 @@
 import { expect, test } from "../fixtures";
-import { SEEDED_LISTING_ID, SEEDED_LISTING_SLUG, SEEDED_LISTING_TITLE } from "../global-setup";
-import { deleteUser, uniqueEmail, uniqueName, waitForHydration } from "../helpers";
+import {
+	CONTRACT_LISTING_TITLE,
+	CONTRACT_LISTING_UUID,
+	SEEDED_LISTING_ID,
+	SEEDED_LISTING_SLUG,
+	SEEDED_LISTING_TITLE,
+	SEEDED_LISTING_UUID,
+	TEST_PASSWORD,
+} from "../global-setup";
+import {
+	addConversation,
+	deleteUser,
+	registerMember,
+	uniqueEmail,
+	uniqueName,
+	waitForHydration,
+} from "../helpers";
 import { CompleteProfilePage } from "../pages/complete-profile.page";
 import { ListingDetailPage } from "../pages/listing-detail.page";
 import { LoginPage } from "../pages/login.page";
@@ -117,5 +132,204 @@ test.describe("Messaging", () => {
 		await authenticatedPage.goto(LISTING_URL);
 		await waitForHydration(authenticatedPage);
 		await expect(authenticatedPage.getByRole("button", { name: /lähetä viesti/i })).toHaveCount(0);
+	});
+});
+
+test.describe("Open conversation", () => {
+	let buyerEmail: string;
+	let sellerEmail: string;
+	let buyerId: string;
+	let sellerId: string;
+
+	// The page is signed in as the buyer and the request context as the seller.
+	test.beforeEach(async ({ page, request }) => {
+		buyerEmail = uniqueEmail();
+		sellerEmail = uniqueEmail();
+		buyerId = await registerMember(page.request, buyerEmail);
+		sellerId = await registerMember(request, sellerEmail);
+	});
+
+	test.afterEach(async () => {
+		await deleteUser(buyerEmail);
+		await deleteUser(sellerEmail);
+	});
+
+	test("a sent message is still there after leaving and returning", async ({ page }) => {
+		const id = await addConversation({ listingId: SEEDED_LISTING_UUID, buyerId, sellerId });
+		const messages = new MessagesPage(page);
+
+		await messages.goto(id);
+		await messages.send("Onko pyörä vielä myynnissä?");
+		await expect(messages.message("Onko pyörä vielä myynnissä?")).toBeVisible();
+
+		await messages.leaveToFavorites();
+		await messages.openFromList(SEEDED_LISTING_TITLE);
+		await expect(messages.message("Onko pyörä vielä myynnissä?")).toBeVisible();
+	});
+
+	test("a sent message appears without the live connection", async ({ page }) => {
+		const id = await addConversation({ listingId: SEEDED_LISTING_UUID, buyerId, sellerId });
+		const messages = new MessagesPage(page);
+
+		await messages.blockLiveConnection();
+		await messages.goto(id);
+		await messages.send("Paljonko pyörällä on ajettu?");
+		await expect(messages.message("Paljonko pyörällä on ajettu?")).toBeVisible();
+		await expect(messages.composer).toHaveValue("");
+		await expect(messages.conversationLink(SEEDED_LISTING_TITLE)).toContainText(
+			"Paljonko pyörällä on ajettu?",
+		);
+	});
+
+	test("switching conversations shows only the messages of the selected one", async ({ page }) => {
+		const id = await addConversation({
+			listingId: SEEDED_LISTING_UUID,
+			buyerId,
+			sellerId,
+			messagesFromSeller: ["Tarjous ensimmäisestä"],
+		});
+		await addConversation({
+			listingId: CONTRACT_LISTING_UUID,
+			buyerId,
+			sellerId,
+			messagesFromSeller: ["Tarjous toisesta"],
+		});
+		const messages = new MessagesPage(page);
+
+		await messages.goto(id);
+		await expect(messages.message("Tarjous ensimmäisestä")).toBeVisible();
+		await messages.send("Vastaus ensimmäiseen");
+		await expect(messages.message("Vastaus ensimmäiseen")).toBeVisible();
+		await messages.composer.fill("Keskeneräinen viesti");
+
+		await messages.conversationLink(CONTRACT_LISTING_TITLE).click();
+		await expect(messages.message("Tarjous toisesta")).toBeVisible();
+		await expect(messages.message("Tarjous ensimmäisestä")).toHaveCount(0);
+		await expect(messages.message("Vastaus ensimmäiseen")).toHaveCount(0);
+		await expect(messages.composer).toHaveValue("");
+
+		await messages.send("Vastaus toiseen");
+		await expect(messages.message("Vastaus toiseen")).toBeVisible();
+	});
+
+	test("the other user sees the message after signing in in the same tab", async ({ page }) => {
+		const id = await addConversation({ listingId: SEEDED_LISTING_UUID, buyerId, sellerId });
+		const messages = new MessagesPage(page);
+		const login = new LoginPage(page);
+
+		await messages.goto(id);
+		await messages.send("Olen kiinnostunut pyörästä");
+		await expect(messages.message("Olen kiinnostunut pyörästä")).toBeVisible();
+
+		await login.signOut();
+		await login.loginInModal(sellerEmail, TEST_PASSWORD);
+		await messages.openFromList(SEEDED_LISTING_TITLE);
+		await expect(messages.message("Olen kiinnostunut pyörästä")).toBeVisible();
+	});
+
+	test("the Back button does not show the conversation after signing out", async ({ page }) => {
+		const id = await addConversation({
+			listingId: SEEDED_LISTING_UUID,
+			buyerId,
+			sellerId,
+			messagesFromSeller: ["Numeroni on 040 123"],
+		});
+		const messages = new MessagesPage(page);
+
+		await messages.goto(id);
+		await expect(messages.message("Numeroni on 040 123")).toBeVisible();
+		await new LoginPage(page).signOut();
+		await page.goBack();
+		await expect(page).toHaveURL(/\/kirjaudu/);
+		await expect(messages.message("Numeroni on 040 123")).toHaveCount(0);
+	});
+
+	test("a long conversation opens at the newest message", async ({ page }) => {
+		const id = await addConversation({
+			listingId: SEEDED_LISTING_UUID,
+			buyerId,
+			sellerId,
+			messagesFromSeller: Array.from({ length: 40 }, (_, i) => `Viesti numero ${i + 1}`),
+		});
+		const messages = new MessagesPage(page);
+
+		await messages.goto(id);
+		await expect(messages.message("Viesti numero 40")).toBeInViewport();
+		await expect(messages.message("Viesti numero 1")).not.toBeInViewport();
+
+		await messages.leaveToFavorites();
+		await messages.openFromList(SEEDED_LISTING_TITLE);
+		await expect(messages.message("Viesti numero 40")).toBeInViewport();
+	});
+
+	test("opening a conversation removes its unread number", async ({ page }) => {
+		await addConversation({
+			listingId: SEEDED_LISTING_UUID,
+			buyerId,
+			sellerId,
+			messagesFromSeller: ["Pyörä on vielä myynnissä"],
+		});
+		const messages = new MessagesPage(page);
+
+		await messages.goto();
+		await expect(messages.conversationUnread(SEEDED_LISTING_TITLE)).toHaveText("1");
+		await expect(messages.navUnread).toHaveText("1 lukematon viesti");
+
+		await messages.conversationLink(SEEDED_LISTING_TITLE).click();
+		await expect(messages.message("Pyörä on vielä myynnissä")).toBeVisible();
+		await expect(messages.conversationUnread(SEEDED_LISTING_TITLE)).toHaveCount(0);
+		await expect(messages.navUnread).toHaveCount(0);
+	});
+
+	test("a message that arrives in an open conversation does not stay unread", async ({
+		page,
+		browser,
+		request,
+	}) => {
+		const id = await addConversation({ listingId: SEEDED_LISTING_UUID, buyerId, sellerId });
+		const sellerContext = await browser.newContext({ storageState: await request.storageState() });
+		const buyerMessages = new MessagesPage(page);
+		const sellerMessages = new MessagesPage(await sellerContext.newPage());
+
+		await buyerMessages.goto(id);
+		await sellerMessages.goto(id);
+		await sellerMessages.send("Voit tulla katsomaan huomenna");
+		await expect(buyerMessages.message("Voit tulla katsomaan huomenna")).toBeVisible();
+
+		await buyerMessages.leaveToFavorites();
+		await expect(buyerMessages.navUnread).toHaveCount(0);
+		await buyerMessages.navLink.click();
+		await expect(buyerMessages.conversationLink(SEEDED_LISTING_TITLE)).toBeVisible();
+		await expect(buyerMessages.conversationUnread(SEEDED_LISTING_TITLE)).toHaveCount(0);
+		await sellerContext.close();
+	});
+
+	test("a hidden conversation stays unread and shows the message when it is visible again", async ({
+		page,
+		browser,
+		request,
+	}) => {
+		const id = await addConversation({ listingId: SEEDED_LISTING_UUID, buyerId, sellerId });
+		const sellerContext = await browser.newContext({ storageState: await request.storageState() });
+		const sellerMessages = new MessagesPage(await sellerContext.newPage());
+		const hidden = new MessagesPage(page);
+		const otherTab = new MessagesPage(await page.context().newPage());
+
+		await hidden.goto(id);
+		await hidden.setVisibility("hidden");
+		await sellerMessages.goto(id);
+		await sellerMessages.send("Sopisiko lauantaina?");
+		await expect(sellerMessages.message("Sopisiko lauantaina?")).toBeVisible();
+
+		await otherTab.goto();
+		await expect(otherTab.navUnread).toHaveText("1 lukematon viesti");
+		await expect(hidden.message("Sopisiko lauantaina?")).toHaveCount(0);
+
+		await hidden.setVisibility("visible");
+		await expect(hidden.message("Sopisiko lauantaina?")).toBeVisible();
+		await expect(hidden.navUnread).toHaveCount(0);
+		await otherTab.goto();
+		await expect(otherTab.navUnread).toHaveCount(0);
+		await sellerContext.close();
 	});
 });

@@ -1,6 +1,14 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { uniqueEmail, uniqueName, waitForHydration } from "../helpers";
+import { CONTRACT_LISTING_UUID, SEEDED_LISTING_UUID, TEST_PASSWORD } from "../global-setup";
+import {
+	addFavorites,
+	deleteUser,
+	registerMember,
+	uniqueEmail,
+	uniqueName,
+	waitForHydration,
+} from "../helpers";
 import { HomePage } from "../pages/home.page";
 import { LoginPage } from "../pages/login.page";
 import { RegisterPage } from "../pages/register.page";
@@ -61,9 +69,8 @@ test.describe("Auth flow", () => {
 		const home = new HomePage(page);
 		await home.goto();
 		await waitForHydration(page);
-		await home.navUserMenu.click();
-		await home.navSignOutLink.click();
-		await expect(home.navLoginLink).toBeVisible({ timeout: 5000 });
+		await new LoginPage(page).signOut();
+		await expect(home.navLoginLink).toBeVisible();
 		await expect(home.navUserMenu).not.toBeVisible();
 	});
 
@@ -90,9 +97,7 @@ test.describe("Auth flow", () => {
 		const home = new HomePage(page);
 		await home.goto();
 		await waitForHydration(page);
-		await home.navUserMenu.click();
-		await home.navSignOutLink.click();
-		await expect(home.navLoginLink).toBeVisible({ timeout: 5000 });
+		await new LoginPage(page).signOut();
 		await home.navLoginLink.click();
 		await expect(home.loginModal).toBeVisible();
 		const modalLogin = new LoginPage(page, home.loginModal);
@@ -140,6 +145,34 @@ test.describe("Auth flow", () => {
 		await login.login(email, password);
 		await expect(login.errorMessage).toBeVisible();
 	});
+});
+
+test("another user signs in after an expired session and gets their own favourites", async ({
+	page,
+	request,
+}) => {
+	const firstEmail = uniqueEmail();
+	const secondEmail = uniqueEmail();
+	const home = new HomePage(page);
+	try {
+		const firstId = await registerMember(page.request, firstEmail);
+		const secondId = await registerMember(request, secondEmail);
+		await addFavorites(firstId, [SEEDED_LISTING_UUID, CONTRACT_LISTING_UUID]);
+		await addFavorites(secondId, [CONTRACT_LISTING_UUID]);
+
+		await home.goto();
+		await expect(home.navFavorites).toContainText("2 suosikkia");
+
+		await page.context().clearCookies();
+		await home.navFavorites.click();
+		await page.waitForURL("**/kirjaudu**");
+		await new LoginPage(page).login(secondEmail, TEST_PASSWORD);
+		await page.waitForURL("**/omat/suosikit");
+		await expect(home.navFavorites).toContainText("1 suosikki");
+	} finally {
+		await deleteUser(firstEmail);
+		await deleteUser(secondEmail);
+	}
 });
 
 test.describe("Duplicate email", () => {

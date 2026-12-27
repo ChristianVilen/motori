@@ -94,6 +94,8 @@ Users can also sign in with a 6-digit email code (BetterAuth `emailOTP`, client 
 
 A new account from a code has no `profile` row until the user gives a name on `/taydenna-profiili`. `startConversationServer` refuses such a user, because every read of a conversation needs both profiles. Pass a `redirect` value from the URL through `redirectPath` (`apps/motori/src/lib/redirect-path.ts`), which accepts only paths inside the app.
 
+One user must never see another user's pages in the same tab. The router keeps loader data after a page closes, so sign-out does a full page load, and every sign-in without a page load must call `router.clearCache()`. Responses for a signed-in user are `no-store`, so that Back shows nothing private after sign-out. Do not copy loader data into `useState`, because the page then misses the router's later data.
+
 The session cookie is host-only, so other hosts under `motori.fi` (for example `logs.motori.fi`) never receive it. Keep it that way.
 
 ### Security
@@ -149,6 +151,10 @@ Only the owner and admins see `phone_view_count`. Public pages select `listingCo
 A public bill-of-sale editor. Only public vehicle fields and price are read from a sale listing; names and other party data must never be read from a session or owner profile. Typed fields stay in context-keyed `sessionStorage` and must never be sent to a server function. Clear stores a blank draft for the same context so reload cannot reapply listing values. The editor renders only in the browser (`ClientOnly`) and reads the saved draft in its first render. Catch every storage access.
 
 Each group in the contract schema (`apps/motori/src/lib/sale-contract.ts`) is one section of the document, and `fieldNames` is the only list of its fields. The form (`components/sale-contract/form.tsx`) and the printed document (`components/sale-contract/document.tsx`) are separate components. Preview and print use the same document. It is always Finnish and reads `fi/contract.ts` directly. `styles/sale-contract.css` holds only the A4 document and print rules; the screen UI uses Tailwind with `print:hidden`.
+
+### Messages (`/viestit`)
+
+An open message stream means that the user is looking at the conversation, and then the server sends no email. A hidden page must therefore close its stream and must not mark messages read. An email goes out only when the recipient has read all earlier messages from that sender. The list of open streams is in the memory of one process (`lib/messages-bus.ts`).
 
 ### Safety advice (`/turvallinen-kauppa`)
 
