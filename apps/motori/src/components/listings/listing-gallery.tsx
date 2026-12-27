@@ -104,16 +104,24 @@ export function ListingGallery({ images, title, shortId }: ListingGalleryProps) 
 							<div key={img.id} className="relative h-full w-full min-w-0 flex-[0_0_100%]">
 								<button
 									type="button"
-									className="block h-full w-full cursor-zoom-in"
+									className="relative block h-full w-full cursor-zoom-in overflow-hidden"
 									tabIndex={selectedIndex === i ? 0 : -1}
 									onClick={() => setLightboxOpen(true)}
 									aria-label={t("gallery.openLightboxAriaLabel", { title, index: i + 1 })}
 								>
+									{/* Fills the space beside a photo that has another shape than the frame. */}
+									<img
+										src={img.thumbnail_url ?? img.url}
+										alt=""
+										className="absolute inset-0 h-full w-full scale-125 object-cover opacity-60 blur-xl"
+										draggable={false}
+										loading="lazy"
+									/>
 									<img
 										src={img.url}
 										style={i === 0 ? photoStyle(shortId) : undefined}
 										alt={i === 0 ? title : t("gallery.imageAlt", { title, index: i + 1 })}
-										className="h-full w-full object-cover"
+										className="relative h-full w-full object-contain"
 										draggable={false}
 										loading={i === 0 ? "eager" : "lazy"}
 										fetchPriority={i === 0 ? "high" : undefined}

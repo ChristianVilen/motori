@@ -219,7 +219,11 @@ test.describe("Statistics", () => {
 			saveVisit({ newVisitor: false, source: "direct", page: "/", campaign });
 		await clearCampaigns();
 
-		await Promise.all(Array.from({ length: 205 }, (_, n) => save(`${word} ${n}`)));
+		// The pool has 20 connections. A longer queue can wait past its connection timeout.
+		const names = Array.from({ length: 205 }, (_, n) => `${word} ${n}`);
+		for (let start = 0; start < names.length; start += 20) {
+			await Promise.all(names.slice(start, start + 20).map(save));
+		}
 
 		const rows = await campaigns();
 		expect(rows.filter((row) => row.value !== "other")).toHaveLength(200);
