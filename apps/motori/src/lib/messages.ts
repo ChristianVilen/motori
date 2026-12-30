@@ -2,6 +2,7 @@
 
 import { csrfMiddleware } from "@motori/server/csrf";
 import { createServerFn } from "@tanstack/react-start";
+import type { Message } from "~/lib/db/schema";
 import { AppError } from "~/lib/errors";
 import {
 	blockUserServer,
@@ -47,6 +48,25 @@ export function shouldNotifyByEmail(args: {
 	return args.recipientLastReadAt.getTime() >= args.priorFromSenderAt.getTime();
 }
 
+// A live message comes as JSON, so its created_at is a string and not a Date.
+export type LiveMessage = Omit<Message, "created_at"> & { created_at: string };
+
+export function mergeMessages(older: Message[], loaded: Message[], live: LiveMessage[]): Message[] {
+	const byId = new Map<string, Message>();
+	for (const m of older) {
+		byId.set(m.id, m);
+	}
+	for (const m of loaded) {
+		byId.set(m.id, m);
+	}
+	for (const m of live) {
+		if (!byId.has(m.id)) {
+			byId.set(m.id, { ...m, created_at: new Date(m.created_at) });
+		}
+	}
+	return [...byId.values()].sort((a, b) => a.created_at.getTime() - b.created_at.getTime());
+}
+
 export interface ConversationListRow {
 	id: string;
 	listingId: string;
@@ -87,7 +107,12 @@ export const getConversation = createServerFn({ method: "GET" })
 
 export const listMessages = createServerFn({ method: "GET" })
 	.validator((d: unknown) =>
-		z.object({ conversationId: z.string().uuid(), beforeCursor: z.string().optional() }).parse(d),
+		z
+			.object({
+				conversationId: z.string().uuid(),
+				beforeCursor: z.string().uuid().optional(),
+			})
+			.parse(d),
 	)
 	.handler(async ({ data }) => listMessagesServer({ ...data, userId: await requireUserId() }));
 

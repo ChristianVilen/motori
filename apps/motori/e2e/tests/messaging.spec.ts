@@ -332,4 +332,65 @@ test.describe("Open conversation", () => {
 		await expect(otherTab.navUnread).toHaveCount(0);
 		await sellerContext.close();
 	});
+
+	test("loads older messages without losing scroll position, simultaneous boundary messages, or history on reload", async ({
+		page,
+	}) => {
+		const boundaryMs = Math.floor(Date.now() / 1000) * 1000 - 60 * 60_000;
+		const boundaryPrefix = new Date(boundaryMs).toISOString().slice(0, -5);
+		const seeded = Array.from({ length: 65 }, (_, i) => {
+			const n = i + 1;
+			if (n === 15) {
+				return { body: `Viesti ${n}`, createdAt: `${boundaryPrefix}.000100Z` };
+			}
+			if (n === 16) {
+				return { body: `Viesti ${n}`, createdAt: `${boundaryPrefix}.000200Z` };
+			}
+			const offsetMinutes = n < 15 ? -(15 - n) : n - 15;
+			return {
+				body: `Viesti ${n}`,
+				createdAt: new Date(boundaryMs + offsetMinutes * 60_000).toISOString(),
+			};
+		});
+
+		const id = await addConversation({
+			listingId: SEEDED_LISTING_UUID,
+			buyerId,
+			sellerId,
+			messagesFromSeller: seeded,
+		});
+		const messages = new MessagesPage(page);
+
+		await messages.goto(id);
+		await expect(messages.message("Viesti 65")).toBeInViewport();
+		await expect(messages.message("Viesti 16")).toHaveCount(1);
+		await expect(messages.message("Viesti 15")).toHaveCount(0);
+		await expect(messages.message("Viesti 1")).toHaveCount(0);
+
+		await messages.scrollToTop();
+		await expect(messages.loadOlderButton).toBeVisible();
+		await expect(messages.message("Viesti 16")).toBeInViewport();
+		const beforeTop = await messages.messageTop("Viesti 16");
+
+		await messages.loadOlderButton.click();
+		await expect(messages.message("Viesti 1")).toHaveCount(1);
+		await expect(messages.message("Viesti 15")).toHaveCount(1);
+		await expect(messages.loadOlderButton).toHaveCount(0);
+
+		const afterTop = await messages.messageTop("Viesti 16");
+		expect(Math.abs(afterTop - beforeTop)).toBeLessThanOrEqual(2);
+
+		// Message 15 must stay ordered above message 16 despite sharing the same JS millisecond.
+		const boundaryOlderTop = await messages.messageTop("Viesti 15");
+		expect(boundaryOlderTop).toBeLessThan(afterTop);
+
+		// Sending triggers router.invalidate(); older messages stay and load-older stays hidden.
+		const reply = "Uusi viesti latauksen jälkeen";
+		await messages.send(reply);
+		await expect(messages.message(reply)).toBeVisible();
+		await expect(messages.conversationLink(SEEDED_LISTING_TITLE)).toContainText(reply);
+		await expect(messages.message("Viesti 1")).toHaveCount(1);
+		await expect(messages.message("Viesti 15")).toHaveCount(1);
+		await expect(messages.loadOlderButton).toHaveCount(0);
+	});
 });

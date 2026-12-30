@@ -154,7 +154,7 @@ Each group in the contract schema (`apps/motori/src/lib/sale-contract.ts`) is on
 
 ### Messages (`/viestit`)
 
-An open message stream means that the user is looking at the conversation, and then the server sends no email. A hidden page must therefore close its stream and must not mark messages read. An email goes out only when the recipient has read all earlier messages from that sender. The list of open streams is in the memory of one process (`lib/messages-bus.ts`).
+An open message stream means that the user is looking at the conversation, and then the server sends no email. A hidden page must therefore close its stream and must not mark messages read. An email goes out only when the recipient has read all earlier messages from that sender. The list of open streams is in the memory of one process (`lib/messages-bus.ts`). Older-message pagination passes a message UUID (`beforeCursor`) and compares `(created_at, id)` in SQL, because a JS `Date` drops microseconds.
 
 ### Safety advice (`/turvallinen-kauppa`)
 

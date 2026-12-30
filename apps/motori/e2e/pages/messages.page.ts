@@ -6,6 +6,7 @@ export class MessagesPage {
 	readonly inboxTitle: Locator;
 	readonly thread: Locator;
 	readonly backLink: Locator;
+	readonly loadOlderButton: Locator;
 	readonly composer: Locator;
 	readonly sendButton: Locator;
 	readonly navLink: Locator;
@@ -17,6 +18,10 @@ export class MessagesPage {
 		this.inboxTitle = page.getByRole("heading", { name: "Viestit", exact: true });
 		this.thread = page.getByRole("log", { name: "Keskustelu" });
 		this.backLink = page.getByRole("link", { name: "Takaisin", exact: true });
+		this.loadOlderButton = page.getByRole("button", {
+			name: "Näytä vanhempia viestejä",
+			exact: true,
+		});
 		this.composer = page.getByPlaceholder("Kirjoita viesti");
 		this.sendButton = page.getByRole("button", { name: "Lähetä", exact: true });
 		this.navLink = page.getByTestId("nav-messages");
@@ -34,6 +39,20 @@ export class MessagesPage {
 
 	message(body: string): Locator {
 		return this.thread.getByText(body, { exact: true });
+	}
+
+	async scrollToTop() {
+		await this.thread.evaluate((el) => {
+			el.scrollTop = 0;
+		});
+	}
+
+	async messageTop(body: string): Promise<number> {
+		const box = await this.message(body).boundingBox();
+		if (!box) {
+			throw new Error(`Message not laid out: ${body}`);
+		}
+		return box.y;
 	}
 
 	async goto(conversationId?: string) {

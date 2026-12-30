@@ -83,8 +83,8 @@ export async function addConversation(input: {
 	listingId: string;
 	buyerId: string;
 	sellerId: string;
-	/** Oldest first, one minute apart. */
-	messagesFromSeller?: string[];
+	/** Oldest first, one minute apart, or explicit PostgreSQL timestamptz strings. */
+	messagesFromSeller?: Array<string | { body: string; createdAt: string }>;
 }): Promise<string> {
 	const { db } = await import("../src/lib/db/index");
 	const { id } = await db
@@ -96,17 +96,29 @@ export async function addConversation(input: {
 		})
 		.returning("id")
 		.executeTakeFirstOrThrow();
-	const bodies = input.messagesFromSeller ?? [];
-	if (bodies.length > 0) {
+	const entries = input.messagesFromSeller ?? [];
+	if (entries.length > 0) {
+		const { sql } = await import("kysely");
+		const now = Date.now();
 		await db
 			.insertInto("message")
 			.values(
-				bodies.map((body, i) => ({
-					conversation_id: id,
-					sender_id: input.sellerId,
-					body,
-					created_at: new Date(Date.now() - (bodies.length - i) * 60_000),
-				})),
+				entries.map((entry, i) => {
+					if (typeof entry === "string") {
+						return {
+							conversation_id: id,
+							sender_id: input.sellerId,
+							body: entry,
+							created_at: new Date(now - (entries.length - i) * 60_000),
+						};
+					}
+					return {
+						conversation_id: id,
+						sender_id: input.sellerId,
+						body: entry.body,
+						created_at: sql<Date>`${entry.createdAt}::timestamptz`,
+					};
+				}),
 			)
 			.execute();
 	}

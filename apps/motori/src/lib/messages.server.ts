@@ -384,9 +384,12 @@ export async function listMessagesServer(args: {
 		.selectAll()
 		.where("conversation_id", "=", detail.id)
 		.orderBy("created_at", "desc")
+		.orderBy("id", "desc")
 		.limit(limit + 1);
 	if (args.beforeCursor) {
-		q = q.where("created_at", "<", new Date(args.beforeCursor));
+		q = q.where(
+			sql<boolean>`(created_at, id) < (SELECT created_at, id FROM message WHERE id = ${args.beforeCursor} AND conversation_id = ${detail.id})`,
+		);
 	}
 	const rows = await q.execute();
 	const hasMore = rows.length > limit;

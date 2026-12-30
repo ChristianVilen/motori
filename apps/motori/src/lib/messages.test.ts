@@ -1,5 +1,31 @@
 import { describe, expect, it } from "vitest";
-import { shouldNotifyByEmail, validateMessageBody } from "./messages";
+import type { Message } from "~/lib/db/schema";
+import {
+	type LiveMessage,
+	mergeMessages,
+	shouldNotifyByEmail,
+	validateMessageBody,
+} from "./messages";
+
+function makeMessage(id: string, createdAt: string, body = id): Message {
+	return {
+		id,
+		conversation_id: "conv-1",
+		sender_id: "user-1",
+		body,
+		created_at: new Date(createdAt),
+	};
+}
+
+function makeLiveMessage(id: string, createdAt: string, body = id): LiveMessage {
+	return {
+		id,
+		conversation_id: "conv-1",
+		sender_id: "user-1",
+		body,
+		created_at: createdAt,
+	};
+}
 
 describe("validateMessageBody", () => {
 	it("accepts a normal body", () => {
@@ -50,5 +76,74 @@ describe("shouldNotifyByEmail", () => {
 				priorFromSenderAt: earlier,
 			}),
 		).toBe(false);
+	});
+});
+
+describe("mergeMessages", () => {
+	it("merges older pages, loaded window, and live messages in ascending order", () => {
+		const older = [
+			makeMessage("m1", "2026-05-14T10:00:00.000Z"),
+			makeMessage("m2", "2026-05-14T10:01:00.000Z"),
+		];
+		const loaded = [
+			makeMessage("m3", "2026-05-14T10:02:00.000Z"),
+			makeMessage("m4", "2026-05-14T10:03:00.000Z"),
+		];
+		const live = [makeLiveMessage("m5", "2026-05-14T10:04:00.000Z")];
+
+		const merged = mergeMessages(older, loaded, live);
+		expect(merged.map((m) => m.id)).toEqual(["m1", "m2", "m3", "m4", "m5"]);
+		expect(merged[4]?.created_at).toBeInstanceOf(Date);
+		expect(merged[4]?.created_at.toISOString()).toBe("2026-05-14T10:04:00.000Z");
+	});
+
+	it("deduplicates overlapping messages and keeps server rows over live duplicates", () => {
+		const serverLoaded = makeMessage("m3", "2026-05-14T10:02:00.000Z", "from-server");
+		const older = [
+			makeMessage("m1", "2026-05-14T10:00:00.000Z"),
+			makeMessage("m2", "2026-05-14T10:01:00.000Z", "from-older"),
+		];
+		const loaded = [makeMessage("m2", "2026-05-14T10:01:00.000Z", "from-loaded"), serverLoaded];
+		const live = [
+			makeLiveMessage("m3", "2026-05-14T10:02:00.000Z", "from-live"),
+			makeLiveMessage("m4", "2026-05-14T10:03:00.000Z", "new-live"),
+		];
+
+		const merged = mergeMessages(older, loaded, live);
+		expect(merged.map((m) => m.id)).toEqual(["m1", "m2", "m3", "m4"]);
+		expect(merged[1]?.body).toBe("from-loaded");
+		expect(merged[2]).toBe(serverLoaded);
+		expect(merged[3]?.body).toBe("new-live");
+	});
+
+	it("keeps older history when the loaded window shifts forward after new messages", () => {
+		const older = [
+			makeMessage("m1", "2026-05-14T10:00:00.000Z"),
+			makeMessage("m2", "2026-05-14T10:01:00.000Z"),
+			makeMessage("m3", "2026-05-14T10:02:00.000Z"),
+		];
+		// Loaded window shifted so m2 dropped out of the newest page and m4 arrived.
+		const shiftedLoaded = [
+			makeMessage("m3", "2026-05-14T10:02:00.000Z"),
+			makeMessage("m4", "2026-05-14T10:03:00.000Z"),
+		];
+
+		const merged = mergeMessages(older, shiftedLoaded, []);
+		expect(merged.map((m) => m.id)).toEqual(["m1", "m2", "m3", "m4"]);
+	});
+
+	it("preserves SQL order for messages within the same JavaScript millisecond", () => {
+		const sameMs = "2026-05-14T10:00:00.000Z";
+		// Deliberately non-alphabetical IDs to verify insertion order is preserved.
+		const older = [
+			makeMessage("id-z", sameMs),
+			makeMessage("id-a", sameMs),
+			makeMessage("id-m", sameMs),
+		];
+		const loaded = [makeMessage("id-m", sameMs), makeMessage("id-b", sameMs)];
+		const live = [makeLiveMessage("id-b", sameMs), makeLiveMessage("id-0", sameMs)];
+
+		const merged = mergeMessages(older, loaded, live);
+		expect(merged.map((m) => m.id)).toEqual(["id-z", "id-a", "id-m", "id-b", "id-0"]);
 	});
 });

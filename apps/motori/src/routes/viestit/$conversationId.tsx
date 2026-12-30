@@ -2,7 +2,14 @@ import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Message } from "~/lib/db/schema";
 import { useTranslation } from "~/lib/i18n";
-import { getConversation, listMessages, markRead, sendMessage } from "~/lib/messages";
+import {
+	getConversation,
+	type LiveMessage,
+	listMessages,
+	markRead,
+	mergeMessages,
+	sendMessage,
+} from "~/lib/messages";
 import { motionAllowed } from "~/lib/motion";
 
 export const Route = createFileRoute("/viestit/$conversationId")({
@@ -11,31 +18,24 @@ export const Route = createFileRoute("/viestit/$conversationId")({
 			getConversation({ data: { conversationId: params.conversationId } }),
 			listMessages({ data: { conversationId: params.conversationId } }),
 		]);
-		return { conv, loadedMessages: page.messages };
+		return { conv, loadedMessages: page.messages, hasMore: page.hasMore };
 	},
 	// Without this, the draft and the live messages stay when the user selects another conversation.
 	remountDeps: ({ params }) => params,
 	component: ThreadPage,
 });
 
-// A live message comes as JSON, so its created_at is a string and not a Date.
-type LiveMessage = Omit<Message, "created_at"> & { created_at: string };
-
-function mergeMessages(loaded: Message[], live: LiveMessage[]): Message[] {
-	const byId = new Map(
-		live.map((m): [string, Message] => [m.id, { ...m, created_at: new Date(m.created_at) }]),
-	);
-	for (const m of loaded) {
-		byId.set(m.id, m);
-	}
-	return [...byId.values()].sort((a, b) => a.created_at.getTime() - b.created_at.getTime());
-}
-
 function ThreadPage() {
 	const params = Route.useParams();
-	const { conv, loadedMessages } = Route.useLoaderData();
+	const { conv, loadedMessages, hasMore: loaderHasMore } = Route.useLoaderData();
+	const [olderMessages, setOlderMessages] = useState<Message[]>([]);
+	const [olderHasMore, setOlderHasMore] = useState<boolean | null>(null);
+	const [loadingOlder, setLoadingOlder] = useState(false);
+	const [loadOlderError, setLoadOlderError] = useState(false);
 	const [liveMessages, setLiveMessages] = useState<LiveMessage[]>([]);
-	const messages = mergeMessages(loadedMessages, liveMessages);
+	const hasMore = olderHasMore ?? loaderHasMore;
+	const messages = mergeMessages(olderMessages, loadedMessages, liveMessages);
+	const oldestId = messages[0]?.id;
 	const newestId = messages.at(-1)?.id;
 	const newestIsLive = liveMessages.some((m) => m.id === newestId);
 	const newestReceivedId = messages.filter((m) => m.sender_id === conv.otherParty.id).at(-1)?.id;
@@ -43,6 +43,7 @@ function ThreadPage() {
 	const [body, setBody] = useState("");
 	const [sending, setSending] = useState(false);
 	const logRef = useRef<HTMLDivElement | null>(null);
+	const scrollAnchorRef = useRef<{ scrollHeight: number; scrollTop: number } | null>(null);
 	const { t } = useTranslation("messages");
 
 	const markSeen = useCallback(
@@ -96,6 +97,17 @@ function ThreadPage() {
 		}
 	}, [newestReceivedId, markSeen]);
 
+	// biome-ignore lint/correctness/useExhaustiveDependencies: restore scroll after olderMessages renders
+	useLayoutEffect(() => {
+		const anchor = scrollAnchorRef.current;
+		const log = logRef.current;
+		if (!anchor || !log) {
+			return;
+		}
+		scrollAnchorRef.current = null;
+		log.scrollTop = anchor.scrollTop + (log.scrollHeight - anchor.scrollHeight);
+	}, [olderMessages]);
+
 	// biome-ignore lint/correctness/useExhaustiveDependencies: scroll down for each new message
 	useLayoutEffect(() => {
 		const log = logRef.current;
@@ -104,6 +116,30 @@ function ThreadPage() {
 			behavior: newestIsLive && motionAllowed() ? "smooth" : "instant",
 		});
 	}, [newestId, newestIsLive]);
+
+	const onLoadOlder = async () => {
+		if (loadingOlder || !oldestId) {
+			return;
+		}
+		const snapshot = messages;
+		setLoadingOlder(true);
+		setLoadOlderError(false);
+		try {
+			const page = await listMessages({
+				data: { conversationId: params.conversationId, beforeCursor: oldestId },
+			});
+			const log = logRef.current;
+			scrollAnchorRef.current = log
+				? { scrollHeight: log.scrollHeight, scrollTop: log.scrollTop }
+				: null;
+			setOlderMessages(mergeMessages(page.messages, snapshot, []));
+			setOlderHasMore(page.hasMore);
+		} catch {
+			setLoadOlderError(true);
+		} finally {
+			setLoadingOlder(false);
+		}
+	};
 
 	const onSend = async () => {
 		if (!body.trim() || sending || conv.readOnly) {
@@ -169,8 +205,25 @@ function ThreadPage() {
 				role="log"
 				aria-live="polite"
 				aria-label={t("thread.logLabel")}
-				className="flex-1 min-h-0 overflow-y-auto px-4 py-4 space-y-2"
+				className="flex-1 min-h-0 overflow-y-auto px-4 py-4 space-y-2 [overflow-anchor:none]"
 			>
+				{hasMore ? (
+					<div className="flex flex-col items-center gap-1 pb-2">
+						<button
+							type="button"
+							onClick={onLoadOlder}
+							disabled={loadingOlder}
+							className="min-h-11 rounded-full border border-border bg-card px-4 py-2 text-xs font-semibold text-foreground hover:bg-muted-light disabled:opacity-50 transition-colors"
+						>
+							{loadingOlder ? t("thread.loadingOlder") : t("thread.loadOlder")}
+						</button>
+						{loadOlderError ? (
+							<p role="alert" className="text-xs text-destructive">
+								{t("thread.loadOlderError")}
+							</p>
+						) : null}
+					</div>
+				) : null}
 				{messages.map((m, i) => (
 					<MessageBubble
 						key={m.id}
