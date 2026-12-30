@@ -116,20 +116,22 @@ describe("mergeMessages", () => {
 		expect(merged[3]?.body).toBe("new-live");
 	});
 
-	it("keeps older history when the loaded window shifts forward after new messages", () => {
+	it("sorts messages by created_at across older, loaded, and live regardless of input order", () => {
 		const older = [
-			makeMessage("m1", "2026-05-14T10:00:00.000Z"),
-			makeMessage("m2", "2026-05-14T10:01:00.000Z"),
-			makeMessage("m3", "2026-05-14T10:02:00.000Z"),
+			makeMessage("m3", "2026-05-14T10:03:00.000Z"),
+			makeMessage("m1", "2026-05-14T10:01:00.000Z"),
 		];
-		// Loaded window shifted so m2 dropped out of the newest page and m4 arrived.
-		const shiftedLoaded = [
-			makeMessage("m3", "2026-05-14T10:02:00.000Z"),
-			makeMessage("m4", "2026-05-14T10:03:00.000Z"),
+		const loaded = [
+			makeMessage("m5", "2026-05-14T10:05:00.000Z"),
+			makeMessage("m2", "2026-05-14T10:02:00.000Z"),
+		];
+		const live = [
+			makeLiveMessage("m6", "2026-05-14T10:06:00.000Z"),
+			makeLiveMessage("m4", "2026-05-14T10:04:00.000Z"),
 		];
 
-		const merged = mergeMessages(older, shiftedLoaded, []);
-		expect(merged.map((m) => m.id)).toEqual(["m1", "m2", "m3", "m4"]);
+		const merged = mergeMessages(older, loaded, live);
+		expect(merged.map((m) => m.id)).toEqual(["m1", "m2", "m3", "m4", "m5", "m6"]);
 	});
 
 	it("preserves SQL order for messages within the same JavaScript millisecond", () => {

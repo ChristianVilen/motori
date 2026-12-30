@@ -1,5 +1,3 @@
-/** Pure helpers — safe for client and server bundles. */
-
 import { csrfMiddleware } from "@motori/server/csrf";
 import { createServerFn } from "@tanstack/react-start";
 import type { Message } from "~/lib/db/schema";
@@ -51,7 +49,11 @@ export function shouldNotifyByEmail(args: {
 // A live message comes as JSON, so its created_at is a string and not a Date.
 export type LiveMessage = Omit<Message, "created_at"> & { created_at: string };
 
-export function mergeMessages(older: Message[], loaded: Message[], live: LiveMessage[]): Message[] {
+export function mergeMessages(
+	older: Message[],
+	loaded: Message[],
+	live: LiveMessage[] = [],
+): Message[] {
 	const byId = new Map<string, Message>();
 	for (const m of older) {
 		byId.set(m.id, m);

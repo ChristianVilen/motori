@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
+	executeQueue,
 	executeTakeFirstOrThrowQueue,
 	executeTakeFirstQueue,
+	orderByCalls,
 	resetDbMock,
 	valuesCalls,
 	whereCalls,
@@ -24,10 +26,56 @@ import { AppError } from "./errors";
 import {
 	blockUserServer,
 	getConversationServer,
+	listMessagesServer,
 	sendMessageServer,
 	startConversationServer,
 } from "./messages.server";
 import { subscribe } from "./messages-bus";
+
+function makeConversationRow(overrides: Record<string, unknown> = {}) {
+	return {
+		id: "C1",
+		buyer_id: "B",
+		seller_id: "S",
+		buyer_last_read_at: null,
+		seller_last_read_at: null,
+		listing_id: "L1",
+		listing_title: "Bike",
+		listing_status: "active",
+		buyer_email: "b@example.com",
+		buyer_email_verified: true,
+		seller_email: "s@example.com",
+		seller_email_verified: true,
+		buyer_language: "fi",
+		seller_language: "fi",
+		...overrides,
+	};
+}
+
+function makeConversationDetailRow(overrides: Record<string, unknown> = {}) {
+	return {
+		id: "C1",
+		buyer_id: "B",
+		seller_id: "S",
+		listing_id: "L1",
+		listing_title: "Bike",
+		listing_status: "active",
+		listing_owner_id: "S",
+		buyer_name: "B name",
+		seller_name: "S name",
+		...overrides,
+	};
+}
+
+function makeDbMessage(id: string, createdAt: string) {
+	return {
+		id,
+		conversation_id: "C1",
+		sender_id: "S",
+		body: id,
+		created_at: new Date(createdAt),
+	};
+}
 
 beforeEach(resetDbMock);
 
@@ -35,9 +83,11 @@ describe("startConversationServer", () => {
 	it("throws own_listing when the user owns the listing", async () => {
 		executeTakeFirstQueue.push({ id: "L1", owner_id: "U1", status: "active" });
 
-		await expect(startConversationServer({ listingId: "L1", userId: "U1" })).rejects.toMatchObject({
-			code: "messages.own_listing",
-		});
+		const err = await startConversationServer({ listingId: "L1", userId: "U1" }).catch(
+			(e: unknown) => e,
+		);
+		expect(err).toBeInstanceOf(AppError);
+		expect(err).toMatchObject({ code: "messages.own_listing" });
 	});
 
 	it("throws listing_not_found when the listing does not exist", async () => {
@@ -87,14 +137,16 @@ describe("startConversationServer", () => {
 		expect(result).toEqual({ conversationId: "C1" });
 	});
 
-	it("AppError instances thrown by guards carry the expected code", async () => {
-		executeTakeFirstQueue.push({ id: "L1", owner_id: "U1", status: "active" });
-		try {
-			await startConversationServer({ listingId: "L1", userId: "U1" });
-			throw new Error("expected throw");
-		} catch (err) {
-			expect(err).toBeInstanceOf(AppError);
+	it("rate-limits after 10 new conversations / hour", async () => {
+		const userId = `RL-${Date.now()}-${Math.random()}`;
+		for (let i = 0; i < 10; i++) {
+			await expect(startConversationServer({ listingId: "L1", userId })).rejects.toBeInstanceOf(
+				AppError,
+			);
 		}
+		await expect(startConversationServer({ listingId: "L1", userId })).rejects.toMatchObject({
+			code: "messages.rate_limited",
+		});
 	});
 });
 
@@ -108,20 +160,7 @@ describe("sendMessageServer", () => {
 	});
 
 	it("throws forbidden when the user is not a participant", async () => {
-		executeTakeFirstQueue.push({
-			id: "C1",
-			buyer_id: "B",
-			seller_id: "S",
-			buyer_last_read_at: null,
-			seller_last_read_at: null,
-			listing_id: "L1",
-			listing_title: "Bike",
-			listing_status: "active",
-			buyer_email: "b@example.com",
-			buyer_email_verified: true,
-			seller_email: "s@example.com",
-			seller_email_verified: true,
-		});
+		executeTakeFirstQueue.push(makeConversationRow());
 
 		await expect(
 			sendMessageServer({ conversationId: "C1", userId: "STRANGER", body: "hi" }),
@@ -129,20 +168,7 @@ describe("sendMessageServer", () => {
 	});
 
 	it("throws listing_readonly when the listing is removed", async () => {
-		executeTakeFirstQueue.push({
-			id: "C1",
-			buyer_id: "B",
-			seller_id: "S",
-			buyer_last_read_at: null,
-			seller_last_read_at: null,
-			listing_id: "L1",
-			listing_title: "Bike",
-			listing_status: "removed",
-			buyer_email: "b@example.com",
-			buyer_email_verified: true,
-			seller_email: "s@example.com",
-			seller_email_verified: true,
-		});
+		executeTakeFirstQueue.push(makeConversationRow({ listing_status: "removed" }));
 
 		await expect(
 			sendMessageServer({ conversationId: "C1", userId: "B", body: "hi" }),
@@ -150,24 +176,9 @@ describe("sendMessageServer", () => {
 	});
 
 	it("throws blocked when the sender is the blocker", async () => {
-		// conversation found, sender is participant
-		executeTakeFirstQueue.push({
-			id: "C1",
-			buyer_id: "U1",
-			seller_id: "S",
-			buyer_last_read_at: null,
-			seller_last_read_at: null,
-			listing_id: "L1",
-			listing_title: "Bike",
-			listing_status: "active",
-			buyer_email: "u1@example.com",
-			buyer_email_verified: true,
-			seller_email: "s@example.com",
-			seller_email_verified: true,
-			buyer_language: "fi",
-			seller_language: "fi",
-		});
-		// block row: U1 is the blocker
+		executeTakeFirstQueue.push(
+			makeConversationRow({ buyer_id: "U1", buyer_email: "u1@example.com" }),
+		);
 		executeTakeFirstQueue.push({ blocker_id: "U1" });
 
 		await expect(
@@ -176,24 +187,9 @@ describe("sendMessageServer", () => {
 	});
 
 	it("throws blocked when the sender is the blocked party", async () => {
-		// conversation found, sender is participant
-		executeTakeFirstQueue.push({
-			id: "C1",
-			buyer_id: "U1",
-			seller_id: "S",
-			buyer_last_read_at: null,
-			seller_last_read_at: null,
-			listing_id: "L1",
-			listing_title: "Bike",
-			listing_status: "active",
-			buyer_email: "u1@example.com",
-			buyer_email_verified: true,
-			seller_email: "s@example.com",
-			seller_email_verified: true,
-			buyer_language: "fi",
-			seller_language: "fi",
-		});
-		// block row: S is the blocker, U1 is blocked
+		executeTakeFirstQueue.push(
+			makeConversationRow({ buyer_id: "U1", buyer_email: "u1@example.com" }),
+		);
 		executeTakeFirstQueue.push({ blocker_id: "S" });
 
 		await expect(
@@ -205,18 +201,7 @@ describe("sendMessageServer", () => {
 describe("email about a reply from the seller", () => {
 	beforeEach(() => {
 		vi.mocked(sendNewMessageEmail).mockClear();
-		executeTakeFirstQueue.push({
-			id: "C1",
-			buyer_id: "B",
-			seller_id: "S",
-			buyer_last_read_at: null,
-			seller_last_read_at: null,
-			listing_title: "Bike",
-			listing_status: "active",
-			buyer_email: "b@example.com",
-			buyer_email_verified: true,
-			buyer_language: "fi",
-		});
+		executeTakeFirstQueue.push(makeConversationRow());
 		executeTakeFirstQueue.push(undefined); // block lookup
 		executeTakeFirstQueue.push(undefined); // the seller's previous message
 		executeTakeFirstOrThrowQueue.push({ id: "M2", created_at: new Date() });
@@ -252,39 +237,67 @@ describe("email about a reply from the seller", () => {
 
 describe("block/unblock guards", () => {
 	it("blockUserServer rejects self-block", async () => {
-		await expect(blockUserServer({ userId: "U1", targetUserId: "U1" })).rejects.toBeInstanceOf(
-			AppError,
-		);
-	});
-
-	it("startConversationServer rate-limits after 10 new conversations / hour", async () => {
-		const userId = `RL-${Date.now()}-${Math.random()}`;
-		for (let i = 0; i < 10; i++) {
-			await expect(startConversationServer({ listingId: "L1", userId })).rejects.toBeInstanceOf(
-				AppError,
-			);
-		}
-		await expect(startConversationServer({ listingId: "L1", userId })).rejects.toMatchObject({
-			code: "messages.rate_limited",
+		await expect(blockUserServer({ userId: "U1", targetUserId: "U1" })).rejects.toMatchObject({
+			code: "messages.cannot_block_self",
 		});
 	});
 });
 
 describe("getConversationServer", () => {
 	it("rejects non-participant", async () => {
-		executeTakeFirstQueue.push({
-			id: "C1",
-			buyer_id: "B",
-			seller_id: "S",
-			listing_id: "L",
-			listing_title: "x",
-			listing_status: "active",
-			listing_owner_id: "S",
-			buyer_name: "B name",
-			seller_name: "S name",
-		});
+		executeTakeFirstQueue.push(makeConversationDetailRow());
 		await expect(
 			getConversationServer({ conversationId: "C1", userId: "STRANGER" }),
-		).rejects.toBeInstanceOf(AppError);
+		).rejects.toMatchObject({ code: "messages.forbidden" });
+	});
+});
+
+describe("listMessagesServer", () => {
+	it("returns rows in ascending order with hasMore false when rows.length equals limit", async () => {
+		executeTakeFirstQueue.push(makeConversationDetailRow());
+		const newest = makeDbMessage("m2", "2026-05-14T10:02:00.000Z");
+		const oldest = makeDbMessage("m1", "2026-05-14T10:01:00.000Z");
+		executeQueue.push([newest, oldest]);
+
+		const page = await listMessagesServer({ conversationId: "C1", userId: "B", limit: 2 });
+
+		expect(page).toEqual({ messages: [oldest, newest], hasMore: false });
+		expect(orderByCalls).toContainEqual(["message.created_at", "desc"]);
+		expect(orderByCalls).toContainEqual(["message.id", "desc"]);
+	});
+
+	it("drops the extra oldest row and sets hasMore true when rows.length equals limit + 1", async () => {
+		executeTakeFirstQueue.push(makeConversationDetailRow());
+		const m3 = makeDbMessage("m3", "2026-05-14T10:03:00.000Z");
+		const m2 = makeDbMessage("m2", "2026-05-14T10:02:00.000Z");
+		const m1 = makeDbMessage("m1", "2026-05-14T10:01:00.000Z");
+		executeQueue.push([m3, m2, m1]);
+
+		const page = await listMessagesServer({ conversationId: "C1", userId: "B", limit: 2 });
+
+		expect(page).toEqual({ messages: [m2, m3], hasMore: true });
+	});
+
+	it("adds a cursor filter only when beforeCursor is provided", async () => {
+		executeTakeFirstQueue.push(makeConversationDetailRow());
+		executeQueue.push([]);
+		await listMessagesServer({ conversationId: "C1", userId: "B" });
+		const withoutCursorCount = whereCalls.length;
+
+		resetDbMock();
+		executeTakeFirstQueue.push(makeConversationDetailRow());
+		executeQueue.push([]);
+		await listMessagesServer({ conversationId: "C1", userId: "B", beforeCursor: "cursor-id" });
+		const withCursorCount = whereCalls.length;
+
+		expect(withCursorCount).toBe(withoutCursorCount + 1);
+	});
+
+	it("rejects non-participant with forbidden", async () => {
+		executeTakeFirstQueue.push(makeConversationDetailRow());
+
+		await expect(
+			listMessagesServer({ conversationId: "C1", userId: "STRANGER" }),
+		).rejects.toMatchObject({ code: "messages.forbidden" });
 	});
 });

@@ -28,7 +28,6 @@ export const TEST_IMAGE = {
 	buffer: Buffer.from(TEST_PNG_BASE64, "base64"),
 };
 
-// Listings require at least one image since #175; create flows attach this.
 export async function attachTestImage(page: Page) {
 	await page.getByTestId("listing-image-input").setInputFiles(TEST_IMAGE);
 	// The preview thumbnail renders via FileReader (async) — wait for it before submitting.

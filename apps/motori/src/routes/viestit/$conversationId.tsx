@@ -20,7 +20,7 @@ export const Route = createFileRoute("/viestit/$conversationId")({
 		]);
 		return { conv, loadedMessages: page.messages, hasMore: page.hasMore };
 	},
-	// Without this, the draft and the live messages stay when the user selects another conversation.
+	// Without this, the draft, live messages, and loaded older pages stay when the user selects another conversation.
 	remountDeps: ({ params }) => params,
 	component: ThreadPage,
 });
@@ -35,16 +35,28 @@ function ThreadPage() {
 	const [liveMessages, setLiveMessages] = useState<LiveMessage[]>([]);
 	const hasMore = olderHasMore ?? loaderHasMore;
 	const messages = mergeMessages(olderMessages, loadedMessages, liveMessages);
-	const oldestId = messages[0]?.id;
+	const oldestId = mergeMessages(olderMessages, loadedMessages)[0]?.id;
 	const newestId = messages.at(-1)?.id;
 	const newestIsLive = liveMessages.some((m) => m.id === newestId);
 	const newestReceivedId = messages.filter((m) => m.sender_id === conv.otherParty.id).at(-1)?.id;
 	const router = useRouter();
 	const [body, setBody] = useState("");
 	const [sending, setSending] = useState(false);
-	const logRef = useRef<HTMLDivElement | null>(null);
+	const scrollRef = useRef<HTMLDivElement | null>(null);
+	const nearBottomRef = useRef(true);
+	const loadingOlderRef = useRef(false);
+	const loadOlderButtonRef = useRef<HTMLButtonElement | null>(null);
+	const pendingFocusMessageIdRef = useRef<string | null>(null);
 	const scrollAnchorRef = useRef<{ scrollHeight: number; scrollTop: number } | null>(null);
 	const { t } = useTranslation("messages");
+
+	const handleScroll = () => {
+		const scrollEl = scrollRef.current;
+		if (!scrollEl) {
+			return;
+		}
+		nearBottomRef.current = scrollEl.scrollHeight - scrollEl.scrollTop - scrollEl.clientHeight < 80;
+	};
 
 	const markSeen = useCallback(
 		async ({ reload = false } = {}) => {
@@ -97,46 +109,65 @@ function ThreadPage() {
 		}
 	}, [newestReceivedId, markSeen]);
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: restore scroll after olderMessages renders
+	// biome-ignore lint/correctness/useExhaustiveDependencies: scroll down for each new message when near the bottom
 	useLayoutEffect(() => {
-		const anchor = scrollAnchorRef.current;
-		const log = logRef.current;
-		if (!anchor || !log) {
+		const scrollEl = scrollRef.current;
+		if (!scrollEl || !nearBottomRef.current || scrollAnchorRef.current) {
 			return;
 		}
-		scrollAnchorRef.current = null;
-		log.scrollTop = anchor.scrollTop + (log.scrollHeight - anchor.scrollHeight);
-	}, [olderMessages]);
-
-	// biome-ignore lint/correctness/useExhaustiveDependencies: scroll down for each new message
-	useLayoutEffect(() => {
-		const log = logRef.current;
-		log?.scrollTo({
-			top: log.scrollHeight,
+		scrollEl.scrollTo({
+			top: scrollEl.scrollHeight,
 			behavior: newestIsLive && motionAllowed() ? "smooth" : "instant",
 		});
 	}, [newestId, newestIsLive]);
 
-	const onLoadOlder = async () => {
-		if (loadingOlder || !oldestId) {
+	// biome-ignore lint/correctness/useExhaustiveDependencies: restore scroll and focus after olderMessages renders
+	useLayoutEffect(() => {
+		const anchor = scrollAnchorRef.current;
+		const scrollEl = scrollRef.current;
+		if (!anchor || !scrollEl) {
 			return;
 		}
-		const snapshot = messages;
+		scrollAnchorRef.current = null;
+		scrollEl.scrollTop = anchor.scrollTop + (scrollEl.scrollHeight - anchor.scrollHeight);
+		nearBottomRef.current = scrollEl.scrollHeight - scrollEl.scrollTop - scrollEl.clientHeight < 80;
+		const focusId = pendingFocusMessageIdRef.current;
+		if (focusId) {
+			pendingFocusMessageIdRef.current = null;
+			const target = scrollEl.querySelector<HTMLElement>(`[data-message-id="${focusId}"]`);
+			target?.focus({ preventScroll: true });
+		}
+	}, [olderMessages]);
+
+	const onLoadOlder = async () => {
+		if (loadingOlderRef.current || !oldestId) {
+			return;
+		}
+		loadingOlderRef.current = true;
+		const loadedSnapshot = loadedMessages;
 		setLoadingOlder(true);
 		setLoadOlderError(false);
 		try {
 			const page = await listMessages({
 				data: { conversationId: params.conversationId, beforeCursor: oldestId },
 			});
-			const log = logRef.current;
-			scrollAnchorRef.current = log
-				? { scrollHeight: log.scrollHeight, scrollTop: log.scrollTop }
+			const scrollEl = scrollRef.current;
+			scrollAnchorRef.current = scrollEl
+				? { scrollHeight: scrollEl.scrollHeight, scrollTop: scrollEl.scrollTop }
 				: null;
-			setOlderMessages(mergeMessages(page.messages, snapshot, []));
+			if (
+				!page.hasMore &&
+				page.messages[0] &&
+				document.activeElement === loadOlderButtonRef.current
+			) {
+				pendingFocusMessageIdRef.current = page.messages[0].id;
+			}
+			setOlderMessages((prev) => mergeMessages(page.messages, mergeMessages(prev, loadedSnapshot)));
 			setOlderHasMore(page.hasMore);
 		} catch {
 			setLoadOlderError(true);
 		} finally {
+			loadingOlderRef.current = false;
 			setLoadingOlder(false);
 		}
 	};
@@ -145,6 +176,7 @@ function ThreadPage() {
 		if (!body.trim() || sending || conv.readOnly) {
 			return;
 		}
+		nearBottomRef.current = true;
 		setSending(true);
 		try {
 			await sendMessage({ data: { conversationId: params.conversationId, body } });
@@ -160,7 +192,6 @@ function ThreadPage() {
 	return (
 		<div className="flex flex-col h-full">
 			<header className="flex items-center gap-3 px-3 py-2.5 border-b border-border bg-card shrink-0">
-				{/* Back button — mobile only */}
 				<Link
 					to="/viestit"
 					className="md:hidden flex items-center justify-center size-11 rounded-full text-muted hover:text-foreground hover:bg-muted-light transition-colors shrink-0"
@@ -200,20 +231,22 @@ function ThreadPage() {
 				</Link>
 			</p>
 
+			{/* Isolate scroll restoration per conversation so switching threads does not copy the previous thread's scrollTop. */}
 			<div
-				ref={logRef}
-				role="log"
-				aria-live="polite"
-				aria-label={t("thread.logLabel")}
+				ref={scrollRef}
+				data-testid="thread-scroll"
+				data-scroll-restoration-id={`thread-${params.conversationId}`}
+				onScroll={handleScroll}
 				className="flex-1 min-h-0 overflow-y-auto px-4 py-4 space-y-2 [overflow-anchor:none]"
 			>
 				{hasMore ? (
 					<div className="flex flex-col items-center gap-1 pb-2">
 						<button
+							ref={loadOlderButtonRef}
 							type="button"
 							onClick={onLoadOlder}
-							disabled={loadingOlder}
-							className="min-h-11 rounded-full border border-border bg-card px-4 py-2 text-xs font-semibold text-foreground hover:bg-muted-light disabled:opacity-50 transition-colors"
+							aria-disabled={loadingOlder}
+							className="min-h-11 rounded-full border border-border bg-card px-4 py-2 text-xs font-semibold text-foreground hover:bg-muted-light aria-disabled:opacity-50 transition-colors"
 						>
 							{loadingOlder ? t("thread.loadingOlder") : t("thread.loadOlder")}
 						</button>
@@ -224,14 +257,11 @@ function ThreadPage() {
 						) : null}
 					</div>
 				) : null}
-				{messages.map((m, i) => (
-					<MessageBubble
-						key={m.id}
-						message={m}
-						mine={m.sender_id !== conv.otherParty.id}
-						index={i}
-					/>
-				))}
+				<div role="log" aria-live="polite" aria-label={t("thread.logLabel")} className="space-y-2">
+					{messages.map((m) => (
+						<MessageBubble key={m.id} message={m} mine={m.sender_id !== conv.otherParty.id} />
+					))}
+				</div>
 			</div>
 
 			{conv.readOnly ? (
@@ -270,19 +300,12 @@ function ThreadPage() {
 	);
 }
 
-function MessageBubble({
-	message,
-	mine,
-	index,
-}: {
-	message: Message;
-	mine: boolean;
-	index: number;
-}) {
+function MessageBubble({ message, mine }: { message: Message; mine: boolean }) {
 	return (
 		<div
-			className={`flex animate-in fade-in duration-200 ${mine ? "justify-end slide-in-from-right-2" : "justify-start slide-in-from-left-2"}`}
-			style={{ animationDelay: `${Math.min(index * 30, 300)}ms`, animationFillMode: "both" }}
+			data-message-id={message.id}
+			tabIndex={-1}
+			className={`flex focus:outline-none ${mine ? "justify-end" : "justify-start"}`}
 		>
 			<div
 				className={`max-w-[75%] sm:max-w-[65%] px-4 py-2.5 text-sm leading-relaxed ${

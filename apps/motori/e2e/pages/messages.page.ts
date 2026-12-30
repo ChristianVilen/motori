@@ -4,9 +4,12 @@ import { waitForHydration } from "../helpers";
 export class MessagesPage {
 	readonly page: Page;
 	readonly inboxTitle: Locator;
+	readonly scrollContainer: Locator;
 	readonly thread: Locator;
+	readonly messageItems: Locator;
 	readonly backLink: Locator;
 	readonly loadOlderButton: Locator;
+	readonly loadOlderError: Locator;
 	readonly composer: Locator;
 	readonly sendButton: Locator;
 	readonly navLink: Locator;
@@ -16,12 +19,15 @@ export class MessagesPage {
 	constructor(page: Page) {
 		this.page = page;
 		this.inboxTitle = page.getByRole("heading", { name: "Viestit", exact: true });
+		this.scrollContainer = page.getByTestId("thread-scroll");
 		this.thread = page.getByRole("log", { name: "Keskustelu" });
+		this.messageItems = this.thread.locator("[data-message-id]");
 		this.backLink = page.getByRole("link", { name: "Takaisin", exact: true });
 		this.loadOlderButton = page.getByRole("button", {
 			name: "Näytä vanhempia viestejä",
 			exact: true,
 		});
+		this.loadOlderError = this.scrollContainer.getByRole("alert");
 		this.composer = page.getByPlaceholder("Kirjoita viesti");
 		this.sendButton = page.getByRole("button", { name: "Lähetä", exact: true });
 		this.navLink = page.getByTestId("nav-messages");
@@ -42,17 +48,30 @@ export class MessagesPage {
 	}
 
 	async scrollToTop() {
-		await this.thread.evaluate((el) => {
+		await this.scrollContainer.evaluate((el) => {
 			el.scrollTop = 0;
 		});
 	}
 
+	async scrollTop(): Promise<number> {
+		return this.scrollContainer.evaluate((el) => el.scrollTop);
+	}
+
+	async isNearBottom(): Promise<boolean> {
+		return this.scrollContainer.evaluate(
+			(el) => el.scrollHeight - el.scrollTop - el.clientHeight < 80,
+		);
+	}
+
 	async messageTop(body: string): Promise<number> {
-		const box = await this.message(body).boundingBox();
-		if (!box) {
+		const [msgBox, scrollBox] = await Promise.all([
+			this.message(body).boundingBox(),
+			this.scrollContainer.boundingBox(),
+		]);
+		if (!msgBox || !scrollBox) {
 			throw new Error(`Message not laid out: ${body}`);
 		}
-		return box.y;
+		return msgBox.y - scrollBox.y;
 	}
 
 	async goto(conversationId?: string) {
@@ -88,13 +107,13 @@ export class MessagesPage {
 	async leaveToFavorites() {
 		await this.navFavoritesLink.click();
 		await this.page.waitForURL("**/omat/suosikit");
-		await expect(this.thread).toBeHidden();
+		await expect(this.scrollContainer).toBeHidden();
 	}
 
 	// The router changes the URL before the thread renders. Until then the previous page,
 	// which can have its own "Takaisin" link, is still on screen.
 	async waitForThread() {
 		await this.page.waitForURL(/\/viestit\/.+/);
-		await expect(this.thread).toBeVisible();
+		await expect(this.scrollContainer).toBeVisible();
 	}
 }

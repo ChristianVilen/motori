@@ -379,22 +379,27 @@ export async function listMessagesServer(args: {
 		userId: args.userId,
 	});
 	const limit = args.limit ?? 50;
-	let q = db
+	const baseQuery = db
 		.selectFrom("message")
-		.selectAll()
-		.where("conversation_id", "=", detail.id)
-		.orderBy("created_at", "desc")
-		.orderBy("id", "desc")
+		.selectAll("message")
+		.where("message.conversation_id", "=", detail.id)
+		.orderBy("message.created_at", "desc")
+		.orderBy("message.id", "desc")
 		.limit(limit + 1);
-	if (args.beforeCursor) {
-		q = q.where(
-			sql<boolean>`(created_at, id) < (SELECT created_at, id FROM message WHERE id = ${args.beforeCursor} AND conversation_id = ${detail.id})`,
-		);
-	}
-	const rows = await q.execute();
+	const beforeCursor = args.beforeCursor;
+	const rows = beforeCursor
+		? await baseQuery
+				.innerJoin("message as cursor", (j) =>
+					j
+						.on("cursor.id", "=", beforeCursor)
+						.onRef("cursor.conversation_id", "=", "message.conversation_id"),
+				)
+				.where(sql<boolean>`(message.created_at, message.id) < (cursor.created_at, cursor.id)`)
+				.execute()
+		: await baseQuery.execute();
 	const hasMore = rows.length > limit;
 	const page = (hasMore ? rows.slice(0, limit) : rows).reverse();
-	return { messages: page as Message[], hasMore };
+	return { messages: page, hasMore };
 }
 
 export async function blockUserServer(args: {
