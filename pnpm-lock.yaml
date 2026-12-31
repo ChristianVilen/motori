@@ -24,8 +24,8 @@ importers:
         specifier: 5.3.1
         version: 5.3.1
       '@fontsource/jetbrains-mono':
-        specifier: 5.3.1
-        version: 5.3.1
+        specifier: 6.0.1
+        version: 6.0.1
       '@motori/db':
         specifier: workspace:*
         version: link:../../packages/db
@@ -759,8 +759,8 @@ packages:
   '@fontsource-variable/instrument-sans@5.3.1':
     resolution: {integrity: sha512-wzGCv+XcXpLmEGHols6perKNHgP9yzf4Qvrr2Q7z10wb2SxAHmYJDsVzXSGhBrabKMalfFHBC0zOIL6MiGkK9A==}
 
-  '@fontsource/jetbrains-mono@5.3.1':
-    resolution: {integrity: sha512-3OfoLKmS/+uhTMWUhJRlrzkw/1L0fFQ76nMa6KEa4XooF2vI1h8kFIf2G7LOt9GMiYnXWHBfFKwDjrpjqy/5bQ==}
+  '@fontsource/jetbrains-mono@6.0.1':
+    resolution: {integrity: sha512-MDLianKJH5ftjBiobI6ZkzSiAbdjudgtSSw2EcNQcktx0mAYdhfcVa1fQIE91Fd0Ii9BU7kYCO1LlPbAZr6PKQ==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -3612,7 +3612,7 @@ snapshots:
 
   '@fontsource-variable/instrument-sans@5.3.1': {}
 
-  '@fontsource/jetbrains-mono@5.3.1': {}
+  '@fontsource/jetbrains-mono@6.0.1': {}
 
   '@img/colour@1.1.0': {}
 
